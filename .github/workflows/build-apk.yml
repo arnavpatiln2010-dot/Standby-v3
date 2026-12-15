@@ -12,86 +12,94 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Build Shiny Curved-Corner Android Launcher Icons
+      - name: Auto-Generate Shiny Curved-Corner Android App Icon
         run: |
           python3 -m pip install --quiet pillow
           python3 - << 'EOF'
-          import os
+          import os, glob
           from PIL import Image, ImageDraw
 
-          candidates = [
+          # Find your uploaded logo anywhere in the repo
+          preferred = [
               "app/src/main/res/drawable/standby_logo.png",
+              "app/src/main/res/drawable/standby_logo.jpg",
+              "app/src/main/res/drawable/standby_logo.jpeg",
               "app/src/main/assets/www/standby_logo.png",
-              "standby_logo.png"
+              "standby_logo.png",
+              "logo.png"
           ]
-          src = next((p for p in candidates if os.path.exists(p)), None)
+          src = next((p for p in preferred if os.path.exists(p)), None)
           if not src:
-              raise FileNotFoundError("Upload standby_logo.png to app/src/main/res/drawable/ first!")
+              for root, _, files in os.walk("."):
+                  if ".git" in root or "build" in root: continue
+                  for f in files:
+                      fl = f.lower()
+                      if ("logo" in fl or "standby" in fl) and fl.endswith((".png", ".jpg", ".jpeg", ".webp")):
+                          src = os.path.join(root, f)
+                          break
+                  if src: break
 
+          if not src:
+              raise FileNotFoundError("No logo image found! Upload standby_logo.png into app/src/main/res/drawable/")
+
+          print(f"Using logo image: {src}")
           im = Image.open(src).convert("RGBA")
 
-          # 1. Center square crop
+          # Center square crop & trim 2.5% outer margin so shiny curved bevel sits right on the edge
           side = min(im.size)
-          l = (im.width - side) // 2
-          t = (im.height - side) // 2
-          im = im.crop((l, t, l + side, t + side))
-
-          # 2. Trim the outer 2.5% dark studio margin so the shiny curved bevel sits right on the edge
+          im = im.crop(((im.width - side) // 2, (im.height - side) // 2, (im.width + side) // 2, (im.height + side) // 2))
           trim = int(side * 0.025)
           im = im.crop((trim, trim, side - trim, side - trim))
 
-          def make_curved_tile(img, size, radius_ratio=0.225):
+          def make_curved_tile(img, size, r_ratio=0.225):
               resized = img.resize((size, size), Image.LANCZOS)
-              # 4x supersampled anti-aliased rounded squircle mask for ultra-smooth curved corners
               hi = size * 4
               mask = Image.new("L", (hi, hi), 0)
-              r = int(hi * radius_ratio)
-              ImageDraw.Draw(mask).rounded_rectangle((0, 0, hi - 1, hi - 1), radius=r, fill=255)
+              ImageDraw.Draw(mask).rounded_rectangle((0, 0, hi - 1, hi - 1), radius=int(hi * r_ratio), fill=255)
               mask = mask.resize((size, size), Image.LANCZOS)
               out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
               out.paste(resized, (0, 0), mask)
               return out
 
+          # Clean any conflicting old launcher files
+          for old in glob.glob("app/src/main/res/mipmap-*/ic_launcher*.webp") + glob.glob("app/src/main/res/drawable*/ic_launcher*.xml"):
+              os.remove(old)
+
           os.makedirs("app/src/main/res/drawable", exist_ok=True)
+          os.makedirs("app/src/main/res/values", exist_ok=True)
+          os.makedirs("app/src/main/res/mipmap-anydpi-v26", exist_ok=True)
           os.makedirs("app/src/main/assets/www", exist_ok=True)
 
-          # Save clean shiny curved 512px PNG for in-app splash & artwork
-          clean_512 = make_curved_tile(im, 512, 0.225)
-          clean_512.save("app/src/main/assets/www/standby_logo.png", "PNG")
+          # In-app splash & default emblem
+          make_curved_tile(im, 512, 0.225).save("app/src/main/assets/www/standby_logo.png", "PNG")
 
-          # Adaptive icon foreground (432x432 canvas):
-          # Android's visible 72dp safe mask is the center 288x288.
-          # Placing the shiny curved tile at 292x292 (70px offset) aligns the shiny curved corners
-          # right along the phone's icon boundary without clipping the metallic bevel.
+          # Adaptive icon foreground (292px curved tile centered inside 432px canvas = aligns to 72dp launcher mask)
           fg = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
-          inner_tile = make_curved_tile(im, 292, 0.225)
-          fg.paste(inner_tile, (70, 70), inner_tile)
+          fg.paste(make_curved_tile(im, 292, 0.225), (70, 70), make_curved_tile(im, 292, 0.225))
           fg.save("app/src/main/res/drawable/standby_logo_fg.png", "PNG")
 
-          # Generate crisp transparent curved-corner mipmap PNGs for all Android launchers
-          densities = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192
-          }
-          for folder, px in densities.items():
+          # Write guaranteed valid adaptive icon XMLs & colors.xml
+          with open("app/src/main/res/values/colors.xml", "w") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">#1B1B1E</color></resources>\n')
+
+          icon_xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@drawable/standby_logo_fg"/>\n</adaptive-icon>\n'
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              with open(f"app/src/main/res/mipmap-anydpi-v26/{name}", "w") as f:
+                  f.write(icon_xml)
+
+          # Legacy/OEM transparent curved-corner mipmaps
+          for folder, px in [("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144), ("mipmap-xxxhdpi", 192)]:
               out_dir = f"app/src/main/res/{folder}"
               os.makedirs(out_dir, exist_ok=True)
-              curved = make_curved_tile(im, px, 0.225)
-              curved.save(f"{out_dir}/ic_launcher.png", "PNG")
-
-              # Circular launcher variant
+              make_curved_tile(im, px, 0.225).save(f"{out_dir}/ic_launcher.png", "PNG")
               hi = px * 4
               cmask = Image.new("L", (hi, hi), 0)
               ImageDraw.Draw(cmask).ellipse((0, 0, hi - 1, hi - 1), fill=255)
-              cmask = cmask.resize((px, px), Image.LANCZOS)
               rnd = Image.new("RGBA", (px, px), (0, 0, 0, 0))
-              rnd.paste(im.resize((px, px), Image.LANCZOS), (0, 0), cmask)
+              rnd.paste(im.resize((px, px), Image.LANCZOS), (0, 0), cmask.resize((px, px), Image.LANCZOS))
               rnd.save(f"{out_dir}/ic_launcher_round.png", "PNG")
 
-          print("Shiny curved-corner Android icons generated successfully!")
+          print("All Android launcher icons generated cleanly.")
           EOF
 
       - name: Setup JDK 17
