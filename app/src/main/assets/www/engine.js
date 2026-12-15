@@ -52,23 +52,35 @@ window.StandBy = window.StandBy || {};
         { id: 'ECLIPSE_HORIZON', name: 'Eclipse Horizon', desc: 'Solar corona rim-lit eclipse' }
     ];
 
+    // 22 CLOCK FACES (Includes Flip Clock + 9 New Aesthetic Designs)
     SB.CLOCK_LAYOUTS = [
         { id: 'MINIMAL_FLOW', name: 'Minimal Flow' }, { id: 'DIGITAL_GRID', name: 'Digital Grid' },
         { id: 'ORBITAL_CLOCK', name: 'Orbital Clock' }, { id: 'GLASS_CLOCK', name: 'Glass Clock' },
         { id: 'TYPOGRAPHIC', name: 'Typographic' }, { id: 'ANALOG_MINIMAL', name: 'Analog Minimal' },
         { id: 'LIQUID_PILL', name: 'Liquid Pill' }, { id: 'DUAL_INFO', name: 'Dual Info' },
         { id: 'NEON_RING', name: 'Neon Ring' }, { id: 'FUTURISTIC_BARS', name: 'Futuristic Bars' },
-        { id: 'SUBTLE_BEAM', name: 'Subtle Beam' }, { id: 'CORNER_STYLE', name: 'Corner Style' }
+        { id: 'SUBTLE_BEAM', name: 'Subtle Beam' }, { id: 'CORNER_STYLE', name: 'Corner Style' },
+        { id: 'FLIP_CLOCK', name: 'Flip Clock' }, { id: 'NIXIE_GLOW', name: 'Nixie Tube Glow' },
+        { id: 'WORD_EDITORIAL', name: 'Editorial Vogue' }, { id: 'SOLAR_ARC', name: 'Solar Horizon Arc' },
+        { id: 'STACKED_BRUTALIST', name: 'Stacked Monument' }, { id: 'MATRIX_PULSE', name: 'Matrix Telemetry' },
+        { id: 'RADAR_SWEEP', name: 'Radar Sweep' }, { id: 'GLASS_MONOLITH', name: 'Glass Monolith' },
+        { id: 'HORIZON_SPLIT', name: 'Horizon Split' }, { id: 'CHRONO_LUXURY', name: 'Swiss Watch Dial' }
     ];
 
+    // 18 STOPWATCH FACES (Includes Flip Chrono + 9 New Aesthetic Designs)
     SB.STOPWATCH_LAYOUTS = [
         { id: 'CHRONOGRAPH_PRO', name: 'Chronograph Pro' }, { id: 'ORBITAL_TIMER', name: 'Orbital Timer' },
         { id: 'DIGITAL_MONOLITH', name: 'Digital Monolith' }, { id: 'LIQUID_CHRONO', name: 'Liquid Chrono' },
         { id: 'MECHANICAL_DECK', name: 'Mechanical Deck' }, { id: 'LINEAR_TIMELINE', name: 'Linear Timeline' },
-        { id: 'ECLIPSE_CHRONO', name: 'Eclipse Chrono' }, { id: 'SPLIT_PRECISION', name: 'Split Precision' }
+        { id: 'ECLIPSE_CHRONO', name: 'Eclipse Chrono' }, { id: 'SPLIT_PRECISION', name: 'Split Precision' },
+        { id: 'FLIP_CHRONO', name: 'Flip Chrono' }, { id: 'NIXIE_CHRONO', name: 'Nixie Tube Chrono' },
+        { id: 'RADAR_CHRONO', name: 'Radar Sweep Chrono' }, { id: 'NEON_TELEMETRY', name: 'F1 Telemetry' },
+        { id: 'MINIMAL_VAPOR', name: 'Minimal Vapor' }, { id: 'MATRIX_CHRONO', name: 'Matrix Terminal' },
+        { id: 'HORIZON_PULSE', name: 'Horizon Beam' }, { id: 'DUAL_RING', name: 'Dual Orbital Ring' },
+        { id: 'GLASS_CARDS', name: 'Glass Digit Cards' }, { id: 'STUDIO_TAPE', name: 'Studio Tape Counter' }
     ];
 
-    // ALL 26 AESTHETIC MATERIALS (10 Originals + 16 New Tactile & Artistic Textures)
+    // 36 AESTHETIC MATERIALS
     SB.MATERIAL_STYLES = [
         { id: 'LIQUID_GLASS', name: 'Liquid Glass', tag: 'Glossy refraction', alpha: 0.36, blur: 24, border: 0.55, spec: 0.62, shadow: 0.72 },
         { id: 'FROSTED_GLASS', name: 'Frosted Glass', tag: 'Heavy icy frost', alpha: 0.52, blur: 36, border: 0.45, spec: 0.30, shadow: 0.65 },
@@ -95,7 +107,17 @@ window.StandBy = window.StandBy || {};
         { id: 'RAW_CONCRETE', name: 'Raw Concrete', tag: 'Brutalist stone grain', alpha: 0.90, blur: 4, border: 0.36, spec: 0.12, shadow: 0.86 },
         { id: 'LEATHER_GRAIN', name: 'Leather Grain', tag: 'Pebbled Nappa stitched', alpha: 0.92, blur: 4, border: 0.44, spec: 0.20, shadow: 0.90 },
         { id: 'PRISMATIC_OPAL', name: 'Prismatic Opal', tag: 'Black-opal pastel glow', alpha: 0.76, blur: 18, border: 0.64, spec: 0.72, shadow: 0.78 },
-        { id: 'STARFIELD_NEBULA', name: 'Starfield Nebula', tag: 'Deep space starlight', alpha: 0.90, blur: 12, border: 0.46, spec: 0.48, shadow: 0.92 }
+        { id: 'STARFIELD_NEBULA', name: 'Starfield Nebula', tag: 'Deep space starlight', alpha: 0.90, blur: 12, border: 0.46, spec: 0.48, shadow: 0.92 },
+        { id: 'SMOKED_GLASS', name: 'Smoked Glass', tag: 'Architectural smoke tint', alpha: 0.56, blur: 26, border: 0.26, spec: 0.28, shadow: 0.88 },
+        { id: 'IRIDESCENT_PEARL', name: 'Iridescent Pearl', tag: 'Mother-of-pearl luster', alpha: 0.48, blur: 22, border: 0.65, spec: 0.72, shadow: 0.76 },
+        { id: 'DEEP_SAPPHIRE', name: 'Deep Sapphire', tag: 'Midnight royal crystal', alpha: 0.76, blur: 18, border: 0.58, spec: 0.56, shadow: 0.86 },
+        { id: 'EMERALD_VELVET', name: 'Emerald Velvet', tag: 'StandBy liquid emerald', alpha: 0.78, blur: 18, border: 0.54, spec: 0.50, shadow: 0.86 },
+        { id: 'FROSTED_ROSE', name: 'Frosted Rose', tag: 'Rose-quartz frost glass', alpha: 0.54, blur: 34, border: 0.52, spec: 0.36, shadow: 0.76 },
+        { id: 'BRUSHED_STEEL', name: 'Brushed Steel', tag: 'Watch-case stainless', alpha: 0.86, blur: 8, border: 0.68, spec: 0.62, shadow: 0.86 },
+        { id: 'MATTE_ONYX', name: 'Matte Onyx', tag: 'Pure stealth pitch black', alpha: 0.98, blur: 0, border: 0.12, spec: 0.05, shadow: 0.94 },
+        { id: 'PRISM_QUARTZ', name: 'Prism Quartz', tag: 'Faceted diamond crystal', alpha: 0.44, blur: 14, border: 0.68, spec: 0.76, shadow: 0.76 },
+        { id: 'DARK_WALNUT', name: 'Dark Walnut', tag: 'Hi-Fi espresso woodgrain', alpha: 0.90, blur: 4, border: 0.40, spec: 0.24, shadow: 0.90 },
+        { id: 'VOID_GLASS', name: 'Void Glass', tag: 'Edge-lit minimal void', alpha: 0.26, blur: 12, border: 0.44, spec: 0.20, shadow: 0.72 }
     ];
 
     SB.BACKGROUND_STYLES = [
@@ -120,29 +142,19 @@ window.StandBy = window.StandBy || {};
 
     SB.BUILTIN_SCENES = [
         { id: 'MUSIC_SCENE', name: 'Music Scene', desc: 'Immersive music player & dynamic artwork', musicLayout: 0, clockLayout: 3, swLayout: 0, materialId: 'LIQUID_GLASS', bgStyle: 'EXTRACTED_COLOR_BLUR', reducedMotion: false, reducedBrightness: false },
-        { id: 'NIGHT_SCENE', name: 'Night Scene', desc: 'Dim AMOLED appearance & minimal clock', musicLayout: 12, clockLayout: 0, swLayout: 6, materialId: 'OBSIDIAN', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: true },
+        { id: 'NIGHT_SCENE', name: 'Night Scene', desc: 'Dim AMOLED appearance & Flip Clock', musicLayout: 12, clockLayout: 12, swLayout: 8, materialId: 'OBSIDIAN', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: true },
         { id: 'FOCUS_SCENE', name: 'Focus Scene', desc: 'Precision clock & Washi Paper calm', musicLayout: 1, clockLayout: 7, swLayout: 0, materialId: 'WASHI_PAPER', bgStyle: 'DARK_GLASS', reducedMotion: false, reducedBrightness: false },
         { id: 'MINIMAL_SCENE', name: 'Minimal Scene', desc: 'Clean ceramic typography & calm surfaces', musicLayout: 1, clockLayout: 4, swLayout: 2, materialId: 'CERAMIC', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: false }
     ];
 
     SB.DEFAULT_STATE = {
-        navigation: {
-            activePanel: 'left', leftSlide: 1, rightSlide: 1, panelWidthPct: 92,
-            gesturesEnabled: true, cornerSensitivity: 'MEDIUM', showCornerIndicators: false,
-            haptics: 'LIGHT', animSpeed: 0.4, layoutLocked: false, forceSinglePanelOnTablet: false
-        },
+        navigation: { activePanel: 'left', leftSlide: 1, rightSlide: 1, panelWidthPct: 92, gesturesEnabled: true, cornerSensitivity: 'MEDIUM', showCornerIndicators: false, haptics: 'LIGHT', animSpeed: 0.4, layoutLocked: false, forceSinglePanelOnTablet: false },
         music: { layoutIndex: 0, backgroundStyle: 'EXTRACTED_COLOR_BLUR', artworkExpanded: false, hideTemplate: false, hidePhoto: false, showLyrics: false, showVolume: false },
         material: { styleId: 'LIQUID_GLASS', alpha: 0.36, blur: 24, borderAlpha: 0.55, specular: 0.62, shadow: 0.72, accentColor: '#C7A7FF' },
-        clock: { layoutIndex: 0, use24Hour: false, showSeconds: false, fontWeight: 600, digitSpacingEm: 0.02, opacity: 1.0, dateFormat: 'FULL' },
-        fonts: {
-            clock: 'Space Grotesk', title: 'Space Grotesk', artist: 'Inter', date: 'Inter', secondary: 'Inter', controls: 'Inter',
-            colorClock: '#FFFFFF', colorTitle: '#FFFFFF', colorArtist: '#BFC2CC', colorDate: '#C7A7FF', colorSecondary: '#9EA3B2'
-        },
-        stopwatch: { layoutIndex: 0 },
-        scenes: {
-            activeSceneId: 'MUSIC_SCENE', autoTimeAtmosphere: true,
-            customScenes: [{ id: 'CUSTOM_1', name: 'Japanese Washi', musicLayout: 8, clockLayout: 4, swLayout: 2, materialId: 'WASHI_PAPER', bgStyle: 'DARK_GLASS', accent: '#E8D3A6' }]
-        },
+        clock: { layoutIndex: 12, use24Hour: false, showSeconds: false, fontWeight: 600, digitSpacingEm: 0.02, opacity: 1.0, dateFormat: 'FULL' },
+        fonts: { clock: 'Space Grotesk', title: 'Space Grotesk', artist: 'Inter', date: 'Inter', secondary: 'Inter', controls: 'Inter', colorClock: '#FFFFFF', colorTitle: '#FFFFFF', colorArtist: '#BFC2CC', colorDate: '#C7A7FF', colorSecondary: '#9EA3B2' },
+        stopwatch: { layoutIndex: 8 },
+        scenes: { activeSceneId: 'MUSIC_SCENE', autoTimeAtmosphere: true, customScenes: [{ id: 'CUSTOM_1', name: 'Emerald Flip Desk', musicLayout: 0, clockLayout: 12, swLayout: 8, materialId: 'EMERALD_VELVET', bgStyle: 'DARK_GLASS', accent: '#A8E6CF' }] },
         notifications: { enabled: true, privacyMode: 'ICON_ONLY', blockedPackages: [] },
         display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, chargingGlow: true, hideRightBg: false },
         overviewToolbar: [
@@ -176,17 +188,12 @@ window.StandBy = window.StandBy || {};
         try {
             let raw = (window.AndroidBridge && window.AndroidBridge.loadAppState) ? window.AndroidBridge.loadAppState() : '';
             if (!raw) raw = localStorage.getItem('STANDBY_APP_STATE') || '';
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                delete parsed.overviewToolbar;
-                SB.State = SB.deepMerge(JSON.parse(JSON.stringify(SB.DEFAULT_STATE)), parsed);
-            }
+            if (raw) { const p = JSON.parse(raw); delete p.overviewToolbar; SB.State = SB.deepMerge(JSON.parse(JSON.stringify(SB.DEFAULT_STATE)), p); }
         } catch (e) {}
     };
     SB.saveState = function () {
         try {
-            const str = JSON.stringify(SB.State);
-            localStorage.setItem('STANDBY_APP_STATE', str);
+            const str = JSON.stringify(SB.State); localStorage.setItem('STANDBY_APP_STATE', str);
             if (window.AndroidBridge && window.AndroidBridge.saveAppState) window.AndroidBridge.saveAppState(str);
         } catch (e) {}
     };
@@ -198,26 +205,17 @@ window.StandBy = window.StandBy || {};
         const r = document.documentElement, m = SB.State.material, f = SB.State.fonts, c = SB.State.clock, n = SB.State.navigation;
         r.style.setProperty('--mat-bg-alpha', m.alpha);
         r.style.setProperty('--mat-blur', (SB.State.display.performanceMode ? Math.min(8, m.blur) : m.blur) + 'px');
-        r.style.setProperty('--mat-border-alpha', m.borderAlpha);
-        r.style.setProperty('--mat-specular', m.specular);
-        r.style.setProperty('--mat-shadow', m.shadow);
-        r.style.setProperty('--accent-primary', m.accentColor);
+        r.style.setProperty('--mat-border-alpha', m.borderAlpha); r.style.setProperty('--mat-specular', m.specular);
+        r.style.setProperty('--mat-shadow', m.shadow); r.style.setProperty('--accent-primary', m.accentColor);
         r.style.setProperty('--anim-speed', (SB.State.display.reducedMotion ? 0.05 : n.animSpeed) + 's');
         r.style.setProperty('--panel-width-pct', n.panelWidthPct + '%');
-        r.style.setProperty('--font-clock', `'${f.clock}', sans-serif`);
-        r.style.setProperty('--font-title', `'${f.title}', sans-serif`);
-        r.style.setProperty('--font-artist', `'${f.artist}', sans-serif`);
-        r.style.setProperty('--font-date', `'${f.date}', sans-serif`);
-        r.style.setProperty('--font-secondary', `'${f.secondary}', sans-serif`);
-        r.style.setProperty('--font-controls', `'${f.controls}', sans-serif`);
-        r.style.setProperty('--color-clock', f.colorClock);
-        r.style.setProperty('--color-title', f.colorTitle);
-        r.style.setProperty('--color-artist', f.colorArtist);
-        r.style.setProperty('--color-date', f.colorDate);
+        r.style.setProperty('--font-clock', `'${f.clock}', sans-serif`); r.style.setProperty('--font-title', `'${f.title}', sans-serif`);
+        r.style.setProperty('--font-artist', `'${f.artist}', sans-serif`); r.style.setProperty('--font-date', `'${f.date}', sans-serif`);
+        r.style.setProperty('--font-secondary', `'${f.secondary}', sans-serif`); r.style.setProperty('--font-controls', `'${f.controls}', sans-serif`);
+        r.style.setProperty('--color-clock', f.colorClock); r.style.setProperty('--color-title', f.colorTitle);
+        r.style.setProperty('--color-artist', f.colorArtist); r.style.setProperty('--color-date', f.colorDate);
         r.style.setProperty('--color-secondary', f.colorSecondary);
-        r.style.setProperty('--clock-weight', c.fontWeight);
-        r.style.setProperty('--clock-spacing', c.digitSpacingEm + 'em');
-        r.style.setProperty('--clock-opacity', c.opacity);
+        r.style.setProperty('--clock-weight', c.fontWeight); r.style.setProperty('--clock-spacing', c.digitSpacingEm + 'em'); r.style.setProperty('--clock-opacity', c.opacity);
 
         SB.MATERIAL_STYLES.forEach(ms => document.body.classList.remove('mat-' + ms.id));
         document.body.classList.add('mat-' + (m.styleId || 'LIQUID_GLASS'));
@@ -231,10 +229,7 @@ window.StandBy = window.StandBy || {};
         document.querySelectorAll('.corner-zone').forEach(el => { el.style.width = sz; el.style.height = sz; el.classList.toggle('show-indicators', n.showCornerIndicators); });
         const aod = document.getElementById('aod-dim-overlay');
         if (aod) aod.style.opacity = SB.State.display.aodMode ? '0.68' : (SB.State.display.reducedBrightness ? '0.42' : '0');
-        if (window.AndroidBridge) {
-            window.AndroidBridge.setWindowBrightness(SB.State.display.brightness);
-            window.AndroidBridge.setScreenOrientation(SB.State.display.orientation);
-        }
+        if (window.AndroidBridge) { window.AndroidBridge.setWindowBrightness(SB.State.display.brightness); window.AndroidBridge.setScreenOrientation(SB.State.display.orientation); }
         if (SB.renderLiveSettingsPreview) SB.renderLiveSettingsPreview();
     };
 
@@ -269,11 +264,9 @@ window.StandBy = window.StandBy || {};
         if (!SB.State.display.aodMode) {
             const st = SB.State.music.backgroundStyle, cols = SB.Playback.dominantColors;
             bgPhase += (SB.Playback.isPlaying && !SB.State.display.reducedMotion) ? 0.009 : 0.0018;
-            if (st === 'ARTWORK_BLUR' && bgArtImg) {
-                ctx.save(); ctx.filter = 'blur(26px) brightness(0.38) saturate(150%)'; ctx.drawImage(bgArtImg, -w * 0.1, -h * 0.1, w * 1.2, h * 1.2); ctx.restore();
-            } else if (st === 'DARK_GLASS') {
-                const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#040407'); g.addColorStop(0.5, '#0c0c15'); g.addColorStop(1, '#020204'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            } else {
+            if (st === 'ARTWORK_BLUR' && bgArtImg) { ctx.save(); ctx.filter = 'blur(26px) brightness(0.38) saturate(150%)'; ctx.drawImage(bgArtImg, -w * 0.1, -h * 0.1, w * 1.2, h * 1.2); ctx.restore(); }
+            else if (st === 'DARK_GLASS') { const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#040407'); g.addColorStop(0.5, '#0c0c15'); g.addColorStop(1, '#020204'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
+            else {
                 const count = st === 'DREAMY_DIFFUSION' ? 3 : 2;
                 for (let i = 0; i < count; i++) {
                     const x = w * (0.5 + Math.sin(bgPhase + i * 2.1) * 0.32), y = h * (0.5 + Math.cos(bgPhase * 0.8 + i * 1.8) * 0.28);
@@ -282,8 +275,7 @@ window.StandBy = window.StandBy || {};
                 }
             }
         }
-        if (!SB.State.display.performanceMode) requestAnimationFrame(SB.renderAtmosphereLoop);
-        else setTimeout(SB.renderAtmosphereLoop, 250);
+        if (!SB.State.display.performanceMode) requestAnimationFrame(SB.renderAtmosphereLoop); else setTimeout(SB.renderAtmosphereLoop, 250);
     };
 
     SB.updateTimeAtmosphere = function () {
@@ -326,22 +318,12 @@ window.StandBy = window.StandBy || {};
     };
 
     // --- 16 MUSIC LAYOUTS ---
-    function artHTML(cls = '', style = '') {
-        if (SB.State.music.hidePhoto) return '';
-        const exp = SB.State.music.artworkExpanded ? 'expanded' : '';
-        return `<div class="artwork-box ${cls} ${exp}" data-action="toggle-art" style="${style}"><img src="${SB.Playback.artworkUrl || 'standby_logo.png'}" alt="Artwork"/></div>`;
-    }
+    function artHTML(cls = '', style = '') { if (SB.State.music.hidePhoto) return ''; const exp = SB.State.music.artworkExpanded ? 'expanded' : ''; return `<div class="artwork-box ${cls} ${exp}" data-action="toggle-art" style="${style}"><img src="${SB.Playback.artworkUrl || 'standby_logo.png'}" alt="Artwork"/></div>`; }
     function eqHTML() { return `<div class="eq-bars ${SB.Playback.isPlaying ? 'playing' : ''}"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>`; }
     function cornerLayoutBtn() { return `<button class="layout-corner-btn" data-util="next-layout" title="Switch Layout">${SB.SVG.layout}<span>${SB.State.music.layoutIndex + 1}/16</span></button>`; }
     function utilBarHTML() {
         const vol = (window.AndroidBridge && window.AndroidBridge.getMediaVolumePercent) ? window.AndroidBridge.getMediaVolumePercent() : 65;
-        return `<div class="player-util-bar">
-            ${SB.State.music.showVolume ? `<div class="vol-capsule">${SB.SVG.vol}<input type="range" id="live-vol-slider" min="0" max="100" value="${vol}"/></div>` : ''}
-            <button class="lux-icon-btn ${SB.State.music.showVolume ? 'active-state' : ''}" data-util="volume" title="Volume">${SB.SVG.vol}</button>
-            <button class="lux-icon-btn ${SB.State.music.showLyrics ? 'active-state' : ''}" data-util="lyrics" title="Synced Lyrics">${SB.SVG.lyrics}</button>
-            <button class="lux-icon-btn ${SB.State.music.hidePhoto ? 'active-state' : ''}" data-util="hide-photo" title="Hide Album Photo">${SB.State.music.hidePhoto ? SB.SVG.photoOff : SB.SVG.photo}</button>
-            <button class="lux-icon-btn" data-util="hide-tpl" title="Hide Song Template">${SB.SVG.eyeOff}</button>
-        </div>`;
+        return `<div class="player-util-bar">${SB.State.music.showVolume ? `<div class="vol-capsule">${SB.SVG.vol}<input type="range" id="live-vol-slider" min="0" max="100" value="${vol}"/></div>` : ''}<button class="lux-icon-btn ${SB.State.music.showVolume ? 'active-state' : ''}" data-util="volume">${SB.SVG.vol}</button><button class="lux-icon-btn ${SB.State.music.showLyrics ? 'active-state' : ''}" data-util="lyrics">${SB.SVG.lyrics}</button><button class="lux-icon-btn ${SB.State.music.hidePhoto ? 'active-state' : ''}" data-util="hide-photo">${SB.State.music.hidePhoto ? SB.SVG.photoOff : SB.SVG.photo}</button><button class="lux-icon-btn" data-util="hide-tpl">${SB.SVG.eyeOff}</button></div>`;
     }
     function lyricsOverlayHTML() {
         if (!SB.State.music.showLyrics) return '';
@@ -353,30 +335,16 @@ window.StandBy = window.StandBy || {};
     }
     function transportHTML(compact = false) {
         const p = SB.Playback, S = SB.SVG;
-        return `<div class="transport-row">
-            <button class="ctrl-btn ${p.liked ? 'active-state' : ''}" data-mctrl="like">${p.liked ? S.heartFill : S.heart}</button>
-            ${!compact ? `<button class="ctrl-btn ${p.shuffle ? 'active-state' : ''}" data-mctrl="shuffle">${S.shuffle}</button>` : ''}
-            <button class="ctrl-btn" data-mctrl="prev">${S.prev}</button>
-            <button class="ctrl-btn primary-play" data-mctrl="playpause">${p.isPlaying ? S.pause : S.play}</button>
-            <button class="ctrl-btn" data-mctrl="next">${S.next}</button>
-            ${!compact ? `<button class="ctrl-btn ${p.repeatMode !== 'off' ? 'active-state' : ''}" data-mctrl="repeat">${S.repeat}</button>` : ''}
-            <button class="ctrl-btn" data-mctrl="queue">${S.queue}</button>
-        </div>`;
+        return `<div class="transport-row"><button class="ctrl-btn ${p.liked ? 'active-state' : ''}" data-mctrl="like">${p.liked ? S.heartFill : S.heart}</button>${!compact ? `<button class="ctrl-btn ${p.shuffle ? 'active-state' : ''}" data-mctrl="shuffle">${S.shuffle}</button>` : ''}<button class="ctrl-btn" data-mctrl="prev">${S.prev}</button><button class="ctrl-btn primary-play" data-mctrl="playpause">${p.isPlaying ? S.pause : S.play}</button><button class="ctrl-btn" data-mctrl="next">${S.next}</button>${!compact ? `<button class="ctrl-btn ${p.repeatMode !== 'off' ? 'active-state' : ''}" data-mctrl="repeat">${S.repeat}</button>` : ''}<button class="ctrl-btn" data-mctrl="queue">${S.queue}</button></div>`;
     }
     function progressHTML() {
         const p = SB.Playback, pct = p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0;
-        return `<div style="width:100%;"><div class="progress-rail" data-action="seek"><div class="progress-fill" id="live-progress-fill" style="width:${pct.toFixed(1)}%;"></div></div>
-            <div class="time-row"><span id="live-elapsed">${SB.formatTimeMs(p.progressMs)}</span><span id="live-remaining">-${SB.formatTimeMs(Math.max(0, p.durationMs - p.progressMs))}</span></div></div>`;
+        return `<div style="width:100%;"><div class="progress-rail" data-action="seek"><div class="progress-fill" id="live-progress-fill" style="width:${pct.toFixed(1)}%;"></div></div><div class="time-row"><span id="live-elapsed">${SB.formatTimeMs(p.progressMs)}</span><span id="live-remaining">-${SB.formatTimeMs(Math.max(0, p.durationMs - p.progressMs))}</span></div></div>`;
     }
 
     SB.updateLiveProgressDOM = function () {
         const fill = document.getElementById('live-progress-fill'), el = document.getElementById('live-elapsed'), rem = document.getElementById('live-remaining');
-        if (fill && el && rem) {
-            const p = SB.Playback;
-            fill.style.width = (p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0).toFixed(1) + '%';
-            el.textContent = SB.formatTimeMs(p.progressMs);
-            rem.textContent = '-' + SB.formatTimeMs(Math.max(0, p.durationMs - p.progressMs));
-        }
+        if (fill && el && rem) { const p = SB.Playback; fill.style.width = (p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0).toFixed(1) + '%'; el.textContent = SB.formatTimeMs(p.progressMs); rem.textContent = '-' + SB.formatTimeMs(Math.max(0, p.durationMs - p.progressMs)); }
         if (SB.State.music.showLyrics) SB.syncActiveLyricLine();
     };
 
@@ -385,9 +353,7 @@ window.StandBy = window.StandBy || {};
         const p = SB.Playback;
         if (!p.connected && !p.offlineMode && p.title === 'StandBy Spatial Audio') { bar.classList.add('hidden'); return; }
         bar.classList.remove('hidden');
-        bar.innerHTML = `<img src="${p.artworkUrl || 'standby_logo.png'}" style="width:40px;height:40px;border-radius:10px;object-fit:cover;"/>
-            <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.title)}</div><div style="font-size:11px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.artist)}</div></div>
-            <button class="lux-icon-btn" id="mini-pp-btn">${p.isPlaying ? SB.SVG.pause : SB.SVG.play}</button>`;
+        bar.innerHTML = `<img src="${p.artworkUrl || 'standby_logo.png'}" style="width:40px;height:40px;border-radius:10px;object-fit:cover;"/><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.title)}</div><div style="font-size:11px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.artist)}</div></div><button class="lux-icon-btn" id="mini-pp-btn">${p.isPlaying ? SB.SVG.pause : SB.SVG.play}</button>`;
         bar.onclick = () => { if (SB.switchNavigation) SB.switchNavigation('left', 1); };
         document.getElementById('mini-pp-btn').onclick = (e) => { e.stopPropagation(); SB.haptic(); SB.handleMusicCommand('playpause'); };
     };
@@ -395,13 +361,11 @@ window.StandBy = window.StandBy || {};
     SB.renderMusicPlayer = function () {
         const stage = document.getElementById('music-player-stage'); if (!stage) return;
         SB.renderMiniPlayer();
-
         if (SB.State.music.hideTemplate) {
             stage.innerHTML = `<div class="pure-art-stage">${artHTML('breathing-art', 'width:min(74vw,310px);height:min(74vw,310px);border-radius:32px;') || `<div class="track-title" style="font-size:30px;text-align:center;">${SB.escapeHtml(SB.Playback.title)}</div>`}<button class="lux-icon-btn pure-art-restore" data-util="hide-tpl">${SB.SVG.eye}</button></div>`;
             stage.querySelector('[data-util="hide-tpl"]').addEventListener('click', (e) => { e.stopPropagation(); SB.State.music.hideTemplate = false; SB.haptic(); SB.renderMusicPlayer(); SB.saveState(); });
             return;
         }
-
         const layout = SB.MUSIC_LAYOUTS[SB.State.music.layoutIndex] || SB.MUSIC_LAYOUTS[0], p = SB.Playback, noPhoto = SB.State.music.hidePhoto;
         const tHtml = `<div class="track-title" data-action="track-info">${SB.escapeHtml(p.title)}</div>`;
         const aHtml = `<div class="track-artist" data-action="track-info">${SB.escapeHtml(p.artist)}</div>`;
@@ -442,15 +406,10 @@ window.StandBy = window.StandBy || {};
         if (ab) ab.addEventListener('click', (e) => { e.stopPropagation(); SB.State.music.artworkExpanded = !SB.State.music.artworkExpanded; ab.classList.toggle('expanded', SB.State.music.artworkExpanded); SB.haptic(); });
         stage.querySelectorAll('[data-action="track-info"]').forEach(el => el.addEventListener('click', () => SB.openTrackModal('info')));
         const rail = stage.querySelector('[data-action="seek"]');
-        if (rail) rail.addEventListener('click', (e) => {
-            const rect = rail.getBoundingClientRect();
-            const pos = Math.floor(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * SB.Playback.durationMs);
-            SB.Playback.progressMs = pos; SB.spotifySeek(pos); SB.renderMusicPlayer(); SB.haptic();
-        });
+        if (rail) rail.addEventListener('click', (e) => { const rect = rail.getBoundingClientRect(); const pos = Math.floor(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * SB.Playback.durationMs); SB.Playback.progressMs = pos; SB.spotifySeek(pos); SB.renderMusicPlayer(); SB.haptic(); });
         stage.querySelectorAll('[data-mctrl]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); SB.haptic(); SB.handleMusicCommand(btn.dataset.mctrl); }));
         stage.querySelectorAll('[data-util]').forEach(btn => btn.addEventListener('click', (e) => {
-            e.stopPropagation(); SB.haptic();
-            const u = btn.dataset.util;
+            e.stopPropagation(); SB.haptic(); const u = btn.dataset.util;
             if (u === 'next-layout') { SB.cycleMusicLayout(1); return; }
             if (u === 'hide-tpl') SB.State.music.hideTemplate = !SB.State.music.hideTemplate;
             else if (u === 'hide-photo') SB.State.music.hidePhoto = !SB.State.music.hidePhoto;
@@ -489,7 +448,7 @@ window.StandBy = window.StandBy || {};
         }
     };
 
-    // --- HYBRID ONLINE SPOTIFY WEB API + 100% OFFLINE ANDROID MEDIASESSION ENGINE ---
+    // --- HYBRID ONLINE SPOTIFY WEB API + 100% OFFLINE ANDROID MEDIASESSION ---
     const REDIRECT_URI = 'standby://spotify-callback';
     const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-read-collaborative user-top-read user-follow-read';
 
@@ -501,28 +460,16 @@ window.StandBy = window.StandBy || {};
         SB.State.spotify.codeVerifier = verifier; SB.saveState();
         let challenge = '';
         if (window.AndroidBridge && window.AndroidBridge.sha256Base64Url) challenge = window.AndroidBridge.sha256Base64Url(verifier);
-        else if (window.crypto && window.crypto.subtle) {
-            const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-            challenge = btoa(String.fromCharCode(...new Uint8Array(dig))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-        }
+        else if (window.crypto && window.crypto.subtle) { const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)); challenge = btoa(String.fromCharCode(...new Uint8Array(dig))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
         const url = `https://accounts.spotify.com/authorize?` + new URLSearchParams({ client_id: cid, response_type: 'code', redirect_uri: REDIRECT_URI, code_challenge_method: 'S256', code_challenge: challenge, scope: SCOPES });
-        if (window.AndroidBridge && window.AndroidBridge.openExternalAuthUrl) window.AndroidBridge.openExternalAuthUrl(url);
-        else window.location.href = url;
+        if (window.AndroidBridge && window.AndroidBridge.openExternalAuthUrl) window.AndroidBridge.openExternalAuthUrl(url); else window.location.href = url;
     };
 
     window.handleSpotifyAuthCode = async function (code) {
         try {
-            const res = await fetch('https://accounts.spotify.com/api/token', {
-                method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({ client_id: SB.State.spotify.clientId.trim(), grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI, code_verifier: SB.State.spotify.codeVerifier })
-            });
+            const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: SB.State.spotify.clientId.trim(), grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI, code_verifier: SB.State.spotify.codeVerifier }) });
             const d = await res.json();
-            if (d.access_token) {
-                SB.State.spotify.accessToken = d.access_token;
-                if (d.refresh_token) SB.State.spotify.refreshToken = d.refresh_token;
-                SB.State.spotify.tokenExpiry = Date.now() + ((d.expires_in || 3600) * 1000);
-                SB.saveState(); SB.Playback.connected = true; await SB.pollSpotify(); SB.renderSpotifyBrowser();
-            }
+            if (d.access_token) { SB.State.spotify.accessToken = d.access_token; if (d.refresh_token) SB.State.spotify.refreshToken = d.refresh_token; SB.State.spotify.tokenExpiry = Date.now() + ((d.expires_in || 3600) * 1000); SB.saveState(); SB.Playback.connected = true; await SB.pollSpotify(); SB.renderSpotifyBrowser(); }
         } catch (e) {}
     };
 
@@ -530,10 +477,7 @@ window.StandBy = window.StandBy || {};
         if (!navigator.onLine || !SB.State.spotify.accessToken) return null;
         try {
             if (Date.now() >= SB.State.spotify.tokenExpiry - 60000 && SB.State.spotify.refreshToken) {
-                const r = await fetch('https://accounts.spotify.com/api/token', {
-                    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: SB.State.spotify.refreshToken, client_id: SB.State.spotify.clientId })
-                });
+                const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: SB.State.spotify.refreshToken, client_id: SB.State.spotify.clientId }) });
                 const rd = await r.json();
                 if (rd.access_token) { SB.State.spotify.accessToken = rd.access_token; SB.State.spotify.tokenExpiry = Date.now() + ((rd.expires_in || 3600) * 1000); SB.saveState(); }
             }
@@ -548,44 +492,29 @@ window.StandBy = window.StandBy || {};
         try {
             const loc = JSON.parse(window.AndroidBridge.getOfflineMediaStateJson());
             if (!loc || !loc.available) return false;
-            SB.Playback.offlineMode = true;
-            SB.Playback.isPlaying = !!loc.isPlaying;
-            SB.Playback.progressMs = loc.progressMs || 0;
-            SB.Playback.durationMs = loc.durationMs || 200000;
+            SB.Playback.offlineMode = true; SB.Playback.isPlaying = !!loc.isPlaying; SB.Playback.progressMs = loc.progressMs || 0; SB.Playback.durationMs = loc.durationMs || 200000;
             SB.Playback.deviceName = loc.packageName === 'com.spotify.music' ? 'Spotify (Offline Local)' : 'This Device (Offline)';
             const key = `LOCAL::${loc.title}::${loc.artist}`;
             if (key !== SB.Playback.trackId) {
-                SB.Playback.trackId = key;
-                SB.Playback.title = loc.title || 'Playing Offline';
-                SB.Playback.artist = loc.artist || '';
-                SB.Playback.album = loc.album || '';
-                SB.Playback.artworkUrl = loc.artworkDataUrl || '';
-                SB.extractColors(SB.Playback.artworkUrl);
-                SB.renderMusicPlayer();
-            } else {
-                SB.updateLiveProgressDOM();
-                SB.renderMiniPlayer();
-            }
+                SB.Playback.trackId = key; SB.Playback.title = loc.title || 'Playing Offline'; SB.Playback.artist = loc.artist || ''; SB.Playback.album = loc.album || '';
+                SB.Playback.artworkUrl = loc.artworkDataUrl || ''; SB.extractColors(SB.Playback.artworkUrl); SB.renderMusicPlayer();
+            } else { SB.updateLiveProgressDOM(); SB.renderMiniPlayer(); }
             return true;
         } catch (e) { return false; }
     };
 
     SB.pollSpotify = async function () {
-        // 1. Try online Spotify Web API first if internet & token exist
         if (navigator.onLine && SB.State.spotify.accessToken) {
             const d = await SB.spotifyFetch('/me/player');
             if (d && d.item) {
-                SB.Playback.connected = true; SB.Playback.offlineMode = false;
-                SB.Playback.isPlaying = !!d.is_playing;
+                SB.Playback.connected = true; SB.Playback.offlineMode = false; SB.Playback.isPlaying = !!d.is_playing;
                 SB.Playback.progressMs = d.progress_ms || 0; SB.Playback.durationMs = d.item.duration_ms || 200000;
                 SB.Playback.shuffle = !!d.shuffle_state; SB.Playback.repeatMode = d.repeat_state || 'off';
                 SB.Playback.deviceName = (d.device && d.device.name) || 'Spotify Connect';
                 const tid = d.item.id || '', art = ((d.item.album && d.item.album.images && d.item.album.images[0]) || {}).url || '';
                 if (tid !== SB.Playback.trackId) {
-                    SB.Playback.trackId = tid; SB.Playback.title = d.item.name || 'Track';
-                    SB.Playback.artist = (d.item.artists || []).map(a => a.name).join(', ');
-                    SB.Playback.album = (d.item.album && d.item.album.name) || '';
-                    SB.Playback.artworkUrl = art; SB.extractColors(art);
+                    SB.Playback.trackId = tid; SB.Playback.title = d.item.name || 'Track'; SB.Playback.artist = (d.item.artists || []).map(a => a.name).join(', ');
+                    SB.Playback.album = (d.item.album && d.item.album.name) || ''; SB.Playback.artworkUrl = art; SB.extractColors(art);
                     if (SB.State.music.showLyrics) SB.fetchSyncedLyrics(SB.Playback.title, SB.Playback.artist);
                     if (tid) { const lk = await SB.spotifyFetch(`/me/tracks/contains?ids=${tid}`); if (Array.isArray(lk)) SB.Playback.liked = !!lk[0]; }
                     SB.renderMusicPlayer();
@@ -593,45 +522,28 @@ window.StandBy = window.StandBy || {};
                 return;
             }
         }
-        // 2. Seamlessly fall back to 100% OFFLINE Android MediaSession (works in Airplane Mode with Spotify Premium!)
         SB.pollOfflineMedia();
     };
 
     SB.spotifySeek = async (ms) => {
-        if (SB.Playback.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken) {
-            if (window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms);
-            return;
-        }
+        if (SB.Playback.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken) { if (window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms); return; }
         const ok = await SB.spotifyFetch(`/me/player/seek?position_ms=${ms}`, { method: 'PUT' });
         if (!ok && window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms);
     };
 
     SB.handleMusicCommand = async function (cmd) {
-        const p = SB.Playback;
-        const useOffline = p.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken;
-        const sendLocal = (c) => window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand && window.AndroidBridge.sendOfflineMediaCommand(c, 0);
-
-        if (cmd === 'playpause') {
-            p.isPlaying = !p.isPlaying; SB.renderMusicPlayer();
-            if (useOffline) sendLocal(p.isPlaying ? 'PLAY' : 'PAUSE');
-            else { const r = await SB.spotifyFetch(p.isPlaying ? '/me/player/play' : '/me/player/pause', { method: 'PUT' }); if (!r) sendLocal(p.isPlaying ? 'PLAY' : 'PAUSE'); }
-        } else if (cmd === 'next') {
-            if (useOffline) { sendLocal('NEXT'); setTimeout(SB.pollOfflineMedia, 350); }
-            else { const r = await SB.spotifyFetch('/me/player/next', { method: 'POST' }); if (!r) sendLocal('NEXT'); setTimeout(SB.pollSpotify, 350); }
-        } else if (cmd === 'prev') {
-            if (useOffline) { sendLocal('PREV'); setTimeout(SB.pollOfflineMedia, 350); }
-            else { const r = await SB.spotifyFetch('/me/player/previous', { method: 'POST' }); if (!r) sendLocal('PREV'); setTimeout(SB.pollSpotify, 350); }
-        } else if (cmd === 'shuffle') { p.shuffle = !p.shuffle; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/shuffle?state=${p.shuffle}`, { method: 'PUT' }); }
+        const p = SB.Playback, useOff = p.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken;
+        const sendLoc = (c) => window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand && window.AndroidBridge.sendOfflineMediaCommand(c, 0);
+        if (cmd === 'playpause') { p.isPlaying = !p.isPlaying; SB.renderMusicPlayer(); if (useOff) sendLoc(p.isPlaying ? 'PLAY' : 'PAUSE'); else { const r = await SB.spotifyFetch(p.isPlaying ? '/me/player/play' : '/me/player/pause', { method: 'PUT' }); if (!r) sendLoc(p.isPlaying ? 'PLAY' : 'PAUSE'); } }
+        else if (cmd === 'next') { if (useOff) { sendLoc('NEXT'); setTimeout(SB.pollOfflineMedia, 350); } else { const r = await SB.spotifyFetch('/me/player/next', { method: 'POST' }); if (!r) sendLoc('NEXT'); setTimeout(SB.pollSpotify, 350); } }
+        else if (cmd === 'prev') { if (useOff) { sendLoc('PREV'); setTimeout(SB.pollOfflineMedia, 350); } else { const r = await SB.spotifyFetch('/me/player/previous', { method: 'POST' }); if (!r) sendLoc('PREV'); setTimeout(SB.pollSpotify, 350); } }
+        else if (cmd === 'shuffle') { p.shuffle = !p.shuffle; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/shuffle?state=${p.shuffle}`, { method: 'PUT' }); }
         else if (cmd === 'repeat') { const ms = ['off', 'context', 'track']; p.repeatMode = ms[(ms.indexOf(p.repeatMode) + 1) % 3]; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/repeat?state=${p.repeatMode}`, { method: 'PUT' }); }
         else if (cmd === 'like') { p.liked = !p.liked; SB.renderMusicPlayer(); if (p.trackId && !p.offlineMode) await SB.spotifyFetch(`/me/tracks?ids=${p.trackId}`, { method: p.liked ? 'PUT' : 'DELETE' }); }
-        else if (cmd === 'queue') {
-            const qd = await SB.spotifyFetch('/me/player/queue');
-            if (qd && Array.isArray(qd.queue)) p.queue = qd.queue.map(x => ({ name: x.name, artist: (x.artists || []).map(a => a.name).join(', '), uri: x.uri }));
-            SB.openTrackModal('queue');
-        }
+        else if (cmd === 'queue') { const qd = await SB.spotifyFetch('/me/player/queue'); if (qd && Array.isArray(qd.queue)) p.queue = qd.queue.map(x => ({ name: x.name, artist: (x.artists || []).map(a => a.name).join(', '), uri: x.uri })); SB.openTrackModal('queue'); }
     };
 
-    // --- SPOTIFY ANDROID-STYLE BROWSER (2026 /ITEMS SUPPORT) ---
+    // --- SPOTIFY ANDROID-STYLE BROWSER ---
     let bTab = 'home', libFilter = 'all', detailView = null;
     SB.initBrowserTabs = function () {
         document.querySelectorAll('.b-nav-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -646,11 +558,7 @@ window.StandBy = window.StandBy || {};
         rootEl.querySelectorAll('[data-open-al]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'album', id: el.dataset.openAl }; SB.haptic(); SB.renderSpotifyBrowser(); }));
         rootEl.querySelectorAll('[data-open-ar]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'artist', id: el.dataset.openAr }; SB.haptic(); SB.renderSpotifyBrowser(); }));
         rootEl.querySelectorAll('[data-open-liked]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'liked' }; SB.haptic(); SB.renderSpotifyBrowser(); }));
-        rootEl.querySelectorAll('[data-puri]').forEach(el => el.addEventListener('click', async () => {
-            SB.haptic(); const ctxUri = el.dataset.ctx, uri = el.dataset.puri;
-            await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(ctxUri ? { context_uri: ctxUri, offset: { uri } } : { uris: [uri] }) });
-            setTimeout(SB.pollSpotify, 450);
-        }));
+        rootEl.querySelectorAll('[data-puri]').forEach(el => el.addEventListener('click', async () => { SB.haptic(); const ctxUri = el.dataset.ctx, uri = el.dataset.puri; await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(ctxUri ? { context_uri: ctxUri, offset: { uri } } : { uris: [uri] }) }); setTimeout(SB.pollSpotify, 450); }));
         rootEl.querySelectorAll('[data-quri]').forEach(btn => btn.addEventListener('click', async (e) => { e.stopPropagation(); SB.haptic(); await SB.spotifyFetch(`/me/player/queue?uri=${encodeURIComponent(btn.dataset.quri)}`, { method: 'POST' }); btn.innerHTML = '✓'; }));
         rootEl.querySelectorAll('[data-like-tid]').forEach(btn => btn.addEventListener('click', async (e) => { e.stopPropagation(); SB.haptic(); await SB.spotifyFetch(`/me/tracks?ids=${btn.dataset.likeTid}`, { method: 'PUT' }); btn.classList.add('active-state'); btn.innerHTML = SB.SVG.heartFill; }));
     }
@@ -692,7 +600,7 @@ window.StandBy = window.StandBy || {};
         const box = document.getElementById('spotify-browser-content'); if (!box) return;
         SB.renderMiniPlayer();
         if (!navigator.onLine) {
-            box.innerHTML = `<div class="control-group" style="text-align:center;padding:26px;"><h3 style="margin-bottom:8px;">Offline Premium Mode Active</h3><p style="font-size:12.5px;color:var(--color-secondary);line-height:1.6;">You are currently offline. Play any downloaded song in the Spotify app — StandBy's Music Player automatically syncs your **artwork, title, artist, live progress, Play/Pause, Next, Previous & Seek** offline via Android MediaSession.<br/><br/>Make sure **Notification Access** is enabled in Settings → Smart Notifications.</p></div>`;
+            box.innerHTML = `<div class="control-group" style="text-align:center;padding:26px;"><h3 style="margin-bottom:8px;">Offline Premium Mode Active</h3><p style="font-size:12.5px;color:var(--color-secondary);line-height:1.6;">Play any downloaded song in Spotify — StandBy automatically syncs artwork, title, live progress &amp; controls offline via Android MediaSession.</p></div>`;
             return;
         }
         if (!SB.State.spotify.accessToken) {
