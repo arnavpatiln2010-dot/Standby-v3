@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Build;
@@ -68,6 +69,7 @@ public class StandByJavascriptBridge {
                 .apply();
     }
 
+    // --- NATIVE PKCE SHA-256 ---
     @JavascriptInterface
     public String sha256Base64Url(String input) {
         try {
@@ -79,6 +81,33 @@ public class StandByJavascriptBridge {
         }
     }
 
+    // --- REAL ANDROID MEDIA VOLUME CONTROL ---
+    @JavascriptInterface
+    public int getMediaVolumePercent() {
+        try {
+            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return 50;
+            int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            return max > 0 ? Math.round((cur * 100f) / max) : 50;
+        } catch (Exception e) {
+            return 50;
+        }
+    }
+
+    @JavascriptInterface
+    public void setMediaVolumePercent(int pct) {
+        try {
+            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            int clamped = Math.max(0, Math.min(100, pct));
+            int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            int target = Math.round((clamped / 100f) * max);
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0);
+        } catch (Exception ignored) {}
+    }
+
+    // --- MONOTONIC STOPWATCH ENGINE ---
     @JavascriptInterface
     public long getMonotonicElapsedMs() {
         if (swRunning) {
@@ -139,15 +168,10 @@ public class StandByJavascriptBridge {
 
     private void saveCurrentSessionToHistory(long totalMs) {
         try {
-            long best = Long.MAX_VALUE;
-            long slowest = 0L;
-            long sum = 0L;
+            long best = Long.MAX_VALUE, slowest = 0L, sum = 0L;
             int count = swLaps.length();
             if (count == 0) {
-                best = totalMs;
-                slowest = totalMs;
-                sum = totalMs;
-                count = 1;
+                best = totalMs; slowest = totalMs; sum = totalMs; count = 1;
             } else {
                 for (int i = 0; i < count; i++) {
                     long lMs = swLaps.getJSONObject(i).getLong("lapMs");
@@ -177,9 +201,7 @@ public class StandByJavascriptBridge {
     }
 
     @JavascriptInterface
-    public String getStopwatchHistoryJson() {
-        return dbHelper.getAllHistoryJson();
-    }
+    public String getStopwatchHistoryJson() { return dbHelper.getAllHistoryJson(); }
 
     @JavascriptInterface
     public String deleteStopwatchSession(long id) {
@@ -188,14 +210,10 @@ public class StandByJavascriptBridge {
     }
 
     @JavascriptInterface
-    public void saveAppState(String jsonState) {
-        dbHelper.saveState("GLOBAL_CONFIG", jsonState);
-    }
+    public void saveAppState(String jsonState) { dbHelper.saveState("GLOBAL_CONFIG", jsonState); }
 
     @JavascriptInterface
-    public String loadAppState() {
-        return dbHelper.loadState("GLOBAL_CONFIG", "");
-    }
+    public String loadAppState() { return dbHelper.loadState("GLOBAL_CONFIG", ""); }
 
     @JavascriptInterface
     public void triggerHaptic(String intensity) {
@@ -267,9 +285,7 @@ public class StandByJavascriptBridge {
     }
 
     @JavascriptInterface
-    public String getActiveNotificationsJson() {
-        return StandByNotificationService.getCurrentNotificationsJson();
-    }
+    public String getActiveNotificationsJson() { return StandByNotificationService.getCurrentNotificationsJson(); }
 
     @JavascriptInterface
     public void openExternalAuthUrl(String url) {
