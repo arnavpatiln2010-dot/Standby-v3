@@ -12,6 +12,7 @@ import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 
@@ -20,6 +21,8 @@ import androidx.browser.customtabs.CustomTabsIntent;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -63,6 +66,17 @@ public class StandByJavascriptBridge {
                 .putLong("sw_last_lap_total", swLastLapTotalMs)
                 .putString("sw_laps_json", swLaps.toString())
                 .apply();
+    }
+
+    @JavascriptInterface
+    public String sha256Base64Url(String input) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(input.getBytes(StandardCharsets.UTF_8));
+            return Base64.encodeToString(hash, Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     @JavascriptInterface
@@ -269,4 +283,4 @@ public class StandByJavascriptBridge {
             }
         });
     }
-                      }
+}
