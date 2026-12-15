@@ -1,0 +1,159 @@
+package com.standby.ambient;
+
+import android.annotation.SuppressLint;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+import org.json.JSONObject;
+
+public class MainActivity extends AppCompatActivity {
+
+    private WebView webView;
+    private StopwatchDatabaseHelper dbHelper;
+    private StandByJavascriptBridge jsBridge;
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
+
+        applyImmersiveStickyMode();
+
+        dbHelper = new StopwatchDatabaseHelper(this);
+        jsBridge = new StandByJavascriptBridge(this, dbHelper);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.BLACK);
+        setContentView(webView);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
+        settings.setAllowFileAccessFromFileURLs(true);
+        settings.setAllowUniversalAccessFromFileURLs(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+        webView.addJavascriptInterface(jsBridge, "AndroidBridge");
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> request.grant(request.getResources()));
+            }
+        });
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                handleSpotifyRedirectIntent(getIntent());
+            }
+        });
+
+        StandByNotificationService.setCallback(jsonArray -> runOnUiThread(() -> {
+            if (webView != null) {
+                String escaped = JSONObject.quote(jsonArray);
+                webView.evaluateJavascript("window.onNativeNotificationsUpdated && window.onNativeNotificationsUpdated(" + escaped + ");", null);
+            }
+        }));
+
+        webView.loadUrl("file:///android_asset/www/index.html");
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleSpotifyRedirectIntent(intent);
+    }
+
+    private void handleSpotifyRedirectIntent(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri uri = intent.getData();
+        if ("standby".equals(uri.getScheme()) && "spotify-callback".equals(uri.getHost())) {
+            String code = uri.getQueryParameter("code");
+            String error = uri.getQueryParameter("error");
+            if (code != null && webView != null) {
+                webView.evaluateJavascript("window.handleSpotifyAuthCode && window.handleSpotifyAuthCode(" + JSONObject.quote(code) + ");", null);
+            } else if (error != null && webView != null) {
+                webView.evaluateJavascript("window.handleSpotifyAuthError && window.handleSpotifyAuthError(" + JSONObject.quote(error) + ");", null);
+            }
+            intent.setData(null);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyImmersiveStickyMode();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        applyImmersiveStickyMode();
+        if (webView != null) {
+            webView.evaluateJavascript("window.onNativeResume && window.onNativeResume();", null);
+        }
+    }
+
+    private void applyImmersiveStickyMode() {
+        Window window = getWindow();
+        WindowCompat.setDecorFitsSystemWindows(window, false);
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
+        if (controller != null) {
+            controller.hide(WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.navigationBars());
+            controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        }
+        window.getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+        );
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        if (webView != null) {
+            webView.evaluateJavascript("window.handleNativeBackPress ? window.handleNativeBackPress() : false", value -> {
+                if (!"true".equals(value)) {
+                    runOnUiThread(super::onBackPressed);
+                }
+            });
+        } else {
+            super.onBackPressed();
+        }
+    }
+          }
