@@ -81,6 +81,17 @@ public class StandByJavascriptBridge {
         }
     }
 
+    // --- 100% OFFLINE SPOTIFY & LOCAL MEDIA SESSION BRIDGE ---
+    @JavascriptInterface
+    public String getOfflineMediaStateJson() {
+        return StandByNotificationService.getOfflineMediaStateJson();
+    }
+
+    @JavascriptInterface
+    public boolean sendOfflineMediaCommand(String cmd, long seekMs) {
+        return StandByNotificationService.sendOfflineMediaCommand(cmd, seekMs);
+    }
+
     // --- REAL ANDROID MEDIA VOLUME CONTROL ---
     @JavascriptInterface
     public int getMediaVolumePercent() {
