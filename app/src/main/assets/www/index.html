@@ -9,11 +9,11 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@300;400;600&family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;600&family=Manrope:wght@300;400;600;700&family=Outfit:wght@200;300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Sora:wght@200;300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Urbanist:wght@200;300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="mat-LIQUID_GLASS">
     <!-- Front Logo Boot Splash -->
-    <div id="boot-splash" style="position:fixed;inset:0;z-index:9999;background:#000000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity 0.6s ease;">
-        <img src="standby_logo.png" alt="StandBy Logo" style="width:132px;height:132px;border-radius:30px;box-shadow:0 20px 60px rgba(0,0,0,0.9), 0 0 40px rgba(80,210,120,0.22);" />
-        <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;letter-spacing:0.32em;color:#E8E6ED;">STANDBY</div>
+    <div id="boot-splash">
+        <img src="standby_logo.png" alt="StandBy" class="splash-logo" />
+        <div class="splash-wordmark">STANDBY</div>
     </div>
 
     <!-- Dynamic Background Canvas Engine -->
@@ -27,50 +27,44 @@
     <div id="corner-tr" class="corner-zone top-right" data-corner="TR"></div>
     <div id="corner-br" class="corner-zone bottom-right" data-corner="BR"></div>
 
-    <!-- Main Spatial Viewport -->
+    <!-- Main Spatial Viewport (Zero Top Bars) -->
     <div id="spatial-root">
         <div id="workspace-container">
-            <!-- LEFT PANEL: MUSIC -->
+            <!-- LEFT PANEL: MUSIC (Vertical Up/Down Slides) -->
             <section id="left-panel" class="spatial-panel active-panel">
-                <div class="panel-header-pill">
-                    <button class="pill-tab active" data-panel="left" data-slide="1">Player</button>
-                    <button class="pill-tab" data-panel="left" data-slide="2">Browse &amp; Library</button>
-                    <span class="layout-badge" id="music-layout-label">1 / 16 · Cinematic Immersion</span>
-                </div>
-                <div id="left-slide-1" class="panel-slide active-slide">
-                    <div id="music-player-stage" class="music-stage"></div>
-                </div>
-                <div id="left-slide-2" class="panel-slide">
-                    <div class="browser-shell glass-surface">
-                        <div class="browser-nav">
-                            <button class="b-nav-btn active" data-bview="home">Home</button>
-                            <button class="b-nav-btn" data-bview="search">Search</button>
-                            <button class="b-nav-btn" data-bview="library">Library</button>
-                            <button class="b-nav-btn" data-bview="queue">Queue</button>
-                            <button class="b-nav-btn" data-bview="devices">Devices</button>
+                <div class="vertical-slide-viewport">
+                    <div id="left-slide-1" class="panel-slide slide-current">
+                        <div id="music-player-stage" class="music-stage"></div>
+                    </div>
+                    <div id="left-slide-2" class="panel-slide slide-below">
+                        <div class="browser-shell glass-surface">
+                            <div id="spotify-browser-content" class="browser-content"></div>
+                            <div id="spotify-mini-player" class="mini-now-playing hidden"></div>
+                            <nav class="sp-bottom-nav">
+                                <button class="b-nav-btn active" data-bview="home">Home</button>
+                                <button class="b-nav-btn" data-bview="search">Search</button>
+                                <button class="b-nav-btn" data-bview="library">Library</button>
+                                <button class="b-nav-btn" data-bview="queue">Queue</button>
+                                <button class="b-nav-btn" data-bview="devices">Devices</button>
+                            </nav>
                         </div>
-                        <div id="spotify-browser-content" class="browser-content"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- RIGHT PANEL: TIME -->
+            <!-- RIGHT PANEL: TIME (Vertical Up/Down Slides: Clock -> Stopwatch -> History) -->
             <section id="right-panel" class="spatial-panel">
-                <div class="panel-header-pill">
-                    <button class="pill-tab active" data-panel="right" data-slide="1">Clock</button>
-                    <button class="pill-tab" data-panel="right" data-slide="2">Stopwatch</button>
-                    <button class="pill-tab" data-panel="right" data-slide="3">History</button>
-                    <span class="layout-badge" id="time-layout-label">1 / 12 · Minimal Flow</span>
-                </div>
-                <div id="right-slide-1" class="panel-slide active-slide">
-                    <div id="clock-stage" class="clock-stage"></div>
-                    <div id="ambient-notification-bar" class="ambient-notif-bar"></div>
-                </div>
-                <div id="right-slide-2" class="panel-slide">
-                    <div id="stopwatch-stage" class="stopwatch-stage"></div>
-                </div>
-                <div id="right-slide-3" class="panel-slide">
-                    <div id="stopwatch-history-stage" class="history-stage glass-surface"></div>
+                <div class="vertical-slide-viewport">
+                    <div id="right-slide-1" class="panel-slide slide-current">
+                        <div id="clock-stage" class="clock-stage"></div>
+                        <div id="ambient-notification-bar" class="ambient-notif-bar"></div>
+                    </div>
+                    <div id="right-slide-2" class="panel-slide slide-below">
+                        <div id="stopwatch-stage" class="stopwatch-stage"></div>
+                    </div>
+                    <div id="right-slide-3" class="panel-slide slide-below">
+                        <div id="stopwatch-history-stage" class="history-stage glass-surface"></div>
+                    </div>
                 </div>
             </section>
         </div>
@@ -81,7 +75,7 @@
         <div class="modal-card glass-surface">
             <div class="modal-header">
                 <h3 id="modal-title">Track Details &amp; Queue</h3>
-                <button id="close-track-modal" class="icon-btn">✕</button>
+                <button id="close-track-modal" class="lux-icon-btn" aria-label="Close">✕</button>
             </div>
             <div id="modal-body-content" class="modal-body"></div>
         </div>
@@ -90,24 +84,31 @@
     <!-- Global Overview Floating HUD -->
     <div id="global-overview-hud" class="overview-hud hidden">
         <div class="overview-top-bar">
-            <span class="overview-chip">GLOBAL OVERVIEW · STANDBY SPATIAL OS</span>
-            <button id="exit-overview-btn" class="glass-pill-btn">Resume Active View</button>
+            <span class="overview-chip">GLOBAL OVERVIEW · STANDBY</span>
+            <button id="exit-overview-btn" class="lux-btn lux-btn-accent">Resume Active View</button>
         </div>
         <div id="overview-toolbar" class="overview-toolbar glass-surface"></div>
     </div>
 
-    <!-- Unified Settings Centre -->
+    <!-- Unified Settings Centre with Real-Time Live Mini Preview -->
     <div id="settings-centre-modal" class="settings-backdrop hidden">
         <div class="settings-window glass-surface">
             <aside class="settings-sidebar" id="settings-sidebar"></aside>
             <main class="settings-main">
                 <header class="settings-header">
                     <div>
-                        <h2 id="settings-section-title">Appearance &amp; Material Studio</h2>
-                        <p id="settings-section-desc">Live customize liquid glass, blur, specular reflections, and AMOLED palettes.</p>
+                        <h2 id="settings-section-title">Appearance Studio</h2>
+                        <p id="settings-section-desc">Live preview every material, layout, font, and colour change.</p>
                     </div>
-                    <button id="close-settings-btn" class="glass-pill-btn">Done</button>
+                    <button id="close-settings-btn" class="lux-btn lux-btn-accent">Done</button>
                 </header>
+
+                <!-- REAL-TIME LIVE MINI PREVIEW STAGE -->
+                <div class="settings-live-preview-wrap">
+                    <div class="live-preview-label">LIVE PREVIEW</div>
+                    <div id="settings-live-preview" class="settings-live-preview"></div>
+                </div>
+
                 <div id="settings-section-body" class="settings-body"></div>
             </main>
         </div>
@@ -116,4 +117,4 @@
     <script src="engine.js"></script>
     <script src="studios.js"></script>
 </body>
-                              </html>
+    </html>
