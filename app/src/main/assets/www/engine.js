@@ -23,29 +23,19 @@ window.StandBy = window.StandBy || {};
     ];
 
     SB.CLOCK_LAYOUTS = [
-        { id: 'MINIMAL_FLOW', name: 'Minimal Flow' },
-        { id: 'DIGITAL_GRID', name: 'Digital Grid' },
-        { id: 'ORBITAL_CLOCK', name: 'Orbital Clock' },
-        { id: 'GLASS_CLOCK', name: 'Glass Clock' },
-        { id: 'TYPOGRAPHIC', name: 'Typographic' },
-        { id: 'ANALOG_MINIMAL', name: 'Analog Minimal' },
-        { id: 'LIQUID_PILL', name: 'Liquid Pill' },
-        { id: 'DUAL_INFO', name: 'Dual Info' },
-        { id: 'NEON_RING', name: 'Neon Ring' },
-        { id: 'FUTURISTIC_BARS', name: 'Futuristic Bars' },
-        { id: 'SUBTLE_BEAM', name: 'Subtle Beam' },
-        { id: 'CORNER_STYLE', name: 'Corner Style' }
+        { id: 'MINIMAL_FLOW', name: 'Minimal Flow' }, { id: 'DIGITAL_GRID', name: 'Digital Grid' },
+        { id: 'ORBITAL_CLOCK', name: 'Orbital Clock' }, { id: 'GLASS_CLOCK', name: 'Glass Clock' },
+        { id: 'TYPOGRAPHIC', name: 'Typographic' }, { id: 'ANALOG_MINIMAL', name: 'Analog Minimal' },
+        { id: 'LIQUID_PILL', name: 'Liquid Pill' }, { id: 'DUAL_INFO', name: 'Dual Info' },
+        { id: 'NEON_RING', name: 'Neon Ring' }, { id: 'FUTURISTIC_BARS', name: 'Futuristic Bars' },
+        { id: 'SUBTLE_BEAM', name: 'Subtle Beam' }, { id: 'CORNER_STYLE', name: 'Corner Style' }
     ];
 
     SB.STOPWATCH_LAYOUTS = [
-        { id: 'CHRONOGRAPH_PRO', name: 'Chronograph Pro' },
-        { id: 'ORBITAL_TIMER', name: 'Orbital Timer' },
-        { id: 'DIGITAL_MONOLITH', name: 'Digital Monolith' },
-        { id: 'LIQUID_CHRONO', name: 'Liquid Chrono' },
-        { id: 'MECHANICAL_DECK', name: 'Mechanical Deck' },
-        { id: 'LINEAR_TIMELINE', name: 'Linear Timeline' },
-        { id: 'ECLIPSE_CHRONO', name: 'Eclipse Chrono' },
-        { id: 'SPLIT_PRECISION', name: 'Split Precision' }
+        { id: 'CHRONOGRAPH_PRO', name: 'Chronograph Pro' }, { id: 'ORBITAL_TIMER', name: 'Orbital Timer' },
+        { id: 'DIGITAL_MONOLITH', name: 'Digital Monolith' }, { id: 'LIQUID_CHRONO', name: 'Liquid Chrono' },
+        { id: 'MECHANICAL_DECK', name: 'Mechanical Deck' }, { id: 'LINEAR_TIMELINE', name: 'Linear Timeline' },
+        { id: 'ECLIPSE_CHRONO', name: 'Eclipse Chrono' }, { id: 'SPLIT_PRECISION', name: 'Split Precision' }
     ];
 
     SB.MATERIAL_STYLES = [
@@ -62,10 +52,8 @@ window.StandBy = window.StandBy || {};
     ];
 
     SB.BACKGROUND_STYLES = [
-        { id: 'ARTWORK_BLUR', name: 'Artwork Blur' },
-        { id: 'EXTRACTED_COLOR_BLUR', name: 'Extracted Colour Blur' },
-        { id: 'DREAMY_DIFFUSION', name: 'Dreamy Diffusion' },
-        { id: 'DARK_GLASS', name: 'Dark Glass' },
+        { id: 'ARTWORK_BLUR', name: 'Artwork Blur' }, { id: 'EXTRACTED_COLOR_BLUR', name: 'Extracted Colour Blur' },
+        { id: 'DREAMY_DIFFUSION', name: 'Dreamy Diffusion' }, { id: 'DARK_GLASS', name: 'Dark Glass' },
         { id: 'LIVING_GRADIENT', name: 'Living Gradient' }
     ];
 
@@ -187,24 +175,20 @@ window.StandBy = window.StandBy || {};
         r.style.setProperty('--accent-primary', m.accentColor);
         r.style.setProperty('--anim-speed', (SB.State.display.reducedMotion ? 0.05 : n.animSpeed) + 's');
         r.style.setProperty('--panel-width-pct', n.panelWidthPct + '%');
-
         r.style.setProperty('--font-clock', `'${f.clock}', sans-serif`);
         r.style.setProperty('--font-title', `'${f.title}', sans-serif`);
         r.style.setProperty('--font-artist', `'${f.artist}', sans-serif`);
         r.style.setProperty('--font-date', `'${f.date}', sans-serif`);
         r.style.setProperty('--font-secondary', `'${f.secondary}', sans-serif`);
         r.style.setProperty('--font-controls', `'${f.controls}', sans-serif`);
-
         r.style.setProperty('--color-clock', f.colorClock);
         r.style.setProperty('--color-title', f.colorTitle);
         r.style.setProperty('--color-artist', f.colorArtist);
         r.style.setProperty('--color-date', f.colorDate);
         r.style.setProperty('--color-secondary', f.colorSecondary);
-
         r.style.setProperty('--clock-weight', c.fontWeight);
         r.style.setProperty('--clock-spacing', c.digitSpacingEm + 'em');
         r.style.setProperty('--clock-opacity', c.opacity);
-
         document.body.classList.toggle('material-holo', m.styleId === 'HOLOGRAPHIC');
         document.body.classList.toggle('reduced-motion', SB.State.display.reducedMotion);
         document.body.classList.toggle('force-single-panel', n.forceSinglePanelOnTablet);
@@ -217,7 +201,6 @@ window.StandBy = window.StandBy || {};
 
         const aod = document.getElementById('aod-dim-overlay');
         if (aod) aod.style.opacity = SB.State.display.aodMode ? '0.68' : (SB.State.display.reducedBrightness ? '0.42' : '0');
-
         if (window.AndroidBridge) {
             window.AndroidBridge.setWindowBrightness(SB.State.display.brightness);
             window.AndroidBridge.setScreenOrientation(SB.State.display.orientation);
@@ -456,7 +439,7 @@ window.StandBy = window.StandBy || {};
         }
     };
 
-    // --- SPOTIFY OAUTH 2.0 PKCE + FULL WEB API BROWSER ---
+    // --- SPOTIFY OAUTH 2.0 PKCE (ANDROID NATIVE SHA-256 BRIDGE) + WEB API ---
     const REDIRECT_URI = 'standby://spotify-callback';
     const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played user-library-read user-library-modify playlist-read-private user-top-read';
 
@@ -466,9 +449,19 @@ window.StandBy = window.StandBy || {};
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
         const verifier = Array.from(crypto.getRandomValues(new Uint8Array(64))).map(x => chars[x % chars.length]).join('');
         SB.State.spotify.codeVerifier = verifier; SB.saveState();
-        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-        const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-        const url = `https://accounts.spotify.com/authorize?` + new URLSearchParams({ client_id: cid, response_type: 'code', redirect_uri: REDIRECT_URI, code_challenge_method: 'S256', code_challenge: challenge, scope: SCOPES });
+
+        let challenge = '';
+        if (window.AndroidBridge && window.AndroidBridge.sha256Base64Url) {
+            challenge = window.AndroidBridge.sha256Base64Url(verifier);
+        } else if (window.crypto && window.crypto.subtle) {
+            const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+            challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+        }
+
+        const url = `https://accounts.spotify.com/authorize?` + new URLSearchParams({
+            client_id: cid, response_type: 'code', redirect_uri: REDIRECT_URI,
+            code_challenge_method: 'S256', code_challenge: challenge, scope: SCOPES
+        });
         if (window.AndroidBridge && window.AndroidBridge.openExternalAuthUrl) window.AndroidBridge.openExternalAuthUrl(url);
         else window.location.href = url;
     };
