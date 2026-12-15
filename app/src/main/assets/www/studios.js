@@ -7,7 +7,7 @@
     let localSw = { running: false, baseNow: 0, accMs: 0, lastLapMs: 0, laps: [] };
     let lastSwLayout = -1, lastSwLaps = -1, lastSwRun = null, lastSwBgHidden = null;
 
-    // --- 1. CHARGING GLOW ENGINE ---
+    // --- 1. CHARGING GLOW & RIGHT PANEL TRANSPARENCY ---
     function initChargingGlowDOM() {
         if (!document.getElementById('charging-rim')) {
             const rim = document.createElement('div');
@@ -35,11 +35,7 @@
     function toggleRightPanelBg(e) {
         if (e) e.stopPropagation();
         SB.State.display.hideRightBg = !SB.State.display.hideRightBg;
-        SB.haptic();
-        SB.applyVisualStyles();
-        renderClockStage();
-        renderStopwatchStage(true);
-        SB.saveState();
+        SB.haptic(); SB.applyVisualStyles(); renderClockStage(); renderStopwatchStage(true); SB.saveState();
     }
 
     function rightBgBtnHTML() {
@@ -78,11 +74,7 @@
         document.getElementById('spatial-root').classList.add('overview-zoomed');
         document.getElementById('global-overview-hud').classList.remove('hidden');
         const tb = document.getElementById('overview-toolbar');
-        tb.innerHTML = SB.State.overviewToolbar.map(i => `
-            <button class="toolbar-item" data-ov="${i.id}">
-                ${SB.SVG[i.svg] || SB.SVG.settings}
-                <span>${i.label}</span>
-            </button>`).join('');
+        tb.innerHTML = SB.State.overviewToolbar.map(i => `<button class="toolbar-item" data-ov="${i.id}">${SB.SVG[i.svg] || SB.SVG.settings}<span>${i.label}</span></button>`).join('');
         tb.querySelectorAll('.toolbar-item').forEach(btn => btn.addEventListener('click', (e) => {
             e.stopPropagation(); const act = btn.dataset.ov; closeGlobalOverview();
             if (act === 'settings') SB.openSettings('appearance');
@@ -113,14 +105,12 @@
 
         const root = document.getElementById('spatial-root');
         root.addEventListener('contextmenu', (e) => e.preventDefault());
-
         let sx = 0, sy = 0, st = 0, lpTimer = null, lpTriggered = false;
 
         function startPress(x, y, target) {
             if (isOverviewOpen || x < 18 || x > window.innerWidth - 18) return;
             if (target && (target.tagName === 'INPUT' || target.closest('button') || target.closest('.progress-rail'))) return;
-            sx = x; sy = y; st = Date.now(); lpTriggered = false;
-            clearTimeout(lpTimer);
+            sx = x; sy = y; st = Date.now(); lpTriggered = false; clearTimeout(lpTimer);
             lpTimer = setTimeout(() => { lpTriggered = true; openGlobalOverview(); }, 720);
         }
         function movePress(x, y) { if (Math.abs(x - sx) > 24 || Math.abs(y - sy) > 24) clearTimeout(lpTimer); }
@@ -138,10 +128,7 @@
                 else if (inR && SB.State.navigation.rightSlide === 2) cycleStopwatchLayout(dir);
             } else if (dt < 500 && Math.abs(dy) > 75 && Math.abs(dy) > Math.abs(dx) * 1.4) {
                 const sc = target && target.closest('.browser-content, .lyrics-overlay-panel, .history-stage');
-                if (sc) {
-                    if (dy > 0 && sc.scrollTop > 2) return;
-                    if (dy < 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4) return;
-                }
+                if (sc) { if (dy > 0 && sc.scrollTop > 2) return; if (dy < 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4) return; }
                 const step = dy < 0 ? 1 : -1;
                 if (inL) { const n = SB.State.navigation.leftSlide + step; if (n >= 1 && n <= 2) switchNavigation('left', n); }
                 else if (inR) { const n = SB.State.navigation.rightSlide + step; if (n >= 1 && n <= 3) switchNavigation('right', n); }
@@ -156,7 +143,7 @@
         root.addEventListener('mouseup', (e) => endPress(e.clientX, e.clientY, e.target));
     }
 
-    // --- 3. CLOCK DESIGN STUDIO (12 LAYOUTS + 12-HOUR AM/PM + HIDE BG BUTTON) ---
+    // --- 3. CLOCK DESIGN STUDIO (ALL 22 FACES INCLUDING FLIP CLOCK) ---
     function cycleClockLayout(delta) {
         if (SB.State.navigation.layoutLocked) return;
         const len = SB.CLOCK_LAYOUTS.length;
@@ -169,7 +156,8 @@
         let hr = now.getHours(); const ampm = hr >= 12 ? 'PM' : 'AM';
         const is24 = !!SB.State.clock.use24Hour;
         if (!is24) hr = hr % 12 || 12;
-        const hh = is24 ? String(hr).padStart(2, '0') : String(hr);
+        const hh = is24 ? String(hr).padStart(2, '0') : String(hr).padStart(2, '0');
+        const hhClean = is24 ? String(hr).padStart(2, '0') : String(hr);
         const mm = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
         const days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
         const months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
@@ -177,23 +165,23 @@
         let dLine = `${dName}, ${mName} ${dNum}, ${yr}`;
         if (SB.State.clock.dateFormat === 'COMPACT') dLine = `${dName.slice(0, 3)} · ${dNum} ${mName.slice(0, 3)}`;
         else if (SB.State.clock.dateFormat === 'ISO') dLine = `${yr}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
-        const main = `${hh}:${mm}${SB.State.clock.showSeconds ? ':' + ss : ''}`;
+        const main = `${hhClean}:${mm}${SB.State.clock.showSeconds ? ':' + ss : ''}`;
         const ampmBadge = is24 ? '' : `<span style="font-size:0.26em;color:var(--accent-primary);margin-left:8px;vertical-align:baseline;letter-spacing:0.06em;">${ampm}</span>`;
-        return { now, hh, mm, ss, ampm, ampmBadge, is24, dName, mName, dNum, yr, dLine, main };
+        return { now, hh, hhClean, mm, ss, ampm, ampmBadge, is24, dName, mName, dNum, yr, dLine, main };
     }
 
     function renderClockStage() {
         const stage = document.getElementById('clock-stage'); if (!stage) return;
-        const idx = SB.State.clock.layoutIndex;
+        const idx = SB.State.clock.layoutIndex % SB.CLOCK_LAYOUTS.length;
         const id = (SB.CLOCK_LAYOUTS[idx] || SB.CLOCK_LAYOUTS[0]).id;
         const t = getClockParts(), sec = SB.State.clock.showSeconds;
-        const cornerBtn = `<button class="layout-corner-btn" data-cnext="1" title="Switch Clock Layout">${SB.SVG.layout}<span>${idx + 1}/12</span></button>${rightBgBtnHTML()}`;
+        const cornerBtn = `<button class="layout-corner-btn" data-cnext="1" title="Switch Clock Face">${SB.SVG.layout}<span>${idx + 1}/${SB.CLOCK_LAYOUTS.length}</span></button>${rightBgBtnHTML()}`;
         let html = '';
 
         switch (id) {
             case 'MINIMAL_FLOW': html = `<div style="text-align:center;"><div class="clock-digits" style="font-size:clamp(54px,11vw,112px);">${t.main}${t.ampmBadge}</div><div class="clock-date-line" style="font-size:13px;margin-top:12px;">${t.dLine}</div></div>`; break;
             case 'DIGITAL_GRID': html = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:90%;max-width:400px;"><div class="glass-surface" style="padding:22px;text-align:center;"><div style="font-size:10px;color:var(--color-secondary);">HOURS</div><div class="clock-digits" style="font-size:60px;">${t.hh}</div></div><div class="glass-surface" style="padding:22px;text-align:center;"><div style="font-size:10px;color:var(--color-secondary);">MINUTES</div><div class="clock-digits" style="font-size:60px;">${t.mm}</div></div><div class="glass-surface" style="grid-column:span 2;padding:12px 18px;display:flex;justify-content:space-between;"><span class="clock-date-line" style="font-size:11px;">${t.dLine}</span><span style="color:var(--accent-primary);font-size:13px;">${sec ? t.ss + 's ' : ''}${t.is24 ? '24H' : t.ampm}</span></div></div>`; break;
-            case 'ORBITAL_CLOCK': html = `<div style="position:relative;width:242px;height:242px;display:flex;align-items:center;justify-content:center;"><div style="position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(199,167,255,0.45);"></div><div style="position:absolute;inset:0;transform:rotate(${t.now.getSeconds() * 6}deg);"><div style="width:12px;height:12px;border-radius:50%;background:var(--accent-primary);margin:0 auto;transform:translateY(-6px);box-shadow:0 0 14px var(--accent-primary);"></div></div><div style="text-align:center;"><div class="clock-digits" style="font-size:48px;">${t.hh}:${t.mm}${t.ampmBadge}</div><div class="clock-date-line" style="font-size:11px;margin-top:8px;">${t.dName} · ${t.dNum}</div></div></div>`; break;
+            case 'ORBITAL_CLOCK': html = `<div style="position:relative;width:242px;height:242px;display:flex;align-items:center;justify-content:center;"><div style="position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(199,167,255,0.45);"></div><div style="position:absolute;inset:0;transform:rotate(${t.now.getSeconds() * 6}deg);"><div style="width:12px;height:12px;border-radius:50%;background:var(--accent-primary);margin:0 auto;transform:translateY(-6px);box-shadow:0 0 14px var(--accent-primary);"></div></div><div style="text-align:center;"><div class="clock-digits" style="font-size:48px;">${t.hhClean}:${t.mm}${t.ampmBadge}</div><div class="clock-date-line" style="font-size:11px;margin-top:8px;">${t.dName} · ${t.dNum}</div></div></div>`; break;
             case 'GLASS_CLOCK': html = `<div class="glass-surface" style="padding:36px 46px;text-align:center;"><div class="clock-date-line" style="font-size:12px;margin-bottom:10px;">${t.dLine}</div><div class="clock-digits" style="font-size:clamp(50px,10vw,96px);">${t.main}${t.ampmBadge}</div></div>`; break;
             case 'TYPOGRAPHIC': html = `<div style="text-align:left;width:88%;"><div style="font-size:12px;letter-spacing:0.24em;color:var(--accent-primary);">${t.dName} · ${t.is24 ? '24H' : t.ampm}</div><div class="clock-digits" style="font-size:clamp(60px,12vw,116px);line-height:0.92;margin:6px 0;">${t.hh}.${t.mm}</div><div class="clock-date-line" style="font-size:13px;">${t.mName} ${t.dNum}, ${t.yr} ${sec ? '· ' + t.ss : ''}</div></div>`; break;
             case 'ANALOG_MINIMAL': {
@@ -206,13 +194,29 @@
             case 'FUTURISTIC_BARS': html = `<div class="glass-surface" style="width:90%;padding:22px;display:flex;flex-direction:column;gap:12px;"><div style="display:flex;justify-content:space-between;align-items:baseline;"><span class="clock-digits" style="font-size:46px;">${t.main}${t.ampmBadge}</span><span class="clock-date-line" style="font-size:11px;">${t.dLine}</span></div><div><div style="font-size:10px;color:var(--color-secondary);margin-bottom:4px;">HOURS (${t.hh})</div><div class="progress-rail"><div class="progress-fill" style="width:${(t.now.getHours() / 24 * 100).toFixed(0)}%;"></div></div></div><div><div style="font-size:10px;color:var(--color-secondary);margin-bottom:4px;">MINUTES (${t.mm})</div><div class="progress-rail"><div class="progress-fill" style="width:${(t.now.getMinutes() / 60 * 100).toFixed(0)}%;"></div></div></div></div>`; break;
             case 'SUBTLE_BEAM': html = `<div style="width:90%;text-align:center;padding:24px 0;"><div class="clock-digits" style="font-size:clamp(54px,11vw,104px);">${t.main}${t.ampmBadge}</div><div style="width:70%;height:2px;margin:14px auto;background:linear-gradient(90deg,transparent,var(--accent-primary),var(--accent-ice),transparent);box-shadow:0 0 18px var(--accent-primary);"></div><div class="clock-date-line" style="font-size:13px;">${t.dLine}</div></div>`; break;
             case 'CORNER_STYLE': html = `<div style="width:100%;height:100%;padding:58px 22px 22px;display:flex;flex-direction:column;justify-content:space-between;"><div style="display:flex;justify-content:space-between;"><div class="clock-date-line" style="font-size:12px;">${t.dName}<br/><span style="color:var(--color-secondary);">${t.mName} ${t.dNum}, ${t.yr}</span></div><div style="font-size:11px;color:var(--accent-primary);border:1px solid rgba(199,167,255,0.4);padding:4px 12px;border-radius:999px;align-self:flex-start;">${t.is24 ? '24H' : t.ampm}</div></div><div style="align-self:flex-end;text-align:right;"><div class="clock-digits" style="font-size:clamp(56px,12vw,108px);">${t.main}${t.ampmBadge}</div></div></div>`; break;
+            case 'FLIP_CLOCK': html = `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;"><div class="flip-row"><div class="flip-card">${t.is24 ? '' : `<span class="flip-ampm">${t.ampm}</span>`}<div class="clock-digits" style="font-size:clamp(46px,9vw,78px);">${t.hh}</div></div><div class="flip-card"><div class="clock-digits" style="font-size:clamp(46px,9vw,78px);">${t.mm}</div></div>${sec ? `<div class="flip-card" style="min-width:60px;"><div class="clock-digits" style="font-size:clamp(34px,6vw,54px);color:var(--accent-primary);">${t.ss}</div></div>` : ''}</div><div class="clock-date-line" style="font-size:12px;">${t.dLine}</div></div>`; break;
+            case 'NIXIE_GLOW': html = `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;"><div class="flip-row"><div class="nixie-tube clock-digits" style="font-size:54px;">${t.hh}</div><span style="font-size:32px;color:#FF9E44;">:</span><div class="nixie-tube clock-digits" style="font-size:54px;">${t.mm}</div>${sec ? `<div class="nixie-tube clock-digits" style="font-size:34px;">${t.ss}</div>` : ''}</div><div class="clock-date-line" style="font-size:11px;color:#FFB35C;">${t.dLine} ${t.is24 ? '' : '· ' + t.ampm}</div></div>`; break;
+            case 'WORD_EDITORIAL': html = `<div class="glass-surface" style="width:92%;padding:28px;display:flex;flex-direction:column;gap:8px;"><div style="font-size:11px;letter-spacing:0.3em;color:var(--accent-primary);">STANDBY EDITION · ${t.dName}</div><div class="clock-digits" style="font-family:'Playfair Display',serif;font-size:clamp(54px,11vw,104px);font-style:italic;">${t.main}${t.ampmBadge}</div><div style="height:1px;background:linear-gradient(90deg,var(--accent-primary),transparent);margin:6px 0;"></div><div class="clock-date-line" style="font-size:12px;">${t.mName} ${t.dNum}, ${t.yr}</div></div>`; break;
+            case 'SOLAR_ARC': {
+                const dayPct = (t.now.getHours() * 60 + t.now.getMinutes()) / 1440, ang = Math.PI - (dayPct * Math.PI);
+                html = `<div style="text-align:center;width:90%;"><svg viewBox="0 0 240 120" style="width:240px;height:110px;overflow:visible;"><path d="M 25 110 A 95 85 0 0 1 215 110" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${(120 + Math.cos(ang) * 95).toFixed(1)}" cy="${(110 - Math.sin(ang) * 85).toFixed(1)}" r="8" fill="var(--accent-primary)" style="filter:drop-shadow(0 0 10px var(--accent-primary));"/></svg><div class="clock-digits" style="font-size:clamp(52px,10vw,94px);margin-top:-18px;">${t.main}${t.ampmBadge}</div><div class="clock-date-line" style="font-size:12px;margin-top:8px;">${t.dLine}</div></div>`; break;
+            }
+            case 'STACKED_BRUTALIST': html = `<div style="display:flex;align-items:center;gap:18px;"><div style="display:flex;flex-direction:column;line-height:0.86;text-align:right;"><div class="clock-digits" style="font-size:clamp(68px,14vw,124px);">${t.hh}</div><div class="clock-digits" style="font-size:clamp(68px,14vw,124px);color:var(--accent-primary);">${t.mm}</div></div><div style="writing-mode:vertical-rl;font-size:12px;letter-spacing:0.24em;color:var(--color-secondary);">${t.dName} · ${t.mName.slice(0, 3)} ${t.dNum} ${t.is24 ? '' : '· ' + t.ampm}</div></div>`; break;
+            case 'MATRIX_PULSE': html = `<div class="glass-surface" style="width:92%;padding:22px;font-family:'JetBrains Mono',monospace;"><div style="font-size:10px;color:#75E6F7;letter-spacing:0.16em;">SYS.CLOCK // ${t.is24 ? '24H' : t.ampm} // SYNC OK</div><div class="clock-digits" style="font-family:'JetBrains Mono',monospace;font-size:clamp(46px,9vw,84px);margin:12px 0;color:#A8E6CF;">${t.main}</div><div style="display:flex;gap:3px;height:6px;margin-bottom:10px;">${Array.from({ length: 20 }).map((_, i) => `<div style="flex:1;background:${i < Math.floor(t.now.getSeconds() / 3) ? '#75E6F7' : 'rgba(255,255,255,0.1)'};border-radius:2px;"></div>`).join('')}</div><div style="font-size:11px;color:var(--color-secondary);">${t.dLine}</div></div>`; break;
+            case 'RADAR_SWEEP': html = `<div class="glass-surface" style="width:248px;height:248px;border-radius:50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;"><div class="radar-sweep-cone"></div><div style="position:absolute;inset:24px;border-radius:50%;border:1px solid rgba(255,255,255,0.12);"></div><div class="clock-digits" style="font-size:46px;z-index:2;">${t.hhClean}:${t.mm}${t.ampmBadge}</div><div class="clock-date-line" style="font-size:10px;margin-top:6px;z-index:2;">${t.dName.slice(0, 3)} ${t.dNum}</div></div>`; break;
+            case 'GLASS_MONOLITH': html = `<div class="glass-surface" style="width:230px;padding:30px 22px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;"><span style="font-size:10px;padding:4px 12px;border-radius:999px;border:1px solid rgba(199,167,255,0.45);color:var(--accent-primary);">${t.dName}</span><div class="clock-digits" style="font-size:66px;line-height:0.95;">${t.hh}<br/>${t.mm}</div><div style="width:44px;height:2px;background:var(--accent-primary);"></div><div class="clock-date-line" style="font-size:11px;">${t.mName.slice(0, 3)} ${t.dNum}, ${t.yr} ${t.is24 ? '' : '· ' + t.ampm}</div></div>`; break;
+            case 'HORIZON_SPLIT': html = `<div style="width:94%;height:84%;display:flex;flex-direction:column;justify-content:center;gap:14px;"><div style="text-align:center;"><div class="clock-digits" style="font-size:clamp(60px,13vw,118px);">${t.main}${t.ampmBadge}</div></div><div class="glass-surface" style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;"><span class="clock-date-line" style="font-size:12px;">${t.dLine}</span><span style="font-size:11px;color:var(--accent-ice);">${SB.Playback.isPlaying ? '♫ Playing' : 'StandBy'}</span></div></div>`; break;
+            case 'CHRONO_LUXURY': {
+                const sd = t.now.getSeconds() * 6, md = t.now.getMinutes() * 6 + t.now.getSeconds() * 0.1, hd = (t.now.getHours() % 12) * 30 + t.now.getMinutes() * 0.5;
+                html = `<div class="glass-surface" style="width:254px;height:254px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;border:2px solid rgba(232,211,166,0.55);">${Array.from({ length: 60 }).map((_, i) => `<div style="position:absolute;inset:8px;transform:rotate(${i * 6}deg);"><div style="width:${i % 5 === 0 ? 2 : 1}px;height:${i % 5 === 0 ? 10 : 5}px;background:${i % 5 === 0 ? '#E8D3A6' : 'rgba(255,255,255,0.22)'};margin:0 auto;"></div></div>`).join('')}<div style="position:absolute;right:40px;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,0.65);border:1px solid rgba(232,211,166,0.45);font-size:11px;color:#E8D3A6;">${t.dNum}</div><div style="position:absolute;width:4px;height:58px;background:#FFF;border-radius:4px;transform-origin:bottom center;bottom:50%;transform:rotate(${hd}deg);"></div><div style="position:absolute;width:2.5px;height:86px;background:#E8D3A6;border-radius:4px;transform-origin:bottom center;bottom:50%;transform:rotate(${md}deg);"></div><div style="position:absolute;width:1.5px;height:94px;background:var(--accent-primary);transform-origin:bottom center;bottom:50%;transform:rotate(${sd}deg);"></div><div style="width:10px;height:10px;border-radius:50%;background:#E8D3A6;z-index:5;"></div></div>`; break;
+            }
         }
         stage.innerHTML = cornerBtn + html;
         const cb = stage.querySelector('[data-cnext]'); if (cb) cb.addEventListener('click', (e) => { e.stopPropagation(); cycleClockLayout(1); });
         const rb = stage.querySelector('[data-rbg]'); if (rb) rb.addEventListener('click', toggleRightPanelBg);
     }
 
-    // --- 4. STOPWATCH DESIGN STUDIO (8 LAYOUTS + MONOTONIC + HIDE BG BUTTON + HISTORY) ---
+    // --- 4. STOPWATCH DESIGN STUDIO (ALL 18 FACES INCLUDING LIVE FLIP CHRONO) ---
     function getSwStatus() {
         if (window.AndroidBridge && window.AndroidBridge.getStopwatchStatusJson) { try { return JSON.parse(window.AndroidBridge.getStopwatchStatusJson()); } catch (e) {} }
         const el = localSw.running ? localSw.accMs + (performance.now() - localSw.baseNow) : localSw.accMs;
@@ -253,27 +257,53 @@
         if (!laps || !laps.length) return `<div style="font-size:12px;color:var(--color-secondary);text-align:center;">No laps recorded yet</div>`;
         let best = Infinity, slow = 0;
         laps.forEach(l => { if (l.lapMs < best) best = l.lapMs; if (l.lapMs > slow) slow = l.lapMs; });
-        return `<div style="max-height:110px;overflow-y:auto;width:100%;">${laps.slice().reverse().map(l => `<div style="display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12px;font-variant-numeric:tabular-nums;"><span>#${l.index} ${laps.length > 1 && l.lapMs === best ? '<span class="lap-badge-best">BEST</span>' : ''} ${laps.length > 1 && l.lapMs === slow ? '<span class="lap-badge-slow">SLOW</span>' : ''}</span><span>+${SB.formatChronoMs(l.lapMs)}</span><span style="color:var(--color-secondary);">${SB.formatChronoMs(l.splitMs)}</span></div>`).join('')}</div>`;
+        return `<div style="max-height:105px;overflow-y:auto;width:100%;">${laps.slice().reverse().map(l => `<div style="display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12px;font-variant-numeric:tabular-nums;"><span>#${l.index} ${laps.length > 1 && l.lapMs === best ? '<span class="lap-badge-best">BEST</span>' : ''} ${laps.length > 1 && l.lapMs === slow ? '<span class="lap-badge-slow">SLOW</span>' : ''}</span><span>+${SB.formatChronoMs(l.lapMs)}</span><span style="color:var(--color-secondary);">${SB.formatChronoMs(l.splitMs)}</span></div>`).join('')}</div>`;
     }
 
     function renderStopwatchStage(force = false) {
         const stage = document.getElementById('stopwatch-stage'); if (!stage) return;
-        const st = getSwStatus(), idx = SB.State.stopwatch.layoutIndex, bgH = !!SB.State.display.hideRightBg;
+        const st = getSwStatus(), idx = SB.State.stopwatch.layoutIndex % SB.STOPWATCH_LAYOUTS.length, bgH = !!SB.State.display.hideRightBg;
+        const lid = (SB.STOPWATCH_LAYOUTS[idx] || SB.STOPWATCH_LAYOUTS[0]).id;
         const mainStr = SB.formatChronoMs(st.elapsedMs), lapStr = SB.formatChronoMs(Math.max(0, st.elapsedMs - st.lastLapTotalMs));
+        const [sMM, sRest] = mainStr.split(':'), [sSS, sCS] = sRest.split('.');
+
+        // Smooth DOM text update without rebuilding buttons while running
         if (!force && lastSwLayout === idx && lastSwLaps === st.laps.length && lastSwRun === st.running && lastSwBgHidden === bgH) {
             const m = document.getElementById('sw-live-main'), s = document.getElementById('sw-live-sub');
-            if (m) m.textContent = mainStr; if (s) s.textContent = 'Lap: ' + lapStr; return;
+            if (m) m.textContent = mainStr; if (s) s.textContent = 'Lap: ' + lapStr;
+            const dM = document.getElementById('sw-mm'), dS = document.getElementById('sw-ss'), dC = document.getElementById('sw-cs');
+            if (dM) dM.textContent = sMM; if (dS) dS.textContent = sSS; if (dC) dC.textContent = sCS;
+            const r1 = document.getElementById('sw-ring-1'), r2 = document.getElementById('sw-ring-2');
+            if (r1) r1.setAttribute('stroke-dasharray', `${(((st.elapsedMs % 60000) / 60000) * 440).toFixed(1)} 440`);
+            if (r2) r2.setAttribute('stroke-dasharray', `${(((st.elapsedMs % 1000) / 1000) * 352).toFixed(1)} 352`);
+            const bar = document.getElementById('sw-live-bar');
+            if (bar) bar.style.width = `${((st.elapsedMs % 60000) / 600).toFixed(1)}%`;
+            return;
         }
         lastSwLayout = idx; lastSwLaps = st.laps.length; lastSwRun = st.running; lastSwBgHidden = bgH;
-        const lid = (SB.STOPWATCH_LAYOUTS[idx] || SB.STOPWATCH_LAYOUTS[0]).id;
-        const hdr = `<button class="layout-corner-btn" data-swnext="1" title="Switch Stopwatch Layout">${SB.SVG.layout}<span>${idx + 1}/8</span></button>${rightBgBtnHTML()}`;
+        const hdr = `<button class="layout-corner-btn" data-swnext="1" title="Switch Stopwatch Face">${SB.SVG.layout}<span>${idx + 1}/${SB.STOPWATCH_LAYOUTS.length}</span></button>${rightBgBtnHTML()}`;
         let html = '';
 
         if (lid === 'ORBITAL_TIMER') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:40px;width:166px;height:166px;border-radius:50%;border:3px solid var(--accent-primary);box-shadow:0 0 28px rgba(199,167,255,0.3);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div id="sw-live-main" class="clock-digits" style="font-size:28px;">${mainStr}</div><div id="sw-live-sub" style="font-size:10px;color:var(--color-secondary);margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
         else if (lid === 'MECHANICAL_DECK') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;font-family:'JetBrains Mono',monospace;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="text-align:center;font-size:11px;color:#E8D3A6;padding-top:42px;">LAPS: ${st.laps.length}</div><div id="sw-live-main" style="font-size:50px;font-weight:700;text-align:center;color:#A8E6CF;">${mainStr}</div><div id="sw-live-sub" style="text-align:center;font-size:11px;color:var(--color-secondary);">Lap: ${lapStr}</div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'LINEAR_TIMELINE') html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:46px;"><div id="sw-live-main" class="clock-digits" style="font-size:54px;">${mainStr}</div><div id="sw-live-sub" style="font-size:12px;color:var(--color-secondary);margin:6px 0 10px;">Lap: ${lapStr}</div><div class="progress-rail"><div class="progress-fill" style="width:${((st.elapsedMs % 60000) / 600).toFixed(1)}%;"></div></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        else if (lid === 'LINEAR_TIMELINE') html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:46px;"><div id="sw-live-main" class="clock-digits" style="font-size:54px;">${mainStr}</div><div id="sw-live-sub" style="font-size:12px;color:var(--color-secondary);margin:6px 0 10px;">Lap: ${lapStr}</div><div class="progress-rail"><div id="sw-live-bar" class="progress-fill" style="width:${((st.elapsedMs % 60000) / 600).toFixed(1)}%;"></div></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
         else if (lid === 'SPLIT_PRECISION') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:46px;"><div style="background:rgba(255,255,255,0.04);padding:14px;border-radius:16px;text-align:center;"><div style="font-size:10px;color:var(--color-secondary);">TOTAL</div><div id="sw-live-main" class="clock-digits" style="font-size:30px;margin-top:4px;">${mainStr}</div></div><div style="background:rgba(199,167,255,0.1);padding:14px;border-radius:16px;text-align:center;"><div style="font-size:10px;color:var(--accent-primary);">CURRENT LAP</div><div id="sw-live-sub" class="clock-digits" style="font-size:20px;margin-top:8px;">Lap: ${lapStr}</div></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else {
+        else if (lid === 'FLIP_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:42px;text-align:center;"><div class="flip-row"><div class="flip-card" style="min-width:68px;padding:14px 10px;"><div id="sw-mm" class="clock-digits" style="font-size:40px;">${sMM}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">MIN</div></div><div class="flip-card" style="min-width:68px;padding:14px 10px;"><div id="sw-ss" class="clock-digits" style="font-size:40px;">${sSS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">SEC</div></div><div class="flip-card" style="min-width:58px;padding:14px 8px;"><div id="sw-cs" class="clock-digits" style="font-size:32px;color:var(--accent-primary);">${sCS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">CS</div></div></div><div id="sw-live-sub" style="font-size:11px;color:var(--accent-ice);margin-top:10px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        else if (lid === 'NIXIE_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:44px;text-align:center;"><div id="sw-live-main" class="nixie-tube clock-digits" style="display:inline-block;font-size:46px;padding:14px 24px;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;color:#FFB35C;margin-top:8px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        else if (lid === 'RADAR_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:38px;width:172px;height:172px;border-radius:50%;border:2px solid rgba(199,167,255,0.45);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;"><div class="radar-sweep-cone" style="${st.running ? '' : 'animation-play-state:paused;'}"></div><div id="sw-live-main" class="clock-digits" style="font-size:28px;z-index:2;">${mainStr}</div><div id="sw-live-sub" style="font-size:10px;color:var(--accent-ice);z-index:2;margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        else if (lid === 'NEON_TELEMETRY') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;font-family:'JetBrains Mono',monospace;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:42px;"><div style="font-size:10px;letter-spacing:0.2em;color:#75E6F7;">SECTOR TELEMETRY // LIVE</div><div id="sw-live-main" class="clock-digits" style="font-size:52px;color:#75E6F7;text-shadow:0 0 22px rgba(117,230,247,0.45);margin:6px 0;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;color:var(--accent-primary);margin-bottom:8px;">Lap: ${lapStr}</div><div class="progress-rail"><div id="sw-live-bar" class="progress-fill" style="width:${((st.elapsedMs % 60000) / 600).toFixed(1)}%;"></div></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        else if (lid === 'MINIMAL_VAPOR') html = `<div style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">${hdr}<div style="margin-top:44px;text-align:center;"><div id="sw-live-main" class="clock-digits" style="font-size:clamp(54px,11vw,94px);font-weight:200;">${mainStr}</div><div style="width:50%;height:2px;margin:10px auto;background:linear-gradient(90deg,transparent,var(--accent-primary),transparent);"></div><div id="sw-live-sub" style="font-size:12px;color:var(--color-secondary);">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        else if (lid === 'MATRIX_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;font-family:'JetBrains Mono',monospace;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:42px;"><div id="sw-live-main" style="font-size:48px;font-weight:700;color:#A8E6CF;text-align:center;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;text-align:center;color:var(--color-secondary);margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        else if (lid === 'HORIZON_PULSE') html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:44px;text-align:center;"><div id="sw-live-main" class="clock-digits" style="font-size:56px;">${mainStr}</div><div style="width:85%;height:2px;margin:12px auto;background:linear-gradient(90deg,transparent,var(--accent-primary),var(--accent-ice),transparent);box-shadow:0 0 18px var(--accent-primary);"></div><div id="sw-live-sub" style="font-size:13px;color:var(--accent-primary);">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        else if (lid === 'DUAL_RING') {
+            const d1 = (((st.elapsedMs % 60000) / 60000) * 440).toFixed(1), d2 = (((st.elapsedMs % 1000) / 1000) * 352).toFixed(1);
+            html = `<div class="glass-surface" style="width:100%;height:100%;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:36px;position:relative;width:168px;height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center;"><svg viewBox="0 0 170 170" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="85" cy="85" r="70" stroke="rgba(255,255,255,0.08)" stroke-width="5" fill="none"/><circle id="sw-ring-1" cx="85" cy="85" r="70" stroke="var(--accent-primary)" stroke-width="5" fill="none" stroke-dasharray="${d1} 440"/><circle cx="85" cy="85" r="56" stroke="rgba(255,255,255,0.08)" stroke-width="4" fill="none"/><circle id="sw-ring-2" cx="85" cy="85" r="56" stroke="var(--accent-ice)" stroke-width="4" fill="none" stroke-dasharray="${d2} 352"/></svg><div id="sw-live-main" class="clock-digits" style="font-size:24px;">${mainStr}</div><div id="sw-live-sub" style="font-size:9px;color:var(--color-secondary);margin-top:2px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        } else if (lid === 'GLASS_CARDS') {
+            html = `<div style="width:100%;height:100%;padding:16px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">${hdr}<div style="margin-top:44px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;"><div class="glass-surface" style="padding:16px 8px;"><div id="sw-mm" class="clock-digits" style="font-size:38px;">${sMM}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">MIN</div></div><div class="glass-surface" style="padding:16px 8px;"><div id="sw-ss" class="clock-digits" style="font-size:38px;">${sSS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">SEC</div></div><div class="glass-surface" style="padding:16px 8px;"><div id="sw-cs" class="clock-digits" style="font-size:38px;color:var(--accent-primary);">${sCS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">CS</div></div></div><div id="sw-live-sub" style="text-align:center;font-size:11px;color:var(--color-secondary);">Lap: ${lapStr}</div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        } else if (lid === 'STUDIO_TAPE') {
+            const sp = st.running ? 'spinning' : 'spinning paused-spin';
+            html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:40px;display:flex;align-items:center;justify-content:space-around;background:rgba(0,0,0,0.48);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:14px;"><div class="${sp}" style="width:48px;height:48px;border-radius:50%;border:2.5px dashed var(--accent-primary);display:flex;align-items:center;justify-content:center;">●</div><div style="text-align:center;"><div id="sw-live-main" class="clock-digits" style="font-size:34px;color:#E8D3A6;">${mainStr}</div><div id="sw-live-sub" style="font-size:10px;color:var(--color-secondary);">Lap: ${lapStr}</div></div><div class="${sp}" style="width:48px;height:48px;border-radius:50%;border:2.5px dashed var(--accent-ice);display:flex;align-items:center;justify-content:center;">●</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        } else {
             const extra = lid === 'LIQUID_CHRONO' ? 'border-radius:42px 18px 42px 18px;' : (lid === 'ECLIPSE_CHRONO' ? 'background:radial-gradient(circle at 50% 35%,rgba(199,167,255,0.24),#040407 72%);' : '');
             html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;${extra}">${hdr}<div style="text-align:center;font-size:11px;color:var(--accent-ice);padding-top:42px;"><span id="sw-live-sub">Lap: ${lapStr}</span></div><div id="sw-live-main" class="clock-digits" style="font-size:clamp(46px,9vw,84px);text-align:center;">${mainStr}</div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
         }
@@ -329,27 +359,22 @@
         const t = getClockParts(), p = SB.Playback, st = SB.State;
         const matName = (SB.MATERIAL_STYLES.find(m => m.id === st.material.styleId) || SB.MATERIAL_STYLES[0]).name;
         const mName = (SB.MUSIC_LAYOUTS[st.music.layoutIndex] || SB.MUSIC_LAYOUTS[0]).name;
-        const cName = (SB.CLOCK_LAYOUTS[st.clock.layoutIndex] || SB.CLOCK_LAYOUTS[0]).name;
+        const cName = (SB.CLOCK_LAYOUTS[st.clock.layoutIndex % SB.CLOCK_LAYOUTS.length] || SB.CLOCK_LAYOUTS[0]).name;
         box.innerHTML = `
             <div class="glass-surface mini-preview-card">
                 ${st.music.hidePhoto ? '' : `<img src="${p.artworkUrl || 'standby_logo.png'}" style="width:44px;height:44px;border-radius:11px;object-fit:cover;box-shadow:0 6px 16px var(--art-glow);"/>`}
-                <div style="min-width:0;flex:1;">
-                    <div class="track-title" style="font-size:13px;white-space:nowrap;">${SB.escapeHtml(p.title)}</div>
-                    <div class="track-artist" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${mName} · ${matName}</div>
-                    <div class="progress-rail" style="height:3px;margin-top:6px;"><div class="progress-fill" style="width:58%;"></div></div>
-                </div>
+                <div style="min-width:0;flex:1;"><div class="track-title" style="font-size:13px;white-space:nowrap;">${SB.escapeHtml(p.title)}</div><div class="track-artist" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${mName} · ${matName}</div><div class="progress-rail" style="height:3px;margin-top:6px;"><div class="progress-fill" style="width:58%;"></div></div></div>
             </div>
             <div class="glass-surface mini-preview-card" style="flex-direction:column;justify-content:center;gap:2px;text-align:center;">
-                <div class="clock-digits" style="font-size:22px;">${t.main}${t.ampmBadge}</div>
-                <div class="clock-date-line" style="font-size:8.5px;">${cName}</div>
+                <div class="clock-digits" style="font-size:22px;">${t.main}${t.ampmBadge}</div><div class="clock-date-line" style="font-size:8.5px;">${cName}</div>
             </div>`;
     };
 
-    // --- 6. UNIFIED 13-SECTION SETTINGS CENTRE (26 MATERIALS + OFFLINE GUIDE) ---
+    // --- 6. UNIFIED 13-SECTION SETTINGS CENTRE (36 MATERIALS, 22 CLOCKS, 18 STOPWATCHES) ---
     const SECTIONS = [
         { id: 'appearance', t: 'Appearance & Backgrounds' }, { id: 'music_studio', t: 'Music Layouts (16)' },
-        { id: 'clock_studio', t: 'Clock Studio (12)' }, { id: 'sw_studio', t: 'Stopwatch Studio (8)' },
-        { id: 'material', t: 'Material Studio (26)' }, { id: 'fonts', t: 'Fonts & Colours (12)' },
+        { id: 'clock_studio', t: 'Clock Studio (22)' }, { id: 'sw_studio', t: 'Stopwatch Studio (18)' },
+        { id: 'material', t: 'Material Studio (36)' }, { id: 'fonts', t: 'Fonts & Colours (12)' },
         { id: 'navigation', t: 'Edge Navigation' }, { id: 'scenes', t: 'Scenes Studio' },
         { id: 'notifications', t: 'Offline Sync & Alerts' }, { id: 'display', t: 'Display & Charging' },
         { id: 'spotify', t: 'Spotify Connection' }, { id: 'performance', t: 'Performance & Battery' },
@@ -440,7 +465,7 @@
             document.getElementById('add-sc').addEventListener('click', () => { st.scenes.customScenes.push({ id: 'CUSTOM_' + Date.now(), name: 'Custom ' + (st.scenes.customScenes.length + 1), musicLayout: st.music.layoutIndex, clockLayout: st.clock.layoutIndex, swLayout: st.stopwatch.layoutIndex, materialId: st.material.styleId, bgStyle: st.music.backgroundStyle, accent: st.material.accentColor }); SB.saveState(); renderSettingsUI(); });
         } else if (activeSettingsId === 'notifications') {
             const ok = window.AndroidBridge && window.AndroidBridge.isNotificationAccessGranted && window.AndroidBridge.isNotificationAccessGranted();
-            body.innerHTML = `<div class="control-group"><p style="font-size:12px;color:var(--color-secondary);margin-bottom:12px;">Granting Notification Access enables <strong>100% Offline Spotify Premium Sync</strong> (artwork, title, progress &amp; controls without internet) as well as Smart Notifications.</p>
+            body.innerHTML = `<div class="control-group"><p style="font-size:12px;color:var(--color-secondary);margin-bottom:12px;">Granting Notification Access enables <strong>100% Offline Spotify Premium Sync</strong> as well as Smart Notifications.</p>
                 <div class="control-row"><span>Android Access (Offline Spotify + Alerts)</span><button class="lux-btn lux-btn-accent" id="n-perm">${ok ? 'Granted ✓' : 'Grant Access'}</button></div>
                 <div class="control-row"><span>Show Ambient Alerts</span>${luxToggle('n-en', st.notifications.enabled)}</div>
                 <div class="control-row"><span>Privacy Mode</span><select id="n-pr" class="glass-select"><option value="ICON_ONLY" ${st.notifications.privacyMode === 'ICON_ONLY' ? 'selected' : ''}>Icon Only</option><option value="TITLE_ONLY" ${st.notifications.privacyMode === 'TITLE_ONLY' ? 'selected' : ''}>Title Only</option><option value="FULL" ${st.notifications.privacyMode === 'FULL' ? 'selected' : ''}>Full Preview</option></select></div></div>`;
@@ -462,7 +487,7 @@
             document.getElementById('d-dim').addEventListener('change', e => { d.reducedBrightness = e.target.checked; SB.applyVisualStyles(); SB.saveState(); });
             document.getElementById('d-or').addEventListener('change', e => { d.orientation = e.target.value; SB.applyVisualStyles(); SB.saveState(); });
         } else if (activeSettingsId === 'spotify') {
-            body.innerHTML = `<div class="control-group"><p style="font-size:12px;color:var(--color-secondary);margin-bottom:10px;">Add Redirect URI <code>standby://spotify-callback</code> in developer.spotify.com. For <strong>Offline Premium playback</strong>, also grant access under <em>Offline Sync &amp; Alerts</em>.</p>
+            body.innerHTML = `<div class="control-group"><p style="font-size:12px;color:var(--color-secondary);margin-bottom:10px;">Add Redirect URI <code>standby://spotify-callback</code> in developer.spotify.com. For Offline Premium sync, grant access under <em>Offline Sync &amp; Alerts</em>.</p>
                 <div class="control-row"><span>Client ID</span><input id="sp-cid" class="glass-input" style="min-width:220px;" value="${SB.escapeHtml(st.spotify.clientId)}"/></div>
                 <div style="display:flex;gap:10px;margin-top:12px;"><button class="lux-btn lux-btn-accent" id="sp-go">Authorize Spotify</button><button class="lux-btn lux-btn-danger" id="sp-out">Disconnect</button></div></div>`;
             document.getElementById('sp-go').addEventListener('click', () => { st.spotify.clientId = document.getElementById('sp-cid').value.trim(); SB.saveState(); SB.startSpotifyPKCE(); });
