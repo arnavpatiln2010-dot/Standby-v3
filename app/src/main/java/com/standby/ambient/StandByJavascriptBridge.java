@@ -1,0 +1,272 @@
+package com.standby.ambient;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.net.Uri;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+
+import androidx.browser.customtabs.CustomTabsIntent;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class StandByJavascriptBridge {
+
+    private final MainActivity activity;
+    private final StopwatchDatabaseHelper dbHelper;
+    private final SharedPreferences prefs;
+
+    private boolean swRunning = false;
+    private long swBaseElapsedRealtime = 0L;
+    private long swAccumulatedMs = 0L;
+    private JSONArray swLaps = new JSONArray();
+    private long swLastLapTotalMs = 0L;
+
+    public StandByJavascriptBridge(MainActivity activity, StopwatchDatabaseHelper dbHelper) {
+        this.activity = activity;
+        this.dbHelper = dbHelper;
+        this.prefs = activity.getSharedPreferences("standby_monotonic_sw", Context.MODE_PRIVATE);
+        restoreStopwatchState();
+    }
+
+    private void restoreStopwatchState() {
+        swRunning = prefs.getBoolean("sw_running", false);
+        swBaseElapsedRealtime = prefs.getLong("sw_base_realtime", 0L);
+        swAccumulatedMs = prefs.getLong("sw_accumulated_ms", 0L);
+        swLastLapTotalMs = prefs.getLong("sw_last_lap_total", 0L);
+        try {
+            swLaps = new JSONArray(prefs.getString("sw_laps_json", "[]"));
+        } catch (Exception e) {
+            swLaps = new JSONArray();
+        }
+    }
+
+    private void persistStopwatchState() {
+        prefs.edit()
+                .putBoolean("sw_running", swRunning)
+                .putLong("sw_base_realtime", swBaseElapsedRealtime)
+                .putLong("sw_accumulated_ms", swAccumulatedMs)
+                .putLong("sw_last_lap_total", swLastLapTotalMs)
+                .putString("sw_laps_json", swLaps.toString())
+                .apply();
+    }
+
+    @JavascriptInterface
+    public long getMonotonicElapsedMs() {
+        if (swRunning) {
+            return swAccumulatedMs + (SystemClock.elapsedRealtime() - swBaseElapsedRealtime);
+        }
+        return swAccumulatedMs;
+    }
+
+    @JavascriptInterface
+    public String stopwatchAction(String action) {
+        long nowRealtime = SystemClock.elapsedRealtime();
+        switch (action) {
+            case "START":
+            case "RESUME":
+                if (!swRunning) {
+                    swBaseElapsedRealtime = nowRealtime;
+                    swRunning = true;
+                    persistStopwatchState();
+                }
+                break;
+            case "PAUSE":
+                if (swRunning) {
+                    swAccumulatedMs += (nowRealtime - swBaseElapsedRealtime);
+                    swRunning = false;
+                    persistStopwatchState();
+                }
+                break;
+            case "LAP":
+                if (swRunning || swAccumulatedMs > 0) {
+                    long total = getMonotonicElapsedMs();
+                    long lapDuration = total - swLastLapTotalMs;
+                    swLastLapTotalMs = total;
+                    try {
+                        JSONObject lap = new JSONObject();
+                        lap.put("index", swLaps.length() + 1);
+                        lap.put("lapMs", lapDuration);
+                        lap.put("splitMs", total);
+                        swLaps.put(lap);
+                    } catch (Exception ignored) {}
+                    persistStopwatchState();
+                }
+                break;
+            case "RESET":
+                long finalTotal = getMonotonicElapsedMs();
+                if (finalTotal >= 1000) {
+                    saveCurrentSessionToHistory(finalTotal);
+                }
+                swRunning = false;
+                swBaseElapsedRealtime = 0L;
+                swAccumulatedMs = 0L;
+                swLastLapTotalMs = 0L;
+                swLaps = new JSONArray();
+                persistStopwatchState();
+                break;
+        }
+        return getStopwatchStatusJson();
+    }
+
+    private void saveCurrentSessionToHistory(long totalMs) {
+        try {
+            long best = Long.MAX_VALUE;
+            long slowest = 0L;
+            long sum = 0L;
+            int count = swLaps.length();
+            if (count == 0) {
+                best = totalMs;
+                slowest = totalMs;
+                sum = totalMs;
+                count = 1;
+            } else {
+                for (int i = 0; i < count; i++) {
+                    long lMs = swLaps.getJSONObject(i).getLong("lapMs");
+                    if (lMs < best) best = lMs;
+                    if (lMs > slowest) slowest = lMs;
+                    sum += lMs;
+                }
+            }
+            long avg = sum / count;
+            String dateStr = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date());
+            dbHelper.insertSession(dateStr, totalMs, best, slowest, avg, swLaps.toString());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @JavascriptInterface
+    public String getStopwatchStatusJson() {
+        JSONObject obj = new JSONObject();
+        try {
+            obj.put("running", swRunning);
+            obj.put("elapsedMs", getMonotonicElapsedMs());
+            obj.put("lastLapTotalMs", swLastLapTotalMs);
+            obj.put("laps", swLaps);
+        } catch (Exception ignored) {}
+        return obj.toString();
+    }
+
+    @JavascriptInterface
+    public String getStopwatchHistoryJson() {
+        return dbHelper.getAllHistoryJson();
+    }
+
+    @JavascriptInterface
+    public String deleteStopwatchSession(long id) {
+        dbHelper.deleteSession(id);
+        return dbHelper.getAllHistoryJson();
+    }
+
+    @JavascriptInterface
+    public void saveAppState(String jsonState) {
+        dbHelper.saveState("GLOBAL_CONFIG", jsonState);
+    }
+
+    @JavascriptInterface
+    public String loadAppState() {
+        return dbHelper.loadState("GLOBAL_CONFIG", "");
+    }
+
+    @JavascriptInterface
+    public void triggerHaptic(String intensity) {
+        if ("OFF".equalsIgnoreCase(intensity)) return;
+        Vibrator v = (Vibrator) activity.getSystemService(Context.VIBRATOR_SERVICE);
+        if (v != null && v.hasVibrator()) {
+            long ms = "STRONG".equalsIgnoreCase(intensity) ? 28 : 12;
+            int amp = "STRONG".equalsIgnoreCase(intensity) ? 180 : 75;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                v.vibrate(VibrationEffect.createOneShot(ms, amp));
+            } else {
+                v.vibrate(ms);
+            }
+        }
+    }
+
+    @JavascriptInterface
+    public void setWindowBrightness(final float brightness0to1) {
+        activity.runOnUiThread(() -> {
+            WindowManager.LayoutParams lp = activity.getWindow().getAttributes();
+            lp.screenBrightness = brightness0to1 < 0
+                    ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                    : Math.max(0.02f, Math.min(1.0f, brightness0to1));
+            activity.getWindow().setAttributes(lp);
+        });
+    }
+
+    @JavascriptInterface
+    public void setScreenOrientation(final String mode) {
+        activity.runOnUiThread(() -> {
+            if ("LANDSCAPE".equalsIgnoreCase(mode)) {
+                activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            } else if ("PORTRAIT".equalsIgnoreCase(mode)) {
+                activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+            } else {
+                activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public String getDeviceBatteryJson() {
+        JSONObject obj = new JSONObject();
+        try {
+            IntentFilter ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+            Intent batteryStatus = activity.registerReceiver(null, ifilter);
+            int level = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) : 100;
+            int scale = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, -1) : 100;
+            int status = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_STATUS, -1) : -1;
+            boolean isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
+            int pct = (level > 0 && scale > 0) ? (level * 100 / scale) : 100;
+            obj.put("percentage", pct);
+            obj.put("isCharging", isCharging);
+        } catch (Exception ignored) {}
+        return obj.toString();
+    }
+
+    @JavascriptInterface
+    public boolean isNotificationAccessGranted() {
+        String enabled = Settings.Secure.getString(activity.getContentResolver(), "enabled_notification_listeners");
+        return enabled != null && enabled.contains(activity.getPackageName());
+    }
+
+    @JavascriptInterface
+    public void openNotificationAccessSettings() {
+        Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        activity.startActivity(intent);
+    }
+
+    @JavascriptInterface
+    public String getActiveNotificationsJson() {
+        return StandByNotificationService.getCurrentNotificationsJson();
+    }
+
+    @JavascriptInterface
+    public void openExternalAuthUrl(String url) {
+        activity.runOnUiThread(() -> {
+            try {
+                CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder().build();
+                customTabsIntent.launchUrl(activity, Uri.parse(url));
+            } catch (Exception e) {
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                activity.startActivity(browserIntent);
+            }
+        });
+    }
+                      }
