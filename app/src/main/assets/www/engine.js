@@ -18,6 +18,7 @@ window.StandBy = window.StandBy || {};
         photoOff: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`,
         eyeOff: `<svg viewBox="0 0 24 24"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A10.5 10.5 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`,
         eye: `<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+        bgToggle: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3"/></svg>`,
         vol: `<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`,
         layout: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
         back: `<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>`,
@@ -36,19 +37,19 @@ window.StandBy = window.StandBy || {};
         { id: 'CINEMATIC_IMMERSION', name: 'Cinematic Immersion', desc: 'Full-bleed glass + live audio bloom' },
         { id: 'MINIMAL_MONOLITH', name: 'Minimal Monolith', desc: 'Architectural obsidian slab' },
         { id: 'FLOATING_GLASS', name: 'Floating Glass', desc: 'Multi-layered refractive cards' },
-        { id: 'CINEMA_STAGE', name: 'Cinema Stage', desc: '21:9 widescreen theatrical spotlight' },
-        { id: 'LIVING_ARTWORK', name: 'Living Artwork', desc: 'Breathing floating artwork & halo' },
+        { id: 'CINEMA_STAGE', name: 'Cinema Stage', desc: '21:9 widescreen spotlight' },
+        { id: 'LIVING_ARTWORK', name: 'Living Artwork', desc: 'Breathing floating artwork' },
         { id: 'LIQUID_ATMOSPHERE', name: 'Liquid Atmosphere', desc: 'Organic fluid glass contours' },
         { id: 'SPATIAL_FLOATING', name: 'Spatial Floating', desc: 'VisionOS dual depth planes' },
-        { id: 'VINYL_EXPERIENCE', name: 'Vinyl Experience', desc: 'Grooved turntable & metallic tonearm' },
+        { id: 'VINYL_EXPERIENCE', name: 'Vinyl Experience', desc: 'Grooved turntable & tonearm' },
         { id: 'JAPANESE_EDITORIAL', name: 'Japanese Editorial', desc: 'Vertical kanji spine & grid' },
-        { id: 'PRECISION_HARDWARE', name: 'Precision Hardware Deck', desc: 'Brushed deck with LED VU bars' },
-        { id: 'PRISM_VEIL', name: 'Prism Veil', desc: 'Chromatic light dispersion edges' },
-        { id: 'KINETIC_TAPE', name: 'Kinetic Tape', desc: 'Dual rotating magnetic tape reels' },
-        { id: 'AMBIENT_ZEN', name: 'Ambient Zen', desc: 'Breathing orbital halo & calm' },
-        { id: 'NEURAL_GLASS', name: 'Neural Glass', desc: 'Connected node waveform telemetry' },
-        { id: 'QUANTUM_DISC', name: 'Quantum Disc', desc: 'Concentric glowing orbital progress' },
-        { id: 'ECLIPSE_HORIZON', name: 'Eclipse Horizon', desc: 'Solar corona rim-lit eclipse art' }
+        { id: 'PRECISION_HARDWARE', name: 'Precision Hardware Deck', desc: 'Brushed deck with LED VU' },
+        { id: 'PRISM_VEIL', name: 'Prism Veil', desc: 'Chromatic dispersion edges' },
+        { id: 'KINETIC_TAPE', name: 'Kinetic Tape', desc: 'Dual rotating magnetic reels' },
+        { id: 'AMBIENT_ZEN', name: 'Ambient Zen', desc: 'Breathing orbital halo' },
+        { id: 'NEURAL_GLASS', name: 'Neural Glass', desc: 'Connected node waveform mesh' },
+        { id: 'QUANTUM_DISC', name: 'Quantum Disc', desc: 'Concentric orbital progress' },
+        { id: 'ECLIPSE_HORIZON', name: 'Eclipse Horizon', desc: 'Solar corona rim-lit eclipse' }
     ];
 
     SB.CLOCK_LAYOUTS = [
@@ -67,17 +68,34 @@ window.StandBy = window.StandBy || {};
         { id: 'ECLIPSE_CHRONO', name: 'Eclipse Chrono' }, { id: 'SPLIT_PRECISION', name: 'Split Precision' }
     ];
 
+    // ALL 26 AESTHETIC MATERIALS (10 Originals + 16 New Tactile & Artistic Textures)
     SB.MATERIAL_STYLES = [
-        { id: 'LIQUID_GLASS', name: 'Liquid Glass', alpha: 0.36, blur: 24, border: 0.55, spec: 0.62, shadow: 0.72 },
-        { id: 'FROSTED_GLASS', name: 'Frosted Glass', alpha: 0.52, blur: 36, border: 0.45, spec: 0.30, shadow: 0.65 },
-        { id: 'MATTE_GLASS', name: 'Matte Glass', alpha: 0.65, blur: 18, border: 0.18, spec: 0.08, shadow: 0.80 },
-        { id: 'CRYSTAL', name: 'Crystal', alpha: 0.16, blur: 10, border: 0.88, spec: 0.95, shadow: 0.65 },
-        { id: 'SATIN', name: 'Satin', alpha: 0.70, blur: 18, border: 0.38, spec: 0.42, shadow: 0.75 },
-        { id: 'CERAMIC', name: 'Ceramic', alpha: 0.88, blur: 8, border: 0.35, spec: 0.50, shadow: 0.88 },
-        { id: 'OBSIDIAN', name: 'Obsidian', alpha: 0.94, blur: 8, border: 0.30, spec: 0.72, shadow: 0.92 },
-        { id: 'TITANIUM', name: 'Titanium', alpha: 0.82, blur: 10, border: 0.65, spec: 0.50, shadow: 0.82 },
-        { id: 'SOFT_ACRYLIC', name: 'Soft Acrylic', alpha: 0.48, blur: 30, border: 0.32, spec: 0.25, shadow: 0.62 },
-        { id: 'HOLOGRAPHIC', name: 'Holographic', alpha: 0.34, blur: 20, border: 0.85, spec: 0.94, shadow: 0.72 }
+        { id: 'LIQUID_GLASS', name: 'Liquid Glass', tag: 'Glossy refraction', alpha: 0.36, blur: 24, border: 0.55, spec: 0.62, shadow: 0.72 },
+        { id: 'FROSTED_GLASS', name: 'Frosted Glass', tag: 'Heavy icy frost', alpha: 0.52, blur: 36, border: 0.45, spec: 0.30, shadow: 0.65 },
+        { id: 'MATTE_GLASS', name: 'Matte Glass', tag: 'Velvet dark smoke', alpha: 0.65, blur: 18, border: 0.18, spec: 0.08, shadow: 0.80 },
+        { id: 'CRYSTAL', name: 'Crystal', tag: 'Diamond clear rim', alpha: 0.16, blur: 10, border: 0.88, spec: 0.95, shadow: 0.65 },
+        { id: 'SATIN', name: 'Satin', tag: 'Silky pearl sheen', alpha: 0.70, blur: 18, border: 0.38, spec: 0.42, shadow: 0.75 },
+        { id: 'CERAMIC', name: 'Ceramic', tag: 'Glazed porcelain', alpha: 0.88, blur: 8, border: 0.35, spec: 0.50, shadow: 0.88 },
+        { id: 'OBSIDIAN', name: 'Obsidian', tag: 'Volcanic mirror', alpha: 0.94, blur: 8, border: 0.30, spec: 0.72, shadow: 0.92 },
+        { id: 'TITANIUM', name: 'Titanium', tag: 'Brushed gunmetal', alpha: 0.82, blur: 10, border: 0.65, spec: 0.50, shadow: 0.82 },
+        { id: 'SOFT_ACRYLIC', name: 'Soft Acrylic', tag: 'Milky polymer', alpha: 0.48, blur: 30, border: 0.32, spec: 0.25, shadow: 0.62 },
+        { id: 'HOLOGRAPHIC', name: 'Holographic', tag: 'Chromatic rainbow', alpha: 0.34, blur: 20, border: 0.85, spec: 0.94, shadow: 0.72 },
+        { id: 'WASHI_PAPER', name: 'Washi Paper', tag: 'Handmade charcoal fiber', alpha: 0.86, blur: 6, border: 0.40, spec: 0.15, shadow: 0.82 },
+        { id: 'LINEN_PARCHMENT', name: 'Linen Parchment', tag: 'Fine-art woven cotton', alpha: 0.88, blur: 6, border: 0.42, spec: 0.18, shadow: 0.84 },
+        { id: 'CARBON_WEAVE', name: 'Carbon Weave', tag: '3K twill carbon fiber', alpha: 0.90, blur: 6, border: 0.48, spec: 0.40, shadow: 0.88 },
+        { id: 'BRUSHED_BRASS', name: 'Brushed Brass', tag: 'Champagne gold metal', alpha: 0.85, blur: 8, border: 0.68, spec: 0.65, shadow: 0.85 },
+        { id: 'ROSE_COPPER', name: 'Rose Copper', tag: 'Anodized blush copper', alpha: 0.85, blur: 8, border: 0.62, spec: 0.60, shadow: 0.84 },
+        { id: 'MIDNIGHT_MARBLE', name: 'Midnight Marble', tag: 'Nero stone veins', alpha: 0.92, blur: 8, border: 0.42, spec: 0.55, shadow: 0.90 },
+        { id: 'LIQUID_MERCURY', name: 'Liquid Mercury', tag: 'Chrome metal mirror', alpha: 0.86, blur: 10, border: 0.80, spec: 0.92, shadow: 0.84 },
+        { id: 'AURORA_VELVET', name: 'Aurora Velvet', tag: 'Northern lights plush', alpha: 0.78, blur: 20, border: 0.45, spec: 0.35, shadow: 0.82 },
+        { id: 'SMOKED_AMBER', name: 'Smoked Amber', tag: 'Warm whiskey glass', alpha: 0.58, blur: 22, border: 0.56, spec: 0.58, shadow: 0.80 },
+        { id: 'ARCTIC_ICE', name: 'Arctic Ice', tag: 'Frozen glacier frost', alpha: 0.44, blur: 28, border: 0.74, spec: 0.76, shadow: 0.70 },
+        { id: 'NEUMORPHIC_SLATE', name: 'Neumorphic Slate', tag: 'Sculpted 3D hardware', alpha: 0.92, blur: 6, border: 0.16, spec: 0.22, shadow: 0.90 },
+        { id: 'CRT_SCANLINE', name: 'CRT Scanline', tag: 'Retro phosphor cyan', alpha: 0.84, blur: 12, border: 0.62, spec: 0.50, shadow: 0.88 },
+        { id: 'RAW_CONCRETE', name: 'Raw Concrete', tag: 'Brutalist stone grain', alpha: 0.90, blur: 4, border: 0.36, spec: 0.12, shadow: 0.86 },
+        { id: 'LEATHER_GRAIN', name: 'Leather Grain', tag: 'Pebbled Nappa stitched', alpha: 0.92, blur: 4, border: 0.44, spec: 0.20, shadow: 0.90 },
+        { id: 'PRISMATIC_OPAL', name: 'Prismatic Opal', tag: 'Black-opal pastel glow', alpha: 0.76, blur: 18, border: 0.64, spec: 0.72, shadow: 0.78 },
+        { id: 'STARFIELD_NEBULA', name: 'Starfield Nebula', tag: 'Deep space starlight', alpha: 0.90, blur: 12, border: 0.46, spec: 0.48, shadow: 0.92 }
     ];
 
     SB.BACKGROUND_STYLES = [
@@ -103,7 +121,7 @@ window.StandBy = window.StandBy || {};
     SB.BUILTIN_SCENES = [
         { id: 'MUSIC_SCENE', name: 'Music Scene', desc: 'Immersive music player & dynamic artwork', musicLayout: 0, clockLayout: 3, swLayout: 0, materialId: 'LIQUID_GLASS', bgStyle: 'EXTRACTED_COLOR_BLUR', reducedMotion: false, reducedBrightness: false },
         { id: 'NIGHT_SCENE', name: 'Night Scene', desc: 'Dim AMOLED appearance & minimal clock', musicLayout: 12, clockLayout: 0, swLayout: 6, materialId: 'OBSIDIAN', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: true },
-        { id: 'FOCUS_SCENE', name: 'Focus Scene', desc: 'Precision clock & matte distraction-free glass', musicLayout: 1, clockLayout: 7, swLayout: 0, materialId: 'MATTE_GLASS', bgStyle: 'DARK_GLASS', reducedMotion: false, reducedBrightness: false },
+        { id: 'FOCUS_SCENE', name: 'Focus Scene', desc: 'Precision clock & Washi Paper calm', musicLayout: 1, clockLayout: 7, swLayout: 0, materialId: 'WASHI_PAPER', bgStyle: 'DARK_GLASS', reducedMotion: false, reducedBrightness: false },
         { id: 'MINIMAL_SCENE', name: 'Minimal Scene', desc: 'Clean ceramic typography & calm surfaces', musicLayout: 1, clockLayout: 4, swLayout: 2, materialId: 'CERAMIC', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: false }
     ];
 
@@ -123,10 +141,10 @@ window.StandBy = window.StandBy || {};
         stopwatch: { layoutIndex: 0 },
         scenes: {
             activeSceneId: 'MUSIC_SCENE', autoTimeAtmosphere: true,
-            customScenes: [{ id: 'CUSTOM_1', name: 'Crystal Prism', musicLayout: 10, clockLayout: 8, swLayout: 2, materialId: 'CRYSTAL', bgStyle: 'LIVING_GRADIENT', accent: '#75E6F7' }]
+            customScenes: [{ id: 'CUSTOM_1', name: 'Japanese Washi', musicLayout: 8, clockLayout: 4, swLayout: 2, materialId: 'WASHI_PAPER', bgStyle: 'DARK_GLASS', accent: '#E8D3A6' }]
         },
         notifications: { enabled: true, privacyMode: 'ICON_ONLY', blockedPackages: [] },
-        display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, chargingGlow: true },
+        display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, chargingGlow: true, hideRightBg: false },
         overviewToolbar: [
             { id: 'settings', label: 'Settings', svg: 'settings' }, { id: 'scenes', label: 'Scenes', svg: 'scenes' },
             { id: 'display', label: 'Display', svg: 'display' }, { id: 'clock', label: 'Clock', svg: 'clock' },
@@ -138,8 +156,8 @@ window.StandBy = window.StandBy || {};
 
     SB.State = JSON.parse(JSON.stringify(SB.DEFAULT_STATE));
     SB.Playback = {
-        connected: false, isPlaying: false, trackId: '',
-        title: 'StandBy Spatial Audio', artist: 'Swipe Up to Browse Spotify · Hold Screen for Settings',
+        connected: false, offlineMode: false, isPlaying: false, trackId: '',
+        title: 'StandBy Spatial Audio', artist: 'Play Spotify (Online or Offline) · Hold Screen for Settings',
         album: 'Ambient Edition', artworkUrl: '', progressMs: 0, durationMs: 210000,
         shuffle: false, repeatMode: 'off', liked: false, deviceName: 'No Active Device',
         queue: [], dominantColors: ['#1b402d', '#141e30', '#231538'],
@@ -160,7 +178,6 @@ window.StandBy = window.StandBy || {};
             if (!raw) raw = localStorage.getItem('STANDBY_APP_STATE') || '';
             if (raw) {
                 const parsed = JSON.parse(raw);
-                // Ensure upgraded toolbar uses new SVG keys
                 delete parsed.overviewToolbar;
                 SB.State = SB.deepMerge(JSON.parse(JSON.stringify(SB.DEFAULT_STATE)), parsed);
             }
@@ -206,6 +223,9 @@ window.StandBy = window.StandBy || {};
         document.body.classList.add('mat-' + (m.styleId || 'LIQUID_GLASS'));
         document.body.classList.toggle('reduced-motion', SB.State.display.reducedMotion);
         document.body.classList.toggle('force-single-panel', n.forceSinglePanelOnTablet);
+
+        const rp = document.getElementById('right-panel');
+        if (rp) rp.classList.toggle('frameless-right', !!SB.State.display.hideRightBg);
 
         const sz = ({ LOW: '42px', MEDIUM: '58px', HIGH: '82px' })[n.cornerSensitivity] || '58px';
         document.querySelectorAll('.corner-zone').forEach(el => { el.style.width = sz; el.style.height = sz; el.classList.toggle('show-indicators', n.showCornerIndicators); });
@@ -276,10 +296,10 @@ window.StandBy = window.StandBy || {};
         else ov.style.background = 'rgba(0,0,0,0.32)';
     };
 
-    // --- SYNCED LYRICS (LRCLIB) ---
+    // --- SYNCED LYRICS ---
     SB.fetchSyncedLyrics = async function (title, artist) {
         const key = `${title}::${artist}`;
-        if (!title || title === 'StandBy Spatial Audio' || SB.Playback.lyricsTrackKey === key) return;
+        if (!navigator.onLine || !title || title === 'StandBy Spatial Audio' || SB.Playback.lyricsTrackKey === key) return;
         SB.Playback.lyricsTrackKey = key; SB.Playback.syncedLyrics = []; SB.Playback.plainLyrics = '';
         try {
             const res = await fetch(`https://lrclib.net/api/get?track_name=${encodeURIComponent(title)}&artist_name=${encodeURIComponent((artist || '').split(',')[0].trim())}`);
@@ -305,7 +325,7 @@ window.StandBy = window.StandBy || {};
         if (nodes[idx]) nodes[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
-    // --- 16 MUSIC LAYOUTS (SYMMETRICAL PLAY/PAUSE, HIDE PHOTO, HIDE TEMPLATE, CORNER SWITCHER) ---
+    // --- 16 MUSIC LAYOUTS ---
     function artHTML(cls = '', style = '') {
         if (SB.State.music.hidePhoto) return '';
         const exp = SB.State.music.artworkExpanded ? 'expanded' : '';
@@ -328,10 +348,9 @@ window.StandBy = window.StandBy || {};
         const p = SB.Playback;
         const inner = p.syncedLyrics.length ? p.syncedLyrics.map((l, i) => `<div class="lyric-line" data-lidx="${i}">${SB.escapeHtml(l.text)}</div>`).join('')
             : (p.plainLyrics ? p.plainLyrics.split('\n').map(l => `<div class="lyric-line active-lyric" style="font-size:16px;">${SB.escapeHtml(l)}</div>`).join('')
-            : `<div style="margin-top:32%;color:var(--color-secondary);font-size:13px;">${p.connected ? 'Searching live lyrics...' : 'Play a Spotify track to see live lyrics.'}</div>`);
+            : `<div style="margin-top:32%;color:var(--color-secondary);font-size:13px;">${navigator.onLine ? 'Searching live lyrics...' : 'Lyrics require an internet connection.'}</div>`);
         return `<div class="lyrics-overlay-panel" id="live-lyrics-box">${inner}</div>`;
     }
-    // SYMMETRICAL CONTROLS: Exact same number of buttons on left & right of Play/Pause!
     function transportHTML(compact = false) {
         const p = SB.Playback, S = SB.SVG;
         return `<div class="transport-row">
@@ -364,7 +383,7 @@ window.StandBy = window.StandBy || {};
     SB.renderMiniPlayer = function () {
         const bar = document.getElementById('spotify-mini-player'); if (!bar) return;
         const p = SB.Playback;
-        if (!p.connected && p.title === 'StandBy Spatial Audio') { bar.classList.add('hidden'); return; }
+        if (!p.connected && !p.offlineMode && p.title === 'StandBy Spatial Audio') { bar.classList.add('hidden'); return; }
         bar.classList.remove('hidden');
         bar.innerHTML = `<img src="${p.artworkUrl || 'standby_logo.png'}" style="width:40px;height:40px;border-radius:10px;object-fit:cover;"/>
             <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.title)}</div><div style="font-size:11px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.artist)}</div></div>
@@ -387,56 +406,34 @@ window.StandBy = window.StandBy || {};
         const tHtml = `<div class="track-title" data-action="track-info">${SB.escapeHtml(p.title)}</div>`;
         const aHtml = `<div class="track-artist" data-action="track-info">${SB.escapeHtml(p.artist)}</div>`;
         const alHtml = p.album ? `<div style="font-size:11px;color:var(--color-secondary);opacity:0.8;">${SB.escapeHtml(p.album)}</div>` : '';
+        const modeTag = p.offlineMode ? 'OFFLINE PREMIUM SYNC' : 'SPATIAL AUDIO';
         const spinCls = p.isPlaying ? 'spinning' : 'spinning paused-spin';
         const hdr = `${cornerLayoutBtn()}${utilBarHTML()}${lyricsOverlayHTML()}`;
         let html = '';
 
         if (noPhoto) {
-            // Pure Typographic Layout when Album Photo is Hidden
-            html = `<div class="glass-surface" style="width:100%;height:100%;padding:26px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
-                ${hdr}
-                <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-top:32px;">
-                    ${eqHTML()}
-                    <div style="font-size:clamp(26px,5vw,38px);max-width:92%;">${tHtml}</div>
-                    <div style="font-size:16px;">${aHtml}</div>${alHtml}
-                </div>
-                <div style="display:flex;flex-direction:column;gap:14px;">${progressHTML()}${transportHTML()}</div></div>`;
+            html = `<div class="glass-surface" style="width:100%;height:100%;padding:26px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">${hdr}<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-top:32px;">${eqHTML()}<div style="font-size:clamp(26px,5vw,38px);max-width:92%;">${tHtml}</div><div style="font-size:16px;">${aHtml}</div>${alHtml}</div><div style="display:flex;flex-direction:column;gap:14px;">${progressHTML()}${transportHTML()}</div></div>`;
         } else {
             switch (layout.id) {
-                case 'CINEMATIC_IMMERSION':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:20px;flex:1;padding-top:30px;">${artHTML('', 'width:170px;height:170px;flex-shrink:0;border-radius:24px;')}<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">SPATIAL AUDIO</span></div><div style="font-size:24px;margin-bottom:5px;">${tHtml}</div><div style="font-size:15px;margin-bottom:4px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:13px;">${progressHTML()}${transportHTML()}</div></div>`; break;
-                case 'MINIMAL_MONOLITH':
-                    html = `<div class="glass-surface" style="width:330px;max-width:96%;height:96%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:38px;">${artHTML('', 'width:100%;aspect-ratio:1/1;border-radius:20px;')}</div><div><div style="font-size:19px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div>`; break;
-                case 'FLOATING_GLASS':
-                    html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;">${hdr}<div class="glass-surface" style="padding:12px;margin-top:32px;">${artHTML('', 'width:158px;height:158px;')}</div><div class="glass-surface" style="width:94%;padding:14px 20px;text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin:4px 0 10px;">${aHtml}</div>${progressHTML()}</div><div class="glass-surface" style="padding:10px 18px;border-radius:999px;">${transportHTML()}</div></div>`; break;
-                case 'CINEMA_STAGE':
-                    html = `<div class="glass-surface" style="width:100%;height:88%;border-top:2px solid rgba(199,167,255,0.45);border-bottom:2px solid rgba(199,167,255,0.45);padding:20px 24px;display:grid;grid-template-columns:148px 1fr;gap:20px;align-items:center;">${hdr}${artHTML('', 'width:148px;height:148px;margin-top:24px;')}<div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:28px;"><div style="display:flex;align-items:center;gap:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.22em;color:var(--accent-ice);">CINEMA STAGE</span></div><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;">${aHtml}</div>${progressHTML()}${transportHTML()}</div></div>`; break;
-                case 'LIVING_ARTWORK':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;">${hdr}${artHTML('breathing-art', 'width:190px;height:190px;border-radius:28px;margin-top:30px;')}<div style="text-align:center;width:92%;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div><div style="width:92%;">${progressHTML()}</div>${transportHTML()}</div>`; break;
-                case 'LIQUID_ATMOSPHERE':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;border-radius:46px 20px 46px 20px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;justify-content:space-between;align-items:center;padding-top:34px;"><div style="max-width:60%;"><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;margin-top:5px;">${aHtml}</div>${alHtml}</div>${artHTML('', 'width:134px;height:134px;border-radius:38% 62% 55% 45%;')}</div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'SPATIAL_FLOATING':
-                    html = `<div style="width:100%;height:100%;display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:center;position:relative;">${hdr}<div class="glass-surface" style="height:92%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;">${artHTML('', 'width:150px;height:150px;')}<div style="margin-top:10px;">${eqHTML()}</div></div><div class="glass-surface" style="height:92%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;padding-top:48px;"><div><div style="font-size:10px;letter-spacing:0.18em;color:var(--accent-primary);">${SB.escapeHtml(p.deviceName)}</div><div style="font-size:21px;margin-top:6px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
-                case 'VINYL_EXPERIENCE':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:center;">${hdr}<div style="position:relative;width:184px;height:184px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><div class="${spinCls}" style="width:180px;height:180px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c10 0,#0c0c10 4px,#1f1f2b 5px,#0c0c10 6px);box-shadow:0 18px 40px #000,0 0 28px var(--art-glow);display:flex;align-items:center;justify-content:center;border:2px solid #353544;">${artHTML('', 'width:78px;height:78px;border-radius:50%;')}</div><div style="position:absolute;top:10px;right:4px;width:5px;height:82px;background:linear-gradient(#f0f2f7,#666);transform-origin:top center;transform:rotate(${p.isPlaying ? '22deg' : '4deg'});transition:transform 0.5s ease;border-radius:4px;"></div></div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:30px;"><div style="font-size:10px;letter-spacing:0.2em;color:#E8D3A6;">TURNTABLE</div><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
-                case 'JAPANESE_EDITORIAL':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:36px 1fr 150px;gap:16px;align-items:stretch;">${hdr}<div style="border-right:1px solid rgba(255,255,255,0.16);writing-mode:vertical-rl;font-size:11px;letter-spacing:0.26em;color:var(--accent-primary);display:flex;align-items:center;justify-content:space-between;padding-right:6px;padding-top:34px;"><span>音楽・スタンバイ</span><span>ED-09</span></div><div style="display:flex;flex-direction:column;justify-content:space-between;padding-top:34px;"><div><div style="font-size:22px;font-weight:700;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div>${alHtml}</div>${progressHTML()}${transportHTML(true)}</div><div style="display:flex;align-items:center;justify-content:center;padding-top:26px;">${artHTML('', 'width:142px;height:180px;border-radius:14px;')}</div></div>`; break;
-                case 'PRECISION_HARDWARE':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;font-family:'JetBrains Mono',monospace;">${hdr}<div style="display:flex;gap:16px;align-items:center;padding-top:38px;">${artHTML('', 'width:108px;height:108px;border-radius:12px;')}<div style="flex:1;min-width:0;"><div style="font-size:17px;">${tHtml}</div><div style="font-size:12px;margin-top:4px;">${aHtml}</div><div style="margin-top:10px;display:flex;gap:3px;height:9px;">${Array.from({ length: 16 }).map((_, i) => `<div style="flex:1;background:${p.isPlaying && i < 12 ? (i > 12 ? '#FF9D91' : i > 9 ? '#E8D3A6' : '#A8E6CF') : 'rgba(255,255,255,0.08)'};border-radius:2px;"></div>`).join('')}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'PRISM_VEIL':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;box-shadow:-8px 0 32px rgba(242,181,208,0.22),8px 0 32px rgba(117,230,247,0.22);display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:18px;padding-top:34px;">${artHTML('', 'width:142px;height:142px;box-shadow:-4px -4px 0 rgba(199,167,255,0.45),4px 4px 0 rgba(117,230,247,0.45);')}<div style="flex:1;min-width:0;"><span style="font-size:10px;letter-spacing:0.2em;color:#75E6F7;">PRISM VEIL</span><div style="font-size:21px;margin-top:4px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'KINETIC_TAPE':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;background:rgba(0,0,0,0.52);border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:space-around;"><div class="${spinCls}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-primary);display:flex;align-items:center;justify-content:center;">●</div>${artHTML('', 'width:70px;height:70px;border-radius:10px;')}<div class="${spinCls}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-ice);display:flex;align-items:center;justify-content:center;">●</div></div><div style="text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'AMBIENT_ZEN':
-                    html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;">${hdr}<div style="padding:12px;border-radius:50%;border:1px solid rgba(199,167,255,0.42);box-shadow:0 0 36px var(--art-glow);margin-top:26px;">${artHTML('breathing-art', 'width:138px;height:138px;border-radius:50%;')}</div><div style="text-align:center;"><div style="font-size:20px;font-weight:300;">${tHtml}</div><div style="font-size:12.5px;opacity:0.78;margin-top:4px;">${aHtml}</div></div><div style="width:74%;">${progressHTML()}</div>${transportHTML(true)}</div>`; break;
-                case 'NEURAL_GLASS':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:14px;align-items:center;padding-top:34px;">${artHTML('', 'width:108px;height:108px;border-radius:18px;')}<div><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div><div style="margin-top:6px;">${eqHTML()}</div></div></div><svg viewBox="0 0 300 45" style="width:100%;height:40px;stroke:var(--accent-primary);fill:none;stroke-width:1.8;"><path d="M 0 22 Q 35 4, 70 22 T 140 22 T 210 22 T 280 22 L 300 22" /><circle cx="70" cy="22" r="3.5" fill="#75E6F7"/><circle cx="140" cy="22" r="3.5" fill="#C7A7FF"/><circle cx="210" cy="22" r="3.5" fill="#F2B5D0"/></svg>${progressHTML()}${transportHTML()}</div>`; break;
+                case 'CINEMATIC_IMMERSION': html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:20px;flex:1;padding-top:30px;">${artHTML('', 'width:170px;height:170px;flex-shrink:0;border-radius:24px;')}<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">${modeTag}</span></div><div style="font-size:24px;margin-bottom:5px;">${tHtml}</div><div style="font-size:15px;margin-bottom:4px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:13px;">${progressHTML()}${transportHTML()}</div></div>`; break;
+                case 'MINIMAL_MONOLITH': html = `<div class="glass-surface" style="width:330px;max-width:96%;height:96%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:38px;">${artHTML('', 'width:100%;aspect-ratio:1/1;border-radius:20px;')}</div><div><div style="font-size:19px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div>`; break;
+                case 'FLOATING_GLASS': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;">${hdr}<div class="glass-surface" style="padding:12px;margin-top:32px;">${artHTML('', 'width:158px;height:158px;')}</div><div class="glass-surface" style="width:94%;padding:14px 20px;text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin:4px 0 10px;">${aHtml}</div>${progressHTML()}</div><div class="glass-surface" style="padding:10px 18px;border-radius:999px;">${transportHTML()}</div></div>`; break;
+                case 'CINEMA_STAGE': html = `<div class="glass-surface" style="width:100%;height:88%;border-top:2px solid rgba(199,167,255,0.45);border-bottom:2px solid rgba(199,167,255,0.45);padding:20px 24px;display:grid;grid-template-columns:148px 1fr;gap:20px;align-items:center;">${hdr}${artHTML('', 'width:148px;height:148px;margin-top:24px;')}<div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:28px;"><div style="display:flex;align-items:center;gap:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.22em;color:var(--accent-ice);">CINEMA STAGE</span></div><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;">${aHtml}</div>${progressHTML()}${transportHTML()}</div></div>`; break;
+                case 'LIVING_ARTWORK': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;">${hdr}${artHTML('breathing-art', 'width:190px;height:190px;border-radius:28px;margin-top:30px;')}<div style="text-align:center;width:92%;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div><div style="width:92%;">${progressHTML()}</div>${transportHTML()}</div>`; break;
+                case 'LIQUID_ATMOSPHERE': html = `<div class="glass-surface" style="width:100%;height:100%;border-radius:46px 20px 46px 20px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;justify-content:space-between;align-items:center;padding-top:34px;"><div style="max-width:60%;"><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;margin-top:5px;">${aHtml}</div>${alHtml}</div>${artHTML('', 'width:134px;height:134px;border-radius:38% 62% 55% 45%;')}</div>${progressHTML()}${transportHTML()}</div>`; break;
+                case 'SPATIAL_FLOATING': html = `<div style="width:100%;height:100%;display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:center;position:relative;">${hdr}<div class="glass-surface" style="height:92%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;">${artHTML('', 'width:150px;height:150px;')}<div style="margin-top:10px;">${eqHTML()}</div></div><div class="glass-surface" style="height:92%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;padding-top:48px;"><div><div style="font-size:10px;letter-spacing:0.18em;color:var(--accent-primary);">${SB.escapeHtml(p.deviceName)}</div><div style="font-size:21px;margin-top:6px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
+                case 'VINYL_EXPERIENCE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:center;">${hdr}<div style="position:relative;width:184px;height:184px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><div class="${spinCls}" style="width:180px;height:180px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c10 0,#0c0c10 4px,#1f1f2b 5px,#0c0c10 6px);box-shadow:0 18px 40px #000,0 0 28px var(--art-glow);display:flex;align-items:center;justify-content:center;border:2px solid #353544;">${artHTML('', 'width:78px;height:78px;border-radius:50%;')}</div><div style="position:absolute;top:10px;right:4px;width:5px;height:82px;background:linear-gradient(#f0f2f7,#666);transform-origin:top center;transform:rotate(${p.isPlaying ? '22deg' : '4deg'});transition:transform 0.5s ease;border-radius:4px;"></div></div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:30px;"><div style="font-size:10px;letter-spacing:0.2em;color:#E8D3A6;">TURNTABLE</div><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
+                case 'JAPANESE_EDITORIAL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:36px 1fr 150px;gap:16px;align-items:stretch;">${hdr}<div style="border-right:1px solid rgba(255,255,255,0.16);writing-mode:vertical-rl;font-size:11px;letter-spacing:0.26em;color:var(--accent-primary);display:flex;align-items:center;justify-content:space-between;padding-right:6px;padding-top:34px;"><span>音楽・スタンバイ</span><span>ED-09</span></div><div style="display:flex;flex-direction:column;justify-content:space-between;padding-top:34px;"><div><div style="font-size:22px;font-weight:700;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div>${alHtml}</div>${progressHTML()}${transportHTML(true)}</div><div style="display:flex;align-items:center;justify-content:center;padding-top:26px;">${artHTML('', 'width:142px;height:180px;border-radius:14px;')}</div></div>`; break;
+                case 'PRECISION_HARDWARE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;font-family:'JetBrains Mono',monospace;">${hdr}<div style="display:flex;gap:16px;align-items:center;padding-top:38px;">${artHTML('', 'width:108px;height:108px;border-radius:12px;')}<div style="flex:1;min-width:0;"><div style="font-size:17px;">${tHtml}</div><div style="font-size:12px;margin-top:4px;">${aHtml}</div><div style="margin-top:10px;display:flex;gap:3px;height:9px;">${Array.from({ length: 16 }).map((_, i) => `<div style="flex:1;background:${p.isPlaying && i < 12 ? (i > 12 ? '#FF9D91' : i > 9 ? '#E8D3A6' : '#A8E6CF') : 'rgba(255,255,255,0.08)'};border-radius:2px;"></div>`).join('')}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
+                case 'PRISM_VEIL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;box-shadow:-8px 0 32px rgba(242,181,208,0.22),8px 0 32px rgba(117,230,247,0.22);display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:18px;padding-top:34px;">${artHTML('', 'width:142px;height:142px;box-shadow:-4px -4px 0 rgba(199,167,255,0.45),4px 4px 0 rgba(117,230,247,0.45);')}<div style="flex:1;min-width:0;"><span style="font-size:10px;letter-spacing:0.2em;color:#75E6F7;">PRISM VEIL</span><div style="font-size:21px;margin-top:4px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
+                case 'KINETIC_TAPE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;background:rgba(0,0,0,0.52);border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:space-around;"><div class="${spinCls}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-primary);display:flex;align-items:center;justify-content:center;">●</div>${artHTML('', 'width:70px;height:70px;border-radius:10px;')}<div class="${spinCls}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-ice);display:flex;align-items:center;justify-content:center;">●</div></div><div style="text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
+                case 'AMBIENT_ZEN': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;">${hdr}<div style="padding:12px;border-radius:50%;border:1px solid rgba(199,167,255,0.42);box-shadow:0 0 36px var(--art-glow);margin-top:26px;">${artHTML('breathing-art', 'width:138px;height:138px;border-radius:50%;')}</div><div style="text-align:center;"><div style="font-size:20px;font-weight:300;">${tHtml}</div><div style="font-size:12.5px;opacity:0.78;margin-top:4px;">${aHtml}</div></div><div style="width:74%;">${progressHTML()}</div>${transportHTML(true)}</div>`; break;
+                case 'NEURAL_GLASS': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:14px;align-items:center;padding-top:34px;">${artHTML('', 'width:108px;height:108px;border-radius:18px;')}<div><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div><div style="margin-top:6px;">${eqHTML()}</div></div></div><svg viewBox="0 0 300 45" style="width:100%;height:40px;stroke:var(--accent-primary);fill:none;stroke-width:1.8;"><path d="M 0 22 Q 35 4, 70 22 T 140 22 T 210 22 T 280 22 L 300 22" /><circle cx="70" cy="22" r="3.5" fill="#75E6F7"/><circle cx="140" cy="22" r="3.5" fill="#C7A7FF"/><circle cx="210" cy="22" r="3.5" fill="#F2B5D0"/></svg>${progressHTML()}${transportHTML()}</div>`; break;
                 case 'QUANTUM_DISC': {
                     const dash = ((p.durationMs > 0 ? Math.min(1, p.progressMs / p.durationMs) : 0) * 534).toFixed(1);
                     html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:grid;grid-template-columns:188px 1fr;gap:16px;align-items:center;">${hdr}<div style="position:relative;width:182px;height:182px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><svg viewBox="0 0 200 200" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="100" cy="100" r="85" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle cx="100" cy="100" r="85" stroke="var(--accent-primary)" stroke-width="6" fill="none" stroke-dasharray="${dash} 534" stroke-linecap="round"/></svg>${artHTML('', 'width:126px;height:126px;border-radius:50%;')}</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:32px;"><span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">QUANTUM DISC</span><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
                 }
-                case 'ECLIPSE_HORIZON':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 34%, var(--art-glow), #030306 70%);">${hdr}<div style="display:flex;justify-content:center;padding-top:28px;"><div style="width:142px;height:142px;border-radius:50%;box-shadow:0 0 46px 10px var(--art-glow);display:flex;align-items:center;justify-content:center;">${artHTML('', 'width:136px;height:136px;border-radius:50%;')}</div></div><div style="text-align:center;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
+                case 'ECLIPSE_HORIZON': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 34%, var(--art-glow), #030306 70%);">${hdr}<div style="display:flex;justify-content:center;padding-top:28px;"><div style="width:142px;height:142px;border-radius:50%;box-shadow:0 0 46px 10px var(--art-glow);display:flex;align-items:center;justify-content:center;">${artHTML('', 'width:136px;height:136px;border-radius:50%;')}</div></div><div style="text-align:center;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
             }
         }
 
@@ -465,7 +462,7 @@ window.StandBy = window.StandBy || {};
         if (vs) vs.addEventListener('input', (e) => {
             const pct = parseInt(e.target.value, 10);
             if (window.AndroidBridge && window.AndroidBridge.setMediaVolumePercent) window.AndroidBridge.setMediaVolumePercent(pct);
-            if (SB.State.spotify.accessToken) SB.spotifyFetch(`/me/player/volume?volume_percent=${pct}`, { method: 'PUT' });
+            if (navigator.onLine && SB.State.spotify.accessToken) SB.spotifyFetch(`/me/player/volume?volume_percent=${pct}`, { method: 'PUT' });
         });
         if (SB.State.music.showLyrics) SB.syncActiveLyricLine();
     };
@@ -488,11 +485,11 @@ window.StandBy = window.StandBy || {};
         } else {
             title.textContent = 'Track Telemetry';
             body.innerHTML = `<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;"><img src="${SB.Playback.artworkUrl || 'standby_logo.png'}" style="width:82px;height:82px;border-radius:14px;object-fit:cover;"/><div><div style="font-size:17px;font-weight:600;">${SB.escapeHtml(SB.Playback.title)}</div><div style="font-size:13px;color:var(--color-artist);margin-top:4px;">${SB.escapeHtml(SB.Playback.artist)}</div><div style="font-size:11px;color:var(--color-secondary);margin-top:4px;">${SB.escapeHtml(SB.Playback.album)}</div></div></div>
-                <div class="control-group"><div class="control-row"><span>Device</span><strong>${SB.escapeHtml(SB.Playback.deviceName)}</strong></div><div class="control-row"><span>Layout</span><strong>${SB.MUSIC_LAYOUTS[SB.State.music.layoutIndex].name}</strong></div></div>`;
+                <div class="control-group"><div class="control-row"><span>Mode</span><strong>${SB.Playback.offlineMode ? 'Offline Native MediaSession' : 'Spotify Web API'}</strong></div><div class="control-row"><span>Device</span><strong>${SB.escapeHtml(SB.Playback.deviceName)}</strong></div></div>`;
         }
     };
 
-    // --- SPOTIFY OAUTH 2.0 PKCE + 2026 PLAYLIST /ITEMS FIX + FULL ANDROID-SPOTIFY BROWSER ---
+    // --- HYBRID ONLINE SPOTIFY WEB API + 100% OFFLINE ANDROID MEDIASESSION ENGINE ---
     const REDIRECT_URI = 'standby://spotify-callback';
     const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-read-collaborative user-top-read user-follow-read';
 
@@ -530,52 +527,103 @@ window.StandBy = window.StandBy || {};
     };
 
     SB.spotifyFetch = async function (ep, opts = {}) {
-        if (!SB.State.spotify.accessToken) return null;
-        if (Date.now() >= SB.State.spotify.tokenExpiry - 60000 && SB.State.spotify.refreshToken) {
-            try {
+        if (!navigator.onLine || !SB.State.spotify.accessToken) return null;
+        try {
+            if (Date.now() >= SB.State.spotify.tokenExpiry - 60000 && SB.State.spotify.refreshToken) {
                 const r = await fetch('https://accounts.spotify.com/api/token', {
                     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: SB.State.spotify.refreshToken, client_id: SB.State.spotify.clientId })
                 });
                 const rd = await r.json();
                 if (rd.access_token) { SB.State.spotify.accessToken = rd.access_token; SB.State.spotify.tokenExpiry = Date.now() + ((rd.expires_in || 3600) * 1000); SB.saveState(); }
-            } catch (e) { return null; }
-        }
-        const res = await fetch(`https://api.spotify.com/v1${ep}`, { ...opts, headers: { Authorization: `Bearer ${SB.State.spotify.accessToken}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
-        if (res.status === 204) return {};
-        return res.ok ? res.json().catch(() => ({})) : null;
+            }
+            const res = await fetch(`https://api.spotify.com/v1${ep}`, { ...opts, headers: { Authorization: `Bearer ${SB.State.spotify.accessToken}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+            if (res.status === 204) return {};
+            return res.ok ? res.json().catch(() => ({})) : null;
+        } catch (e) { return null; }
+    };
+
+    SB.pollOfflineMedia = function () {
+        if (!window.AndroidBridge || !window.AndroidBridge.getOfflineMediaStateJson) return false;
+        try {
+            const loc = JSON.parse(window.AndroidBridge.getOfflineMediaStateJson());
+            if (!loc || !loc.available) return false;
+            SB.Playback.offlineMode = true;
+            SB.Playback.isPlaying = !!loc.isPlaying;
+            SB.Playback.progressMs = loc.progressMs || 0;
+            SB.Playback.durationMs = loc.durationMs || 200000;
+            SB.Playback.deviceName = loc.packageName === 'com.spotify.music' ? 'Spotify (Offline Local)' : 'This Device (Offline)';
+            const key = `LOCAL::${loc.title}::${loc.artist}`;
+            if (key !== SB.Playback.trackId) {
+                SB.Playback.trackId = key;
+                SB.Playback.title = loc.title || 'Playing Offline';
+                SB.Playback.artist = loc.artist || '';
+                SB.Playback.album = loc.album || '';
+                SB.Playback.artworkUrl = loc.artworkDataUrl || '';
+                SB.extractColors(SB.Playback.artworkUrl);
+                SB.renderMusicPlayer();
+            } else {
+                SB.updateLiveProgressDOM();
+                SB.renderMiniPlayer();
+            }
+            return true;
+        } catch (e) { return false; }
     };
 
     SB.pollSpotify = async function () {
-        if (!SB.State.spotify.accessToken) { SB.Playback.connected = false; return; }
-        const d = await SB.spotifyFetch('/me/player');
-        if (!d || !d.item) return;
-        SB.Playback.connected = true; SB.Playback.isPlaying = !!d.is_playing;
-        SB.Playback.progressMs = d.progress_ms || 0; SB.Playback.durationMs = d.item.duration_ms || 200000;
-        SB.Playback.shuffle = !!d.shuffle_state; SB.Playback.repeatMode = d.repeat_state || 'off';
-        SB.Playback.deviceName = (d.device && d.device.name) || 'Spotify Connect';
-        const tid = d.item.id || '', art = ((d.item.album && d.item.album.images && d.item.album.images[0]) || {}).url || '';
-        if (tid !== SB.Playback.trackId) {
-            SB.Playback.trackId = tid; SB.Playback.title = d.item.name || 'Track';
-            SB.Playback.artist = (d.item.artists || []).map(a => a.name).join(', ');
-            SB.Playback.album = (d.item.album && d.item.album.name) || '';
-            SB.Playback.artworkUrl = art; SB.extractColors(art);
-            if (SB.State.music.showLyrics) SB.fetchSyncedLyrics(SB.Playback.title, SB.Playback.artist);
-            if (tid) { const lk = await SB.spotifyFetch(`/me/tracks/contains?ids=${tid}`); if (Array.isArray(lk)) SB.Playback.liked = !!lk[0]; }
-            SB.renderMusicPlayer();
-        } else { SB.updateLiveProgressDOM(); SB.renderMiniPlayer(); }
+        // 1. Try online Spotify Web API first if internet & token exist
+        if (navigator.onLine && SB.State.spotify.accessToken) {
+            const d = await SB.spotifyFetch('/me/player');
+            if (d && d.item) {
+                SB.Playback.connected = true; SB.Playback.offlineMode = false;
+                SB.Playback.isPlaying = !!d.is_playing;
+                SB.Playback.progressMs = d.progress_ms || 0; SB.Playback.durationMs = d.item.duration_ms || 200000;
+                SB.Playback.shuffle = !!d.shuffle_state; SB.Playback.repeatMode = d.repeat_state || 'off';
+                SB.Playback.deviceName = (d.device && d.device.name) || 'Spotify Connect';
+                const tid = d.item.id || '', art = ((d.item.album && d.item.album.images && d.item.album.images[0]) || {}).url || '';
+                if (tid !== SB.Playback.trackId) {
+                    SB.Playback.trackId = tid; SB.Playback.title = d.item.name || 'Track';
+                    SB.Playback.artist = (d.item.artists || []).map(a => a.name).join(', ');
+                    SB.Playback.album = (d.item.album && d.item.album.name) || '';
+                    SB.Playback.artworkUrl = art; SB.extractColors(art);
+                    if (SB.State.music.showLyrics) SB.fetchSyncedLyrics(SB.Playback.title, SB.Playback.artist);
+                    if (tid) { const lk = await SB.spotifyFetch(`/me/tracks/contains?ids=${tid}`); if (Array.isArray(lk)) SB.Playback.liked = !!lk[0]; }
+                    SB.renderMusicPlayer();
+                } else { SB.updateLiveProgressDOM(); SB.renderMiniPlayer(); }
+                return;
+            }
+        }
+        // 2. Seamlessly fall back to 100% OFFLINE Android MediaSession (works in Airplane Mode with Spotify Premium!)
+        SB.pollOfflineMedia();
     };
 
-    SB.spotifySeek = async (ms) => { if (SB.State.spotify.accessToken) await SB.spotifyFetch(`/me/player/seek?position_ms=${ms}`, { method: 'PUT' }); };
+    SB.spotifySeek = async (ms) => {
+        if (SB.Playback.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken) {
+            if (window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms);
+            return;
+        }
+        const ok = await SB.spotifyFetch(`/me/player/seek?position_ms=${ms}`, { method: 'PUT' });
+        if (!ok && window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms);
+    };
 
     SB.handleMusicCommand = async function (cmd) {
         const p = SB.Playback;
-        if (cmd === 'playpause') { p.isPlaying = !p.isPlaying; SB.renderMusicPlayer(); await SB.spotifyFetch(p.isPlaying ? '/me/player/play' : '/me/player/pause', { method: 'PUT' }); }
-        else if (cmd === 'next') { await SB.spotifyFetch('/me/player/next', { method: 'POST' }); setTimeout(SB.pollSpotify, 350); }
-        else if (cmd === 'prev') { await SB.spotifyFetch('/me/player/previous', { method: 'POST' }); setTimeout(SB.pollSpotify, 350); }
-        else if (cmd === 'shuffle') { p.shuffle = !p.shuffle; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/shuffle?state=${p.shuffle}`, { method: 'PUT' }); }
+        const useOffline = p.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken;
+        const sendLocal = (c) => window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand && window.AndroidBridge.sendOfflineMediaCommand(c, 0);
+
+        if (cmd === 'playpause') {
+            p.isPlaying = !p.isPlaying; SB.renderMusicPlayer();
+            if (useOffline) sendLocal(p.isPlaying ? 'PLAY' : 'PAUSE');
+            else { const r = await SB.spotifyFetch(p.isPlaying ? '/me/player/play' : '/me/player/pause', { method: 'PUT' }); if (!r) sendLocal(p.isPlaying ? 'PLAY' : 'PAUSE'); }
+        } else if (cmd === 'next') {
+            if (useOffline) { sendLocal('NEXT'); setTimeout(SB.pollOfflineMedia, 350); }
+            else { const r = await SB.spotifyFetch('/me/player/next', { method: 'POST' }); if (!r) sendLocal('NEXT'); setTimeout(SB.pollSpotify, 350); }
+        } else if (cmd === 'prev') {
+            if (useOffline) { sendLocal('PREV'); setTimeout(SB.pollOfflineMedia, 350); }
+            else { const r = await SB.spotifyFetch('/me/player/previous', { method: 'POST' }); if (!r) sendLocal('PREV'); setTimeout(SB.pollSpotify, 350); }
+        } else if (cmd === 'shuffle') { p.shuffle = !p.shuffle; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/shuffle?state=${p.shuffle}`, { method: 'PUT' }); }
         else if (cmd === 'repeat') { const ms = ['off', 'context', 'track']; p.repeatMode = ms[(ms.indexOf(p.repeatMode) + 1) % 3]; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/repeat?state=${p.repeatMode}`, { method: 'PUT' }); }
-        else if (cmd === 'like') { p.liked = !p.liked; SB.renderMusicPlayer(); if (p.trackId) await SB.spotifyFetch(`/me/tracks?ids=${p.trackId}`, { method: p.liked ? 'PUT' : 'DELETE' }); }
+        else if (cmd === 'like') { p.liked = !p.liked; SB.renderMusicPlayer(); if (p.trackId && !p.offlineMode) await SB.spotifyFetch(`/me/tracks?ids=${p.trackId}`, { method: p.liked ? 'PUT' : 'DELETE' }); }
         else if (cmd === 'queue') {
             const qd = await SB.spotifyFetch('/me/player/queue');
             if (qd && Array.isArray(qd.queue)) p.queue = qd.queue.map(x => ({ name: x.name, artist: (x.artists || []).map(a => a.name).join(', '), uri: x.uri }));
@@ -583,6 +631,7 @@ window.StandBy = window.StandBy || {};
         }
     };
 
+    // --- SPOTIFY ANDROID-STYLE BROWSER (2026 /ITEMS SUPPORT) ---
     let bTab = 'home', libFilter = 'all', detailView = null;
     SB.initBrowserTabs = function () {
         document.querySelectorAll('.b-nav-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -590,7 +639,6 @@ window.StandBy = window.StandBy || {};
             btn.classList.add('active'); bTab = btn.dataset.bview; detailView = null; SB.haptic(); SB.renderSpotifyBrowser();
         }));
     };
-
     function playlistCount(p) { return (p.items && p.items.total) || (p.tracks && p.tracks.total) || 0; }
 
     function bindDrillAndPlay(rootEl) {
@@ -599,108 +647,54 @@ window.StandBy = window.StandBy || {};
         rootEl.querySelectorAll('[data-open-ar]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'artist', id: el.dataset.openAr }; SB.haptic(); SB.renderSpotifyBrowser(); }));
         rootEl.querySelectorAll('[data-open-liked]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'liked' }; SB.haptic(); SB.renderSpotifyBrowser(); }));
         rootEl.querySelectorAll('[data-puri]').forEach(el => el.addEventListener('click', async () => {
-            SB.haptic();
-            const ctxUri = el.dataset.ctx, uri = el.dataset.puri;
-            const body = ctxUri ? { context_uri: ctxUri, offset: { uri } } : { uris: [uri] };
-            await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(body) });
+            SB.haptic(); const ctxUri = el.dataset.ctx, uri = el.dataset.puri;
+            await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(ctxUri ? { context_uri: ctxUri, offset: { uri } } : { uris: [uri] }) });
             setTimeout(SB.pollSpotify, 450);
         }));
-        rootEl.querySelectorAll('[data-quri]').forEach(btn => btn.addEventListener('click', async (e) => {
-            e.stopPropagation(); SB.haptic();
-            await SB.spotifyFetch(`/me/player/queue?uri=${encodeURIComponent(btn.dataset.quri)}`, { method: 'POST' });
-            btn.innerHTML = '✓';
-        }));
-        rootEl.querySelectorAll('[data-like-tid]').forEach(btn => btn.addEventListener('click', async (e) => {
-            e.stopPropagation(); SB.haptic();
-            await SB.spotifyFetch(`/me/tracks?ids=${btn.dataset.likeTid}`, { method: 'PUT' });
-            btn.classList.add('active-state'); btn.innerHTML = SB.SVG.heartFill;
-        }));
+        rootEl.querySelectorAll('[data-quri]').forEach(btn => btn.addEventListener('click', async (e) => { e.stopPropagation(); SB.haptic(); await SB.spotifyFetch(`/me/player/queue?uri=${encodeURIComponent(btn.dataset.quri)}`, { method: 'POST' }); btn.innerHTML = '✓'; }));
+        rootEl.querySelectorAll('[data-like-tid]').forEach(btn => btn.addEventListener('click', async (e) => { e.stopPropagation(); SB.haptic(); await SB.spotifyFetch(`/me/tracks?ids=${btn.dataset.likeTid}`, { method: 'PUT' }); btn.classList.add('active-state'); btn.innerHTML = SB.SVG.heartFill; }));
     }
 
     async function renderDetailView(box) {
         box.innerHTML = `<p style="font-size:12px;color:var(--color-secondary);padding:16px;">Loading songs...</p>`;
         let heroImg = 'standby_logo.png', title = '', subtitle = '', contextUri = '', tracks = [];
-
         if (detailView.type === 'playlist') {
-            // Supports BOTH 2026 Spotify API (/items & .item) AND legacy (/tracks & .track)
-            const [pl, itemsNew, itemsOld] = await Promise.all([
-                SB.spotifyFetch(`/playlists/${detailView.id}`),
-                SB.spotifyFetch(`/playlists/${detailView.id}/items?limit=50`),
-                SB.spotifyFetch(`/playlists/${detailView.id}/tracks?limit=50`)
-            ]);
+            const [pl, iNew, iOld] = await Promise.all([SB.spotifyFetch(`/playlists/${detailView.id}`), SB.spotifyFetch(`/playlists/${detailView.id}/items?limit=50`), SB.spotifyFetch(`/playlists/${detailView.id}/tracks?limit=50`)]);
             if (!pl) { detailView = null; SB.renderSpotifyBrowser(); return; }
-            heroImg = ((pl.images || [])[0] || {}).url || heroImg;
-            title = pl.name || 'Playlist';
-            contextUri = pl.uri || '';
-            const rawList = (itemsNew && Array.isArray(itemsNew.items) && itemsNew.items.length) ? itemsNew.items
-                : (itemsOld && Array.isArray(itemsOld.items) && itemsOld.items.length) ? itemsOld.items
-                : (pl.items && Array.isArray(pl.items.items)) ? pl.items.items
-                : (pl.tracks && Array.isArray(pl.tracks.items)) ? pl.tracks.items : [];
-            tracks = rawList.map(r => (r && (r.item || r.track || r))).filter(t => t && t.uri && t.name);
+            heroImg = ((pl.images || [])[0] || {}).url || heroImg; title = pl.name || 'Playlist'; contextUri = pl.uri || '';
+            const raw = (iNew && iNew.items && iNew.items.length) ? iNew.items : (iOld && iOld.items && iOld.items.length) ? iOld.items : (pl.items && pl.items.items) || (pl.tracks && pl.tracks.items) || [];
+            tracks = raw.map(r => (r && (r.item || r.track || r))).filter(t => t && t.uri && t.name);
             subtitle = `${(pl.owner && pl.owner.display_name) || 'Playlist'} · ${tracks.length || playlistCount(pl)} songs`;
         } else if (detailView.type === 'album') {
             const al = await SB.spotifyFetch(`/albums/${detailView.id}`);
             if (!al) { detailView = null; SB.renderSpotifyBrowser(); return; }
-            heroImg = ((al.images || [])[0] || {}).url || heroImg;
-            title = al.name; subtitle = `${(al.artists || []).map(a => a.name).join(', ')} · ${al.release_date || ''} · ${al.total_tracks} tracks`;
-            contextUri = al.uri || '';
-            tracks = ((al.tracks && al.tracks.items) || []).map(t => ({ ...t, album: { images: al.images } }));
+            heroImg = ((al.images || [])[0] || {}).url || heroImg; title = al.name; subtitle = `${(al.artists || []).map(a => a.name).join(', ')} · ${al.total_tracks} tracks`;
+            contextUri = al.uri || ''; tracks = ((al.tracks && al.tracks.items) || []).map(t => ({ ...t, album: { images: al.images } }));
         } else if (detailView.type === 'artist') {
             const [ar, top] = await Promise.all([SB.spotifyFetch(`/artists/${detailView.id}`), SB.spotifyFetch(`/artists/${detailView.id}/top-tracks`)]);
             if (!ar) { detailView = null; SB.renderSpotifyBrowser(); return; }
-            heroImg = ((ar.images || [])[0] || {}).url || heroImg;
-            title = ar.name; subtitle = `${(ar.genres || []).slice(0, 2).join(', ') || 'Artist'}`;
-            tracks = (top && top.tracks) || [];
+            heroImg = ((ar.images || [])[0] || {}).url || heroImg; title = ar.name; subtitle = (ar.genres || []).slice(0, 2).join(', ') || 'Artist'; tracks = (top && top.tracks) || [];
         } else if (detailView.type === 'liked') {
-            const lk = await SB.spotifyFetch('/me/tracks?limit=50');
-            title = 'Liked Songs';
-            tracks = ((lk && lk.items) || []).map(x => x.track || x.item).filter(Boolean);
-            subtitle = `${(lk && lk.total) || tracks.length} saved songs`;
+            const lk = await SB.spotifyFetch('/me/tracks?limit=50'); title = 'Liked Songs';
+            tracks = ((lk && lk.items) || []).map(x => x.track || x.item).filter(Boolean); subtitle = `${(lk && lk.total) || tracks.length} saved songs`;
         }
-
-        const renderRows = (list) => list.length ? list.map((t, i) => `
-            <div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}" data-ctx="${SB.escapeHtml(contextUri)}">
-                <span style="width:20px;font-size:11px;color:var(--color-secondary);text-align:center;">${i + 1}</span>
-                <img class="track-thumb" src="${((t.album && t.album.images && t.album.images[0]) || {}).url || heroImg}" alt=""/>
-                <div style="flex:1;min-width:0;">
-                    <div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(t.name)}</div>
-                    <div style="font-size:11.5px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml((t.artists || []).map(a => a.name).join(', '))}</div>
-                </div>
-                <span style="font-size:11px;color:var(--color-secondary);">${SB.formatTimeMs(t.duration_ms)}</span>
-                <button class="lux-icon-btn" style="width:30px;height:30px;" data-like-tid="${SB.escapeHtml(t.id || '')}">${SB.SVG.heart}</button>
-                <button class="lux-icon-btn" style="width:30px;height:30px;" data-quri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button>
-            </div>`).join('') : `<p style="font-size:12px;color:var(--color-secondary);padding:12px;">No songs found. If this is another user's public playlist, Spotify restricts item access on Development/Personal apps to playlists you own or collaborate on.</p>`;
-
-        box.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
-                <button class="lux-btn" id="detail-back-btn">${SB.SVG.back} Back</button>
-                <input id="in-pl-filter" class="glass-input" style="flex:1;max-width:210px;padding:6px 12px;" placeholder="Find in playlist..."/>
-            </div>
-            <div class="detail-hero"><img src="${heroImg}" alt=""/><div style="min-width:0;flex:1;"><div style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);text-transform:uppercase;">${detailView.type}</div><h3 style="font-size:19px;margin:4px 0;font-family:var(--font-title);">${SB.escapeHtml(title)}</h3><div style="font-size:12px;color:var(--color-secondary);">${SB.escapeHtml(subtitle)}</div></div></div>
-            <div class="detail-actions"><button class="lux-btn lux-btn-accent" id="detail-play-all">${SB.SVG.play} Play All</button><button class="lux-btn" id="detail-shuffle-all">${SB.SVG.shuffle} Shuffle</button></div>
-            <div id="detail-tracks-box">${renderRows(tracks)}</div>`;
-
+        const renderRows = (list) => list.length ? list.map((t, i) => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}" data-ctx="${SB.escapeHtml(contextUri)}"><span style="width:20px;font-size:11px;color:var(--color-secondary);text-align:center;">${i + 1}</span><img class="track-thumb" src="${((t.album && t.album.images && t.album.images[0]) || {}).url || heroImg}" alt=""/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(t.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml((t.artists || []).map(a => a.name).join(', '))}</div></div><span style="font-size:11px;color:var(--color-secondary);">${SB.formatTimeMs(t.duration_ms)}</span><button class="lux-icon-btn" style="width:30px;height:30px;" data-like-tid="${SB.escapeHtml(t.id || '')}">${SB.SVG.heart}</button><button class="lux-icon-btn" style="width:30px;height:30px;" data-quri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button></div>`).join('') : `<p style="font-size:12px;color:var(--color-secondary);padding:12px;">No songs found.</p>`;
+        box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;"><button class="lux-btn" id="detail-back-btn">${SB.SVG.back} Back</button><input id="in-pl-filter" class="glass-input" style="flex:1;max-width:210px;padding:6px 12px;" placeholder="Find in playlist..."/></div><div class="detail-hero"><img src="${heroImg}" alt=""/><div style="min-width:0;flex:1;"><div style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);text-transform:uppercase;">${detailView.type}</div><h3 style="font-size:19px;margin:4px 0;font-family:var(--font-title);">${SB.escapeHtml(title)}</h3><div style="font-size:12px;color:var(--color-secondary);">${SB.escapeHtml(subtitle)}</div></div></div><div class="detail-actions"><button class="lux-btn lux-btn-accent" id="detail-play-all">${SB.SVG.play} Play All</button><button class="lux-btn" id="detail-shuffle-all">${SB.SVG.shuffle} Shuffle</button></div><div id="detail-tracks-box">${renderRows(tracks)}</div>`;
         document.getElementById('detail-back-btn').addEventListener('click', () => { detailView = null; SB.haptic(); SB.renderSpotifyBrowser(); });
-        const playCol = async (shuf) => {
-            SB.haptic(); await SB.spotifyFetch(`/me/player/shuffle?state=${shuf}`, { method: 'PUT' });
-            const body = contextUri ? { context_uri: contextUri } : { uris: tracks.slice(0, 40).map(t => t.uri) };
-            await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(body) });
-            setTimeout(SB.pollSpotify, 450);
-        };
+        const playCol = async (shuf) => { SB.haptic(); await SB.spotifyFetch(`/me/player/shuffle?state=${shuf}`, { method: 'PUT' }); await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(contextUri ? { context_uri: contextUri } : { uris: tracks.slice(0, 40).map(t => t.uri) }) }); setTimeout(SB.pollSpotify, 450); };
         document.getElementById('detail-play-all').addEventListener('click', () => playCol(false));
         document.getElementById('detail-shuffle-all').addEventListener('click', () => playCol(true));
-        document.getElementById('in-pl-filter').addEventListener('input', (e) => {
-            const q = e.target.value.toLowerCase();
-            const fList = tracks.filter(t => (t.name || '').toLowerCase().includes(q) || (t.artists || []).some(a => a.name.toLowerCase().includes(q)));
-            const tb = document.getElementById('detail-tracks-box');
-            tb.innerHTML = renderRows(fList); bindDrillAndPlay(tb);
-        });
+        document.getElementById('in-pl-filter').addEventListener('input', (e) => { const q = e.target.value.toLowerCase(); const tb = document.getElementById('detail-tracks-box'); tb.innerHTML = renderRows(tracks.filter(t => (t.name || '').toLowerCase().includes(q) || (t.artists || []).some(a => a.name.toLowerCase().includes(q)))); bindDrillAndPlay(tb); });
         bindDrillAndPlay(box);
     }
 
     SB.renderSpotifyBrowser = async function () {
         const box = document.getElementById('spotify-browser-content'); if (!box) return;
         SB.renderMiniPlayer();
+        if (!navigator.onLine) {
+            box.innerHTML = `<div class="control-group" style="text-align:center;padding:26px;"><h3 style="margin-bottom:8px;">Offline Premium Mode Active</h3><p style="font-size:12.5px;color:var(--color-secondary);line-height:1.6;">You are currently offline. Play any downloaded song in the Spotify app — StandBy's Music Player automatically syncs your **artwork, title, artist, live progress, Play/Pause, Next, Previous & Seek** offline via Android MediaSession.<br/><br/>Make sure **Notification Access** is enabled in Settings → Smart Notifications.</p></div>`;
+            return;
+        }
         if (!SB.State.spotify.accessToken) {
             box.innerHTML = `<div class="control-group" style="text-align:center;padding:24px;"><h3 style="margin-bottom:8px;">Connect Spotify</h3><p style="font-size:12px;color:var(--color-secondary);margin-bottom:14px;">Enter your Spotify Client ID (Redirect URI: <code>standby://spotify-callback</code>).</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><input id="q-sp-cid" class="glass-input" style="min-width:210px;" placeholder="Spotify Client ID" value="${SB.escapeHtml(SB.State.spotify.clientId)}"/><button id="q-sp-btn" class="lux-btn lux-btn-accent">Authorize Spotify</button></div></div>`;
             document.getElementById('q-sp-btn').addEventListener('click', () => { SB.State.spotify.clientId = document.getElementById('q-sp-cid').value.trim(); SB.saveState(); SB.startSpotifyPKCE(); });
@@ -708,22 +702,11 @@ window.StandBy = window.StandBy || {};
         }
         if (detailView) { await renderDetailView(box); return; }
         box.innerHTML = `<p style="font-size:12px;color:var(--color-secondary);padding:14px;">Loading ${bTab}...</p>`;
-
         if (bTab === 'home') {
             const [rec, pls, albs, arts] = await Promise.all([SB.spotifyFetch('/me/player/recently-played?limit=6'), SB.spotifyFetch('/me/playlists?limit=12'), SB.spotifyFetch('/me/albums?limit=6'), SB.spotifyFetch('/me/top/artists?limit=6')]);
-            box.innerHTML = `
-                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);">YOUR PLAYLISTS</h4>
-                <div class="media-grid">
-                    <div class="media-card" data-open-liked="1" style="background:linear-gradient(135deg,rgba(199,167,255,0.28),rgba(117,230,247,0.16));"><div style="width:100%;aspect-ratio:1/1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:8px;">♥</div><div class="media-card-title">Liked Songs</div><div class="media-card-sub">Saved Tracks</div></div>
-                    ${((pls && pls.items) || []).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">${playlistCount(p)} songs</div></div>`).join('')}
-                </div>
-                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">JUMP BACK IN</h4>
-                <div class="media-grid">${((rec && rec.items) || []).map(r => `<div class="media-card" data-puri="${SB.escapeHtml(r.track.uri)}"><img src="${((r.track.album && r.track.album.images && r.track.album.images[0]) || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(r.track.name)}</div><div class="media-card-sub">${SB.escapeHtml(r.track.artists.map(a => a.name).join(', '))}</div></div>`).join('')}</div>
-                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">SAVED ALBUMS &amp; ARTISTS</h4>
-                <div class="media-grid">
-                    ${((albs && albs.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.album.id)}"><img src="${((x.album.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.album.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}
-                    ${((arts && arts.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}
-                </div>`;
+            box.innerHTML = `<h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);">YOUR PLAYLISTS</h4><div class="media-grid"><div class="media-card" data-open-liked="1" style="background:linear-gradient(135deg,rgba(199,167,255,0.28),rgba(117,230,247,0.16));"><div style="width:100%;aspect-ratio:1/1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:8px;">♥</div><div class="media-card-title">Liked Songs</div><div class="media-card-sub">Saved Tracks</div></div>${((pls && pls.items) || []).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">${playlistCount(p)} songs</div></div>`).join('')}</div>
+                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">JUMP BACK IN</h4><div class="media-grid">${((rec && rec.items) || []).map(r => `<div class="media-card" data-puri="${SB.escapeHtml(r.track.uri)}"><img src="${((r.track.album && r.track.album.images && r.track.album.images[0]) || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(r.track.name)}</div><div class="media-card-sub">${SB.escapeHtml(r.track.artists.map(a => a.name).join(', '))}</div></div>`).join('')}</div>
+                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">ALBUMS &amp; ARTISTS</h4><div class="media-grid">${((albs && albs.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.album.id)}"><img src="${((x.album.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.album.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}${((arts && arts.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}</div>`;
             bindDrillAndPlay(box);
         } else if (bTab === 'search') {
             box.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:12px;"><input id="sp-sq" class="glass-input" style="flex:1;" placeholder="What do you want to listen to?"/><button id="sp-sb" class="lux-btn lux-btn-accent">Search</button></div><div id="sp-sr"></div>`;
@@ -731,33 +714,14 @@ window.StandBy = window.StandBy || {};
                 const q = document.getElementById('sp-sq').value.trim(); if (!q) return;
                 const d = await SB.spotifyFetch(`/search?q=${encodeURIComponent(q)}&type=track,album,artist,playlist&limit=6`);
                 const sr = document.getElementById('sp-sr');
-                sr.innerHTML = `<h4 style="font-size:11px;color:var(--accent-primary);margin-bottom:8px;">SONGS</h4>
-                    ${((d && d.tracks && d.tracks.items) || []).map(t => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><img class="track-thumb" src="${((t.album.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">${SB.escapeHtml(t.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(t.artists.map(a => a.name).join(', '))}</div></div><button class="lux-icon-btn" style="width:30px;height:30px;" data-quri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button></div>`).join('')}
-                    <h4 style="font-size:11px;color:var(--accent-primary);margin:14px 0 8px;">PLAYLISTS, ALBUMS &amp; ARTISTS</h4>
-                    <div class="media-grid">
-                        ${((d && d.playlists && d.playlists.items) || []).filter(Boolean).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}
-                        ${((d && d.albums && d.albums.items) || []).map(a => `<div class="media-card" data-open-al="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}
-                        ${((d && d.artists && d.artists.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}
-                    </div>`;
+                sr.innerHTML = `${((d && d.tracks && d.tracks.items) || []).map(t => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><img class="track-thumb" src="${((t.album.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">${SB.escapeHtml(t.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(t.artists.map(a => a.name).join(', '))}</div></div><button class="lux-icon-btn" style="width:30px;height:30px;" data-quri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button></div>`).join('')}<div class="media-grid">${((d && d.playlists && d.playlists.items) || []).filter(Boolean).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}${((d && d.albums && d.albums.items) || []).map(a => `<div class="media-card" data-open-al="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}${((d && d.artists && d.artists.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}</div>`;
                 bindDrillAndPlay(sr);
             };
-            document.getElementById('sp-sb').addEventListener('click', go);
-            document.getElementById('sp-sq').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+            document.getElementById('sp-sb').addEventListener('click', go); document.getElementById('sp-sq').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
         } else if (bTab === 'library') {
             const [pls, albs, arts] = await Promise.all([SB.spotifyFetch('/me/playlists?limit=25'), SB.spotifyFetch('/me/albums?limit=15'), SB.spotifyFetch('/me/following?type=artist&limit=15')]);
             const fArts = (arts && arts.artists && arts.artists.items) || [];
-            box.innerHTML = `<div class="sp-filter-row">
-                    <button class="sp-chip ${libFilter === 'all' ? 'active' : ''}" data-lf="all">All</button>
-                    <button class="sp-chip ${libFilter === 'playlists' ? 'active' : ''}" data-lf="playlists">Playlists</button>
-                    <button class="sp-chip ${libFilter === 'albums' ? 'active' : ''}" data-lf="albums">Albums</button>
-                    <button class="sp-chip ${libFilter === 'artists' ? 'active' : ''}" data-lf="artists">Artists</button>
-                </div>
-                <div class="media-grid">
-                    ${(libFilter === 'all' || libFilter === 'playlists') ? `<div class="media-card" data-open-liked="1" style="background:linear-gradient(135deg,rgba(199,167,255,0.28),rgba(117,230,247,0.16));"><div style="width:100%;aspect-ratio:1/1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:8px;">♥</div><div class="media-card-title">Liked Songs</div><div class="media-card-sub">Playlist</div></div>` : ''}
-                    ${(libFilter === 'all' || libFilter === 'playlists') ? ((pls && pls.items) || []).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">${playlistCount(p)} songs</div></div>`).join('') : ''}
-                    ${(libFilter === 'all' || libFilter === 'albums') ? ((albs && albs.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.album.id)}"><img src="${((x.album.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.album.name)}</div><div class="media-card-sub">Album</div></div>`).join('') : ''}
-                    ${(libFilter === 'all' || libFilter === 'artists') ? fArts.map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('') : ''}
-                </div>`;
+            box.innerHTML = `<div class="sp-filter-row"><button class="sp-chip ${libFilter === 'all' ? 'active' : ''}" data-lf="all">All</button><button class="sp-chip ${libFilter === 'playlists' ? 'active' : ''}" data-lf="playlists">Playlists</button><button class="sp-chip ${libFilter === 'albums' ? 'active' : ''}" data-lf="albums">Albums</button><button class="sp-chip ${libFilter === 'artists' ? 'active' : ''}" data-lf="artists">Artists</button></div><div class="media-grid">${(libFilter === 'all' || libFilter === 'playlists') ? `<div class="media-card" data-open-liked="1" style="background:linear-gradient(135deg,rgba(199,167,255,0.28),rgba(117,230,247,0.16));"><div style="width:100%;aspect-ratio:1/1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:8px;">♥</div><div class="media-card-title">Liked Songs</div><div class="media-card-sub">Playlist</div></div>` : ''}${(libFilter === 'all' || libFilter === 'playlists') ? ((pls && pls.items) || []).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">${playlistCount(p)} songs</div></div>`).join('') : ''}${(libFilter === 'all' || libFilter === 'albums') ? ((albs && albs.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.album.id)}"><img src="${((x.album.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.album.name)}</div><div class="media-card-sub">Album</div></div>`).join('') : ''}${(libFilter === 'all' || libFilter === 'artists') ? fArts.map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('') : ''}</div>`;
             box.querySelectorAll('[data-lf]').forEach(c => c.addEventListener('click', () => { libFilter = c.dataset.lf; SB.renderSpotifyBrowser(); }));
             bindDrillAndPlay(box);
         } else if (bTab === 'queue') {
