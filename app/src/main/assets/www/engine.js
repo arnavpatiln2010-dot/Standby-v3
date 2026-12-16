@@ -34,122 +34,45 @@ window.StandBy = window.StandBy || {};
     };
 
     SB.MUSIC_LAYOUTS = [
-        { id: 'CINEMATIC_IMMERSION', name: 'Cinematic Immersion', desc: 'Full-bleed glass + live audio bloom' },
-        { id: 'MINIMAL_MONOLITH', name: 'Minimal Monolith', desc: 'Architectural obsidian slab' },
-        { id: 'FLOATING_GLASS', name: 'Floating Glass', desc: 'Multi-layered refractive cards' },
-        { id: 'CINEMA_STAGE', name: 'Cinema Stage', desc: '21:9 widescreen spotlight' },
-        { id: 'LIVING_ARTWORK', name: 'Living Artwork', desc: 'Breathing floating artwork' },
-        { id: 'LIQUID_ATMOSPHERE', name: 'Liquid Atmosphere', desc: 'Organic fluid glass contours' },
-        { id: 'SPATIAL_FLOATING', name: 'Spatial Floating', desc: 'VisionOS dual depth planes' },
-        { id: 'VINYL_EXPERIENCE', name: 'Vinyl Experience', desc: 'Grooved turntable & tonearm' },
-        { id: 'JAPANESE_EDITORIAL', name: 'Japanese Editorial', desc: 'Vertical kanji spine & grid' },
-        { id: 'PRECISION_HARDWARE', name: 'Precision Hardware Deck', desc: 'Brushed deck with LED VU' },
-        { id: 'PRISM_VEIL', name: 'Prism Veil', desc: 'Chromatic dispersion edges' },
-        { id: 'KINETIC_TAPE', name: 'Kinetic Tape', desc: 'Dual rotating magnetic reels' },
-        { id: 'AMBIENT_ZEN', name: 'Ambient Zen', desc: 'Breathing orbital halo' },
-        { id: 'NEURAL_GLASS', name: 'Neural Glass', desc: 'Connected node waveform mesh' },
-        { id: 'QUANTUM_DISC', name: 'Quantum Disc', desc: 'Concentric orbital progress' },
-        { id: 'ECLIPSE_HORIZON', name: 'Eclipse Horizon', desc: 'Solar corona rim-lit eclipse' }
+        { id: 'CINEMATIC_IMMERSION', name: 'Cinematic Immersion', desc: 'Full-bleed glass + live audio bloom' }, { id: 'MINIMAL_MONOLITH', name: 'Minimal Monolith', desc: 'Architectural obsidian slab' }, { id: 'FLOATING_GLASS', name: 'Floating Glass', desc: 'Multi-layered refractive cards' }, { id: 'CINEMA_STAGE', name: 'Cinema Stage', desc: '21:9 widescreen spotlight' }, { id: 'LIVING_ARTWORK', name: 'Living Artwork', desc: 'Breathing floating artwork' }, { id: 'LIQUID_ATMOSPHERE', name: 'Liquid Atmosphere', desc: 'Organic fluid glass contours' }, { id: 'SPATIAL_FLOATING', name: 'Spatial Floating', desc: 'VisionOS dual depth planes' }, { id: 'VINYL_EXPERIENCE', name: 'Vinyl Experience', desc: 'Grooved turntable & tonearm' }, { id: 'JAPANESE_EDITORIAL', name: 'Japanese Editorial', desc: 'Vertical kanji spine & grid' }, { id: 'PRECISION_HARDWARE', name: 'Precision Hardware Deck', desc: 'Brushed deck with LED VU' }, { id: 'PRISM_VEIL', name: 'Prism Veil', desc: 'Chromatic dispersion edges' }, { id: 'KINETIC_TAPE', name: 'Kinetic Tape', desc: 'Dual rotating magnetic reels' }, { id: 'AMBIENT_ZEN', name: 'Ambient Zen', desc: 'Breathing orbital halo' }, { id: 'NEURAL_GLASS', name: 'Neural Glass', desc: 'Connected node waveform mesh' }, { id: 'QUANTUM_DISC', name: 'Quantum Disc', desc: 'Concentric orbital progress' }, { id: 'ECLIPSE_HORIZON', name: 'Eclipse Horizon', desc: 'Solar corona rim-lit eclipse' }
     ];
 
-    // 22 CLOCK FACES (Includes Flip Clock + 9 New Aesthetic Designs)
     SB.CLOCK_LAYOUTS = [
-        { id: 'MINIMAL_FLOW', name: 'Minimal Flow' }, { id: 'DIGITAL_GRID', name: 'Digital Grid' },
-        { id: 'ORBITAL_CLOCK', name: 'Orbital Clock' }, { id: 'GLASS_CLOCK', name: 'Glass Clock' },
-        { id: 'TYPOGRAPHIC', name: 'Typographic' }, { id: 'ANALOG_MINIMAL', name: 'Analog Minimal' },
-        { id: 'LIQUID_PILL', name: 'Liquid Pill' }, { id: 'DUAL_INFO', name: 'Dual Info' },
-        { id: 'NEON_RING', name: 'Neon Ring' }, { id: 'FUTURISTIC_BARS', name: 'Futuristic Bars' },
-        { id: 'SUBTLE_BEAM', name: 'Subtle Beam' }, { id: 'CORNER_STYLE', name: 'Corner Style' },
-        { id: 'FLIP_CLOCK', name: 'Flip Clock' }, { id: 'NIXIE_GLOW', name: 'Nixie Tube Glow' },
-        { id: 'WORD_EDITORIAL', name: 'Editorial Vogue' }, { id: 'SOLAR_ARC', name: 'Solar Horizon Arc' },
-        { id: 'STACKED_BRUTALIST', name: 'Stacked Monument' }, { id: 'MATRIX_PULSE', name: 'Matrix Telemetry' },
-        { id: 'RADAR_SWEEP', name: 'Radar Sweep' }, { id: 'GLASS_MONOLITH', name: 'Glass Monolith' },
-        { id: 'HORIZON_SPLIT', name: 'Horizon Split' }, { id: 'CHRONO_LUXURY', name: 'Swiss Watch Dial' }
+        { id: 'MINIMAL_FLOW', name: 'Minimal Flow' }, { id: 'DIGITAL_GRID', name: 'Digital Grid' }, { id: 'ORBITAL_CLOCK', name: 'Orbital Clock' }, { id: 'GLASS_CLOCK', name: 'Glass Clock' }, { id: 'TYPOGRAPHIC', name: 'Typographic' }, { id: 'ANALOG_MINIMAL', name: 'Analog Minimal' }, { id: 'LIQUID_PILL', name: 'Liquid Pill' }, { id: 'DUAL_INFO', name: 'Dual Info' }, { id: 'NEON_RING', name: 'Neon Ring' }, { id: 'FUTURISTIC_BARS', name: 'Futuristic Bars' }, { id: 'SUBTLE_BEAM', name: 'Subtle Beam' }, { id: 'CORNER_STYLE', name: 'Corner Style' }, { id: 'FLIP_CLOCK', name: 'Flip Clock' }, { id: 'NIXIE_GLOW', name: 'Nixie Tube Glow' }, { id: 'WORD_EDITORIAL', name: 'Editorial Vogue' }, { id: 'SOLAR_ARC', name: 'Solar Horizon Arc' }, { id: 'STACKED_BRUTALIST', name: 'Stacked Monument' }, { id: 'MATRIX_PULSE', name: 'Matrix Telemetry' }, { id: 'RADAR_SWEEP', name: 'Radar Sweep' }, { id: 'GLASS_MONOLITH', name: 'Glass Monolith' }, { id: 'HORIZON_SPLIT', name: 'Horizon Split' }, { id: 'CHRONO_LUXURY', name: 'Swiss Watch Dial' }
     ];
 
-    // 18 STOPWATCH FACES (Includes Flip Chrono + 9 New Aesthetic Designs)
     SB.STOPWATCH_LAYOUTS = [
-        { id: 'CHRONOGRAPH_PRO', name: 'Chronograph Pro' }, { id: 'ORBITAL_TIMER', name: 'Orbital Timer' },
-        { id: 'DIGITAL_MONOLITH', name: 'Digital Monolith' }, { id: 'LIQUID_CHRONO', name: 'Liquid Chrono' },
-        { id: 'MECHANICAL_DECK', name: 'Mechanical Deck' }, { id: 'LINEAR_TIMELINE', name: 'Linear Timeline' },
-        { id: 'ECLIPSE_CHRONO', name: 'Eclipse Chrono' }, { id: 'SPLIT_PRECISION', name: 'Split Precision' },
-        { id: 'FLIP_CHRONO', name: 'Flip Chrono' }, { id: 'NIXIE_CHRONO', name: 'Nixie Tube Chrono' },
-        { id: 'RADAR_CHRONO', name: 'Radar Sweep Chrono' }, { id: 'NEON_TELEMETRY', name: 'F1 Telemetry' },
-        { id: 'MINIMAL_VAPOR', name: 'Minimal Vapor' }, { id: 'MATRIX_CHRONO', name: 'Matrix Terminal' },
-        { id: 'HORIZON_PULSE', name: 'Horizon Beam' }, { id: 'DUAL_RING', name: 'Dual Orbital Ring' },
-        { id: 'GLASS_CARDS', name: 'Glass Digit Cards' }, { id: 'STUDIO_TAPE', name: 'Studio Tape Counter' }
+        { id: 'CHRONOGRAPH_PRO', name: 'Chronograph Pro' }, { id: 'ORBITAL_TIMER', name: 'Orbital Timer' }, { id: 'DIGITAL_MONOLITH', name: 'Digital Monolith' }, { id: 'LIQUID_CHRONO', name: 'Liquid Chrono' }, { id: 'MECHANICAL_DECK', name: 'Mechanical Deck' }, { id: 'LINEAR_TIMELINE', name: 'Linear Timeline' }, { id: 'ECLIPSE_CHRONO', name: 'Eclipse Chrono' }, { id: 'SPLIT_PRECISION', name: 'Split Precision' }, { id: 'FLIP_CHRONO', name: 'Flip Chrono' }, { id: 'NIXIE_CHRONO', name: 'Nixie Tube Chrono' }, { id: 'RADAR_CHRONO', name: 'Radar Sweep Chrono' }, { id: 'NEON_TELEMETRY', name: 'F1 Telemetry' }, { id: 'MINIMAL_VAPOR', name: 'Minimal Vapor' }, { id: 'MATRIX_CHRONO', name: 'Matrix Terminal' }, { id: 'HORIZON_PULSE', name: 'Horizon Beam' }, { id: 'DUAL_RING', name: 'Dual Orbital Ring' }, { id: 'GLASS_CARDS', name: 'Glass Digit Cards' }, { id: 'STUDIO_TAPE', name: 'Studio Tape Counter' }
     ];
 
-    // 36 AESTHETIC MATERIALS
     SB.MATERIAL_STYLES = [
-        { id: 'LIQUID_GLASS', name: 'Liquid Glass', tag: 'Glossy refraction', alpha: 0.36, blur: 24, border: 0.55, spec: 0.62, shadow: 0.72 },
-        { id: 'FROSTED_GLASS', name: 'Frosted Glass', tag: 'Heavy icy frost', alpha: 0.52, blur: 36, border: 0.45, spec: 0.30, shadow: 0.65 },
-        { id: 'MATTE_GLASS', name: 'Matte Glass', tag: 'Velvet dark smoke', alpha: 0.65, blur: 18, border: 0.18, spec: 0.08, shadow: 0.80 },
-        { id: 'CRYSTAL', name: 'Crystal', tag: 'Diamond clear rim', alpha: 0.16, blur: 10, border: 0.88, spec: 0.95, shadow: 0.65 },
-        { id: 'SATIN', name: 'Satin', tag: 'Silky pearl sheen', alpha: 0.70, blur: 18, border: 0.38, spec: 0.42, shadow: 0.75 },
-        { id: 'CERAMIC', name: 'Ceramic', tag: 'Glazed porcelain', alpha: 0.88, blur: 8, border: 0.35, spec: 0.50, shadow: 0.88 },
-        { id: 'OBSIDIAN', name: 'Obsidian', tag: 'Volcanic mirror', alpha: 0.94, blur: 8, border: 0.30, spec: 0.72, shadow: 0.92 },
-        { id: 'TITANIUM', name: 'Titanium', tag: 'Brushed gunmetal', alpha: 0.82, blur: 10, border: 0.65, spec: 0.50, shadow: 0.82 },
-        { id: 'SOFT_ACRYLIC', name: 'Soft Acrylic', tag: 'Milky polymer', alpha: 0.48, blur: 30, border: 0.32, spec: 0.25, shadow: 0.62 },
-        { id: 'HOLOGRAPHIC', name: 'Holographic', tag: 'Chromatic rainbow', alpha: 0.34, blur: 20, border: 0.85, spec: 0.94, shadow: 0.72 },
-        { id: 'WASHI_PAPER', name: 'Washi Paper', tag: 'Handmade charcoal fiber', alpha: 0.86, blur: 6, border: 0.40, spec: 0.15, shadow: 0.82 },
-        { id: 'LINEN_PARCHMENT', name: 'Linen Parchment', tag: 'Fine-art woven cotton', alpha: 0.88, blur: 6, border: 0.42, spec: 0.18, shadow: 0.84 },
-        { id: 'CARBON_WEAVE', name: 'Carbon Weave', tag: '3K twill carbon fiber', alpha: 0.90, blur: 6, border: 0.48, spec: 0.40, shadow: 0.88 },
-        { id: 'BRUSHED_BRASS', name: 'Brushed Brass', tag: 'Champagne gold metal', alpha: 0.85, blur: 8, border: 0.68, spec: 0.65, shadow: 0.85 },
-        { id: 'ROSE_COPPER', name: 'Rose Copper', tag: 'Anodized blush copper', alpha: 0.85, blur: 8, border: 0.62, spec: 0.60, shadow: 0.84 },
-        { id: 'MIDNIGHT_MARBLE', name: 'Midnight Marble', tag: 'Nero stone veins', alpha: 0.92, blur: 8, border: 0.42, spec: 0.55, shadow: 0.90 },
-        { id: 'LIQUID_MERCURY', name: 'Liquid Mercury', tag: 'Chrome metal mirror', alpha: 0.86, blur: 10, border: 0.80, spec: 0.92, shadow: 0.84 },
-        { id: 'AURORA_VELVET', name: 'Aurora Velvet', tag: 'Northern lights plush', alpha: 0.78, blur: 20, border: 0.45, spec: 0.35, shadow: 0.82 },
-        { id: 'SMOKED_AMBER', name: 'Smoked Amber', tag: 'Warm whiskey glass', alpha: 0.58, blur: 22, border: 0.56, spec: 0.58, shadow: 0.80 },
-        { id: 'ARCTIC_ICE', name: 'Arctic Ice', tag: 'Frozen glacier frost', alpha: 0.44, blur: 28, border: 0.74, spec: 0.76, shadow: 0.70 },
-        { id: 'NEUMORPHIC_SLATE', name: 'Neumorphic Slate', tag: 'Sculpted 3D hardware', alpha: 0.92, blur: 6, border: 0.16, spec: 0.22, shadow: 0.90 },
-        { id: 'CRT_SCANLINE', name: 'CRT Scanline', tag: 'Retro phosphor cyan', alpha: 0.84, blur: 12, border: 0.62, spec: 0.50, shadow: 0.88 },
-        { id: 'RAW_CONCRETE', name: 'Raw Concrete', tag: 'Brutalist stone grain', alpha: 0.90, blur: 4, border: 0.36, spec: 0.12, shadow: 0.86 },
-        { id: 'LEATHER_GRAIN', name: 'Leather Grain', tag: 'Pebbled Nappa stitched', alpha: 0.92, blur: 4, border: 0.44, spec: 0.20, shadow: 0.90 },
-        { id: 'PRISMATIC_OPAL', name: 'Prismatic Opal', tag: 'Black-opal pastel glow', alpha: 0.76, blur: 18, border: 0.64, spec: 0.72, shadow: 0.78 },
-        { id: 'STARFIELD_NEBULA', name: 'Starfield Nebula', tag: 'Deep space starlight', alpha: 0.90, blur: 12, border: 0.46, spec: 0.48, shadow: 0.92 },
-        { id: 'SMOKED_GLASS', name: 'Smoked Glass', tag: 'Architectural smoke tint', alpha: 0.56, blur: 26, border: 0.26, spec: 0.28, shadow: 0.88 },
-        { id: 'IRIDESCENT_PEARL', name: 'Iridescent Pearl', tag: 'Mother-of-pearl luster', alpha: 0.48, blur: 22, border: 0.65, spec: 0.72, shadow: 0.76 },
-        { id: 'DEEP_SAPPHIRE', name: 'Deep Sapphire', tag: 'Midnight royal crystal', alpha: 0.76, blur: 18, border: 0.58, spec: 0.56, shadow: 0.86 },
-        { id: 'EMERALD_VELVET', name: 'Emerald Velvet', tag: 'StandBy liquid emerald', alpha: 0.78, blur: 18, border: 0.54, spec: 0.50, shadow: 0.86 },
-        { id: 'FROSTED_ROSE', name: 'Frosted Rose', tag: 'Rose-quartz frost glass', alpha: 0.54, blur: 34, border: 0.52, spec: 0.36, shadow: 0.76 },
-        { id: 'BRUSHED_STEEL', name: 'Brushed Steel', tag: 'Watch-case stainless', alpha: 0.86, blur: 8, border: 0.68, spec: 0.62, shadow: 0.86 },
-        { id: 'MATTE_ONYX', name: 'Matte Onyx', tag: 'Pure stealth pitch black', alpha: 0.98, blur: 0, border: 0.12, spec: 0.05, shadow: 0.94 },
-        { id: 'PRISM_QUARTZ', name: 'Prism Quartz', tag: 'Faceted diamond crystal', alpha: 0.44, blur: 14, border: 0.68, spec: 0.76, shadow: 0.76 },
-        { id: 'DARK_WALNUT', name: 'Dark Walnut', tag: 'Hi-Fi espresso woodgrain', alpha: 0.90, blur: 4, border: 0.40, spec: 0.24, shadow: 0.90 },
-        { id: 'VOID_GLASS', name: 'Void Glass', tag: 'Edge-lit minimal void', alpha: 0.26, blur: 12, border: 0.44, spec: 0.20, shadow: 0.72 }
+        { id: 'LIQUID_GLASS', name: 'Liquid Glass', alpha: 0.36, blur: 24, border: 0.55, spec: 0.62, shadow: 0.72 }, { id: 'FROSTED_GLASS', name: 'Frosted Glass', alpha: 0.52, blur: 36, border: 0.45, spec: 0.30, shadow: 0.65 }, { id: 'MATTE_GLASS', name: 'Matte Glass', alpha: 0.65, blur: 18, border: 0.18, spec: 0.08, shadow: 0.80 }, { id: 'CRYSTAL', name: 'Crystal', alpha: 0.16, blur: 10, border: 0.88, spec: 0.95, shadow: 0.65 }, { id: 'SATIN', name: 'Satin', alpha: 0.70, blur: 18, border: 0.38, spec: 0.42, shadow: 0.75 }, { id: 'CERAMIC', name: 'Ceramic', alpha: 0.88, blur: 8, border: 0.35, spec: 0.50, shadow: 0.88 }, { id: 'OBSIDIAN', name: 'Obsidian', alpha: 0.94, blur: 8, border: 0.30, spec: 0.72, shadow: 0.92 }, { id: 'TITANIUM', name: 'Titanium', alpha: 0.82, blur: 10, border: 0.65, spec: 0.50, shadow: 0.82 }, { id: 'SOFT_ACRYLIC', name: 'Soft Acrylic', alpha: 0.48, blur: 30, border: 0.32, spec: 0.25, shadow: 0.62 }, { id: 'HOLOGRAPHIC', name: 'Holographic', alpha: 0.34, blur: 20, border: 0.85, spec: 0.94, shadow: 0.72 }, { id: 'WASHI_PAPER', name: 'Washi Paper', alpha: 0.86, blur: 6, border: 0.40, spec: 0.15, shadow: 0.82 }, { id: 'LINEN_PARCHMENT', name: 'Linen Parchment', alpha: 0.88, blur: 6, border: 0.42, spec: 0.18, shadow: 0.84 }, { id: 'CARBON_WEAVE', name: 'Carbon Weave', alpha: 0.90, blur: 6, border: 0.48, spec: 0.40, shadow: 0.88 }, { id: 'BRUSHED_BRASS', name: 'Brushed Brass', alpha: 0.85, blur: 8, border: 0.68, spec: 0.65, shadow: 0.85 }, { id: 'ROSE_COPPER', name: 'Rose Copper', alpha: 0.85, blur: 8, border: 0.62, spec: 0.60, shadow: 0.84 }, { id: 'MIDNIGHT_MARBLE', name: 'Midnight Marble', alpha: 0.92, blur: 8, border: 0.42, spec: 0.55, shadow: 0.90 }, { id: 'LIQUID_MERCURY', name: 'Liquid Mercury', alpha: 0.86, blur: 10, border: 0.80, spec: 0.92, shadow: 0.84 }, { id: 'AURORA_VELVET', name: 'Aurora Velvet', alpha: 0.78, blur: 20, border: 0.45, spec: 0.35, shadow: 0.82 }, { id: 'SMOKED_AMBER', name: 'Smoked Amber', alpha: 0.58, blur: 22, border: 0.56, spec: 0.58, shadow: 0.80 }, { id: 'ARCTIC_ICE', name: 'Arctic Ice', alpha: 0.44, blur: 28, border: 0.74, spec: 0.76, shadow: 0.70 }, { id: 'NEUMORPHIC_SLATE', name: 'Neumorphic Slate', alpha: 0.92, blur: 6, border: 0.16, spec: 0.22, shadow: 0.90 }, { id: 'CRT_SCANLINE', name: 'CRT Scanline', alpha: 0.84, blur: 12, border: 0.62, spec: 0.50, shadow: 0.88 }, { id: 'RAW_CONCRETE', name: 'Raw Concrete', alpha: 0.90, blur: 4, border: 0.36, spec: 0.12, shadow: 0.86 }, { id: 'LEATHER_GRAIN', name: 'Leather Grain', alpha: 0.92, blur: 4, border: 0.44, spec: 0.20, shadow: 0.90 }, { id: 'PRISMATIC_OPAL', name: 'Prismatic Opal', alpha: 0.76, blur: 18, border: 0.64, spec: 0.72, shadow: 0.78 }, { id: 'STARFIELD_NEBULA', name: 'Starfield Nebula', alpha: 0.90, blur: 12, border: 0.46, spec: 0.48, shadow: 0.92 }, { id: 'SMOKED_GLASS', name: 'Smoked Glass', alpha: 0.56, blur: 26, border: 0.26, spec: 0.28, shadow: 0.88 }, { id: 'IRIDESCENT_PEARL', name: 'Iridescent Pearl', alpha: 0.48, blur: 22, border: 0.65, spec: 0.72, shadow: 0.76 }, { id: 'DEEP_SAPPHIRE', name: 'Deep Sapphire', alpha: 0.76, blur: 18, border: 0.58, spec: 0.56, shadow: 0.86 }, { id: 'EMERALD_VELVET', name: 'Emerald Velvet', alpha: 0.78, blur: 18, border: 0.54, spec: 0.50, shadow: 0.86 }, { id: 'FROSTED_ROSE', name: 'Frosted Rose', alpha: 0.54, blur: 34, border: 0.52, spec: 0.36, shadow: 0.76 }, { id: 'BRUSHED_STEEL', name: 'Brushed Steel', alpha: 0.86, blur: 8, border: 0.68, spec: 0.62, shadow: 0.86 }, { id: 'MATTE_ONYX', name: 'Matte Onyx', alpha: 0.98, blur: 0, border: 0.12, spec: 0.05, shadow: 0.94 }, { id: 'PRISM_QUARTZ', name: 'Prism Quartz', alpha: 0.44, blur: 14, border: 0.68, spec: 0.76, shadow: 0.76 }, { id: 'DARK_WALNUT', name: 'Dark Walnut', alpha: 0.90, blur: 4, border: 0.40, spec: 0.24, shadow: 0.90 }, { id: 'VOID_GLASS', name: 'Void Glass', alpha: 0.26, blur: 12, border: 0.44, spec: 0.20, shadow: 0.72 }
     ];
 
     SB.BACKGROUND_STYLES = [
         { id: 'ARTWORK_BLUR', name: 'Artwork Blur' }, { id: 'EXTRACTED_COLOR_BLUR', name: 'Extracted Colour Blur' },
         { id: 'DREAMY_DIFFUSION', name: 'Dreamy Diffusion' }, { id: 'DARK_GLASS', name: 'Dark Glass' },
-        { id: 'LIVING_GRADIENT', name: 'Living Gradient' }
+        { id: 'LIVING_GRADIENT', name: 'Living Gradient' }, { id: 'TEXTURED_WASHI', name: 'Textured Washi Paper' },
+        { id: 'GRID_BLUEPRINT', name: 'Grid Blueprint' }, { id: 'CANVAS_PAINT', name: 'Canvas Paint' },
+        { id: 'CRUMPLED_KRAFT', name: 'Crumpled Kraft' }, { id: 'VELVET_NOISE', name: 'Velvet Noise' },
+        { id: 'NEON_GRID', name: 'Neon Grid' }, { id: 'FROSTED_GRAIN', name: 'Frosted Grain' },
+        { id: 'SILK_RIPPLE', name: 'Silk Ripple' }, { id: 'CARBON_MESH', name: 'Carbon Mesh' },
+        { id: 'OBSIDIAN_SLATE', name: 'Obsidian Slate' }
     ];
 
-    SB.FONT_CHOICES = [
-        'Inter', 'Manrope', 'Space Grotesk', 'Sora', 'Outfit', 'Plus Jakarta Sans',
-        'DM Sans', 'Urbanist', 'IBM Plex Mono', 'Space Mono', 'JetBrains Mono', 'Playfair Display'
-    ];
-
-    SB.COLOR_PRESETS = [
-        { name: 'Pure White', hex: '#FFFFFF' }, { name: 'Soft White', hex: '#E8E6ED' },
-        { name: 'Silver', hex: '#BFC2CC' }, { name: 'Platinum', hex: '#D9DCE5' },
-        { name: 'Lavender', hex: '#C7A7FF' }, { name: 'Ice Blue', hex: '#A8D8FF' },
-        { name: 'Electric Cyan', hex: '#75E6F7' }, { name: 'Rose', hex: '#F2B5D0' },
-        { name: 'Champagne', hex: '#E8D3A6' }, { name: 'Soft Gold', hex: '#D6B76C' },
-        { name: 'Mint', hex: '#A8E6CF' }, { name: 'Coral', hex: '#FF9D91' }
-    ];
+    SB.FONT_CHOICES = [ 'Inter', 'Manrope', 'Space Grotesk', 'Sora', 'Outfit', 'Plus Jakarta Sans', 'DM Sans', 'Urbanist', 'IBM Plex Mono', 'Space Mono', 'JetBrains Mono', 'Playfair Display' ];
+    SB.COLOR_PRESETS = [ { name: 'Pure White', hex: '#FFFFFF' }, { name: 'Soft White', hex: '#E8E6ED' }, { name: 'Silver', hex: '#BFC2CC' }, { name: 'Platinum', hex: '#D9DCE5' }, { name: 'Lavender', hex: '#C7A7FF' }, { name: 'Ice Blue', hex: '#A8D8FF' }, { name: 'Electric Cyan', hex: '#75E6F7' }, { name: 'Rose', hex: '#F2B5D0' }, { name: 'Champagne', hex: '#E8D3A6' }, { name: 'Soft Gold', hex: '#D6B76C' }, { name: 'Mint', hex: '#A8E6CF' }, { name: 'Coral', hex: '#FF9D91' } ];
 
     SB.BUILTIN_SCENES = [
         { id: 'MUSIC_SCENE', name: 'Music Scene', desc: 'Immersive music player & dynamic artwork', musicLayout: 0, clockLayout: 3, swLayout: 0, materialId: 'LIQUID_GLASS', bgStyle: 'EXTRACTED_COLOR_BLUR', reducedMotion: false, reducedBrightness: false },
         { id: 'NIGHT_SCENE', name: 'Night Scene', desc: 'Dim AMOLED appearance & Flip Clock', musicLayout: 12, clockLayout: 12, swLayout: 8, materialId: 'OBSIDIAN', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: true },
-        { id: 'FOCUS_SCENE', name: 'Focus Scene', desc: 'Precision clock & Washi Paper calm', musicLayout: 1, clockLayout: 7, swLayout: 0, materialId: 'WASHI_PAPER', bgStyle: 'DARK_GLASS', reducedMotion: false, reducedBrightness: false },
+        { id: 'FOCUS_SCENE', name: 'Focus Scene', desc: 'Precision clock & Washi Paper calm', musicLayout: 1, clockLayout: 7, swLayout: 0, materialId: 'WASHI_PAPER', bgStyle: 'TEXTURED_WASHI', reducedMotion: false, reducedBrightness: false },
         { id: 'MINIMAL_SCENE', name: 'Minimal Scene', desc: 'Clean ceramic typography & calm surfaces', musicLayout: 1, clockLayout: 4, swLayout: 2, materialId: 'CERAMIC', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: false }
     ];
 
     SB.DEFAULT_STATE = {
         navigation: { activePanel: 'left', leftSlide: 1, rightSlide: 1, panelWidthPct: 92, gesturesEnabled: true, cornerSensitivity: 'MEDIUM', showCornerIndicators: false, haptics: 'LIGHT', animSpeed: 0.4, layoutLocked: false, forceSinglePanelOnTablet: false },
-        music: { layoutIndex: 0, backgroundStyle: 'EXTRACTED_COLOR_BLUR', artworkExpanded: false, hideTemplate: false, hidePhoto: false, showLyrics: false, showVolume: false },
+        music: { layoutIndex: 0, backgroundStyle: 'EXTRACTED_COLOR_BLUR', bgBlur: 'MEDIUM', artworkExpanded: false, hideTemplate: false, hidePhoto: false, showLyrics: false, showVolume: false },
         material: { styleId: 'LIQUID_GLASS', alpha: 0.36, blur: 24, borderAlpha: 0.55, specular: 0.62, shadow: 0.72, accentColor: '#C7A7FF' },
         clock: { layoutIndex: 12, use24Hour: false, showSeconds: false, fontWeight: 600, digitSpacingEm: 0.02, opacity: 1.0, dateFormat: 'FULL' },
         fonts: { clock: 'Space Grotesk', title: 'Space Grotesk', artist: 'Inter', date: 'Inter', secondary: 'Inter', controls: 'Inter', colorClock: '#FFFFFF', colorTitle: '#FFFFFF', colorArtist: '#BFC2CC', colorDate: '#C7A7FF', colorSecondary: '#9EA3B2' },
@@ -157,33 +80,15 @@ window.StandBy = window.StandBy || {};
         scenes: { activeSceneId: 'MUSIC_SCENE', autoTimeAtmosphere: true, customScenes: [{ id: 'CUSTOM_1', name: 'Emerald Flip Desk', musicLayout: 0, clockLayout: 12, swLayout: 8, materialId: 'EMERALD_VELVET', bgStyle: 'DARK_GLASS', accent: '#A8E6CF' }] },
         notifications: { enabled: true, privacyMode: 'ICON_ONLY', blockedPackages: [] },
         display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, chargingGlow: true, hideRightBg: false },
-        overviewToolbar: [
-            { id: 'settings', label: 'Settings', svg: 'settings' }, { id: 'scenes', label: 'Scenes', svg: 'scenes' },
-            { id: 'display', label: 'Display', svg: 'display' }, { id: 'clock', label: 'Clock', svg: 'clock' },
-            { id: 'notifications', label: 'Alerts', svg: 'alerts' }, { id: 'music', label: 'Music', svg: 'music' },
-            { id: 'timers', label: 'Timers', svg: 'timers' }, { id: 'more', label: 'Materials', svg: 'materials' }
-        ],
+        overviewToolbar: [{ id: 'settings', label: 'Settings', svg: 'settings' }, { id: 'scenes', label: 'Scenes', svg: 'scenes' }, { id: 'display', label: 'Display', svg: 'display' }, { id: 'clock', label: 'Clock', svg: 'clock' }, { id: 'notifications', label: 'Alerts', svg: 'alerts' }, { id: 'music', label: 'Music', svg: 'music' }, { id: 'timers', label: 'Timers', svg: 'timers' }, { id: 'more', label: 'Materials', svg: 'materials' }],
         spotify: { clientId: '', accessToken: '', refreshToken: '', tokenExpiry: 0, codeVerifier: '' }
     };
 
     SB.State = JSON.parse(JSON.stringify(SB.DEFAULT_STATE));
-    SB.Playback = {
-        connected: false, offlineMode: false, isPlaying: false, trackId: '',
-        title: 'StandBy Spatial Audio', artist: 'Play Spotify (Online or Offline) · Hold Screen for Settings',
-        album: 'Ambient Edition', artworkUrl: '', progressMs: 0, durationMs: 210000,
-        shuffle: false, repeatMode: 'off', liked: false, deviceName: 'No Active Device',
-        queue: [], dominantColors: ['#1b402d', '#141e30', '#231538'],
-        lyricsTrackKey: '', syncedLyrics: [], plainLyrics: ''
-    };
+    SB.Playback = { connected: false, offlineMode: false, isPlaying: false, trackId: '', title: 'StandBy Spatial Audio', artist: 'Play Spotify (Online or Offline) · Hold Screen for Settings', album: 'Ambient Edition', artworkUrl: '', progressMs: 0, durationMs: 210000, shuffle: false, repeatMode: 'off', liked: false, deviceName: 'No Active Device', queue: [], dominantColors: ['#1b402d', '#141e30', '#231538'], lyricsTrackKey: '', syncedLyrics: [], plainLyrics: '' };
 
     SB.escapeHtml = (s) => (s === null || s === undefined) ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    SB.deepMerge = function (t, s) {
-        for (const k of Object.keys(s)) {
-            if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) { if (!t[k]) t[k] = {}; SB.deepMerge(t[k], s[k]); }
-            else t[k] = s[k];
-        }
-        return t;
-    };
+    SB.deepMerge = function (t, s) { for (const k of Object.keys(s)) { if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) { if (!t[k]) t[k] = {}; SB.deepMerge(t[k], s[k]); } else t[k] = s[k]; } return t; };
     SB.loadState = function () {
         try {
             let raw = (window.AndroidBridge && window.AndroidBridge.loadAppState) ? window.AndroidBridge.loadAppState() : '';
@@ -191,30 +96,28 @@ window.StandBy = window.StandBy || {};
             if (raw) { const p = JSON.parse(raw); delete p.overviewToolbar; SB.State = SB.deepMerge(JSON.parse(JSON.stringify(SB.DEFAULT_STATE)), p); }
         } catch (e) {}
     };
-    SB.saveState = function () {
-        try {
-            const str = JSON.stringify(SB.State); localStorage.setItem('STANDBY_APP_STATE', str);
-            if (window.AndroidBridge && window.AndroidBridge.saveAppState) window.AndroidBridge.saveAppState(str);
-        } catch (e) {}
-    };
+    SB.saveState = function () { try { const str = JSON.stringify(SB.State); localStorage.setItem('STANDBY_APP_STATE', str); if (window.AndroidBridge && window.AndroidBridge.saveAppState) window.AndroidBridge.saveAppState(str); } catch (e) {} };
     SB.haptic = (f) => { const m = f || SB.State.navigation.haptics; if (window.AndroidBridge && window.AndroidBridge.triggerHaptic) window.AndroidBridge.triggerHaptic(m); };
     SB.formatTimeMs = (ms) => { if (!ms || ms < 0) return '0:00'; const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${s % 60 < 10 ? '0' : ''}${s % 60}`; };
-    SB.formatChronoMs = (ms) => `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${String(Math.floor(ms / 10) % 100).padStart(2, '0')}`;
+    
+    // Accurate Stopwatch Formatting with Hours Wrap
+    SB.formatChronoMs = (ms) => {
+        const cs = Math.floor(ms / 10) % 100, s = Math.floor(ms / 1000) % 60, m = Math.floor(ms / 60000) % 60, h = Math.floor(ms / 3600000);
+        if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+    };
 
     SB.applyVisualStyles = function () {
         const r = document.documentElement, m = SB.State.material, f = SB.State.fonts, c = SB.State.clock, n = SB.State.navigation;
-        r.style.setProperty('--mat-bg-alpha', m.alpha);
-        r.style.setProperty('--mat-blur', (SB.State.display.performanceMode ? Math.min(8, m.blur) : m.blur) + 'px');
+        r.style.setProperty('--mat-bg-alpha', m.alpha); r.style.setProperty('--mat-blur', (SB.State.display.performanceMode ? Math.min(8, m.blur) : m.blur) + 'px');
         r.style.setProperty('--mat-border-alpha', m.borderAlpha); r.style.setProperty('--mat-specular', m.specular);
         r.style.setProperty('--mat-shadow', m.shadow); r.style.setProperty('--accent-primary', m.accentColor);
-        r.style.setProperty('--anim-speed', (SB.State.display.reducedMotion ? 0.05 : n.animSpeed) + 's');
-        r.style.setProperty('--panel-width-pct', n.panelWidthPct + '%');
+        r.style.setProperty('--anim-speed', (SB.State.display.reducedMotion ? 0.05 : n.animSpeed) + 's'); r.style.setProperty('--panel-width-pct', n.panelWidthPct + '%');
         r.style.setProperty('--font-clock', `'${f.clock}', sans-serif`); r.style.setProperty('--font-title', `'${f.title}', sans-serif`);
         r.style.setProperty('--font-artist', `'${f.artist}', sans-serif`); r.style.setProperty('--font-date', `'${f.date}', sans-serif`);
         r.style.setProperty('--font-secondary', `'${f.secondary}', sans-serif`); r.style.setProperty('--font-controls', `'${f.controls}', sans-serif`);
-        r.style.setProperty('--color-clock', f.colorClock); r.style.setProperty('--color-title', f.colorTitle);
-        r.style.setProperty('--color-artist', f.colorArtist); r.style.setProperty('--color-date', f.colorDate);
-        r.style.setProperty('--color-secondary', f.colorSecondary);
+        r.style.setProperty('--color-clock', f.colorClock); r.style.setProperty('--color-title', f.colorTitle); r.style.setProperty('--color-artist', f.colorArtist);
+        r.style.setProperty('--color-date', f.colorDate); r.style.setProperty('--color-secondary', f.colorSecondary);
         r.style.setProperty('--clock-weight', c.fontWeight); r.style.setProperty('--clock-spacing', c.digitSpacingEm + 'em'); r.style.setProperty('--clock-opacity', c.opacity);
 
         SB.MATERIAL_STYLES.forEach(ms => document.body.classList.remove('mat-' + ms.id));
@@ -222,8 +125,13 @@ window.StandBy = window.StandBy || {};
         document.body.classList.toggle('reduced-motion', SB.State.display.reducedMotion);
         document.body.classList.toggle('force-single-panel', n.forceSinglePanelOnTablet);
 
-        const rp = document.getElementById('right-panel');
-        if (rp) rp.classList.toggle('frameless-right', !!SB.State.display.hideRightBg);
+        const rp = document.getElementById('right-panel'); if (rp) rp.classList.toggle('frameless-right', !!SB.State.display.hideRightBg);
+
+        const tex = document.getElementById('texture-overlay');
+        if (tex) {
+            tex.className = `bg-${SB.State.music.backgroundStyle}`;
+            tex.classList.toggle('active', ['TEXTURED_WASHI','GRID_BLUEPRINT','CANVAS_PAINT','CRUMPLED_KRAFT','VELVET_NOISE','NEON_GRID','FROSTED_GRAIN','SILK_RIPPLE','CARBON_MESH','OBSIDIAN_SLATE'].includes(SB.State.music.backgroundStyle));
+        }
 
         const sz = ({ LOW: '42px', MEDIUM: '58px', HIGH: '82px' })[n.cornerSensitivity] || '58px';
         document.querySelectorAll('.corner-zone').forEach(el => { el.style.width = sz; el.style.height = sz; el.classList.toggle('show-indicators', n.showCornerIndicators); });
@@ -251,20 +159,23 @@ window.StandBy = window.StandBy || {};
                 const bks = [{ r: 0, g: 0, b: 0, c: 0 }, { r: 0, g: 0, b: 0, c: 0 }, { r: 0, g: 0, b: 0, c: 0 }];
                 for (let i = 0; i < d.length; i += 16) { const idx = (i / 16) % 3; bks[idx].r += d[i]; bks[idx].g += d[i + 1]; bks[idx].b += d[i + 2]; bks[idx].c++; }
                 SB.Playback.dominantColors = bks.map(b => b.c ? `rgb(${Math.floor(b.r / b.c * 0.55)},${Math.floor(b.g / b.c * 0.55)},${Math.floor(b.b / b.c * 0.55)})` : '#1a1230');
-                const b0 = bks[0];
-                if (b0.c) document.documentElement.style.setProperty('--art-glow', `rgba(${Math.floor(b0.r / b0.c)},${Math.floor(b0.g / b0.c)},${Math.floor(b0.b / b0.c)},0.45)`);
+                const b0 = bks[0]; if (b0.c) document.documentElement.style.setProperty('--art-glow', `rgba(${Math.floor(b0.r / b0.c)},${Math.floor(b0.g / b0.c)},${Math.floor(b0.b / b0.c)},0.45)`);
             } catch (e) {}
         };
         img.src = url;
     };
 
     SB.renderAtmosphereLoop = function () {
-        const w = canvas.width, h = canvas.height;
-        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+        const w = canvas.width, h = canvas.height; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
         if (!SB.State.display.aodMode) {
             const st = SB.State.music.backgroundStyle, cols = SB.Playback.dominantColors;
             bgPhase += (SB.Playback.isPlaying && !SB.State.display.reducedMotion) ? 0.009 : 0.0018;
-            if (st === 'ARTWORK_BLUR' && bgArtImg) { ctx.save(); ctx.filter = 'blur(26px) brightness(0.38) saturate(150%)'; ctx.drawImage(bgArtImg, -w * 0.1, -h * 0.1, w * 1.2, h * 1.2); ctx.restore(); }
+            if (st === 'ARTWORK_BLUR' && bgArtImg) {
+                ctx.save();
+                const bmap = { LOW: '12px', MEDIUM: '26px', HIGH: '48px' };
+                ctx.filter = `blur(${bmap[SB.State.music.bgBlur] || '26px'}) brightness(0.38) saturate(150%)`;
+                ctx.drawImage(bgArtImg, -w * 0.1, -h * 0.1, w * 1.2, h * 1.2); ctx.restore();
+            }
             else if (st === 'DARK_GLASS') { const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#040407'); g.addColorStop(0.5, '#0c0c15'); g.addColorStop(1, '#020204'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
             else {
                 const count = st === 'DREAMY_DIFFUSION' ? 3 : 2;
@@ -298,10 +209,7 @@ window.StandBy = window.StandBy || {};
             if (!res.ok) return;
             const data = await res.json();
             if (data.syncedLyrics) {
-                SB.Playback.syncedLyrics = data.syncedLyrics.split('\n').map(l => {
-                    const m = l.match(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/);
-                    return m ? { ms: (parseInt(m[1], 10) * 60 + parseFloat(m[2])) * 1000, text: m[3].trim() } : null;
-                }).filter(x => x && x.text);
+                SB.Playback.syncedLyrics = data.syncedLyrics.split('\n').map(l => { const m = l.match(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/); return m ? { ms: (parseInt(m[1], 10) * 60 + parseFloat(m[2])) * 1000, text: m[3].trim() } : null; }).filter(x => x && x.text);
             } else if (data.plainLyrics) SB.Playback.plainLyrics = data.plainLyrics;
             if (SB.State.music.showLyrics) SB.renderMusicPlayer();
         } catch (e) {}
@@ -406,7 +314,10 @@ window.StandBy = window.StandBy || {};
         if (ab) ab.addEventListener('click', (e) => { e.stopPropagation(); SB.State.music.artworkExpanded = !SB.State.music.artworkExpanded; ab.classList.toggle('expanded', SB.State.music.artworkExpanded); SB.haptic(); });
         stage.querySelectorAll('[data-action="track-info"]').forEach(el => el.addEventListener('click', () => SB.openTrackModal('info')));
         const rail = stage.querySelector('[data-action="seek"]');
-        if (rail) rail.addEventListener('click', (e) => { const rect = rail.getBoundingClientRect(); const pos = Math.floor(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * SB.Playback.durationMs); SB.Playback.progressMs = pos; SB.spotifySeek(pos); SB.renderMusicPlayer(); SB.haptic(); });
+        if (rail) rail.addEventListener('click', (e) => {
+            const rect = rail.getBoundingClientRect(); const pos = Math.floor(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * SB.Playback.durationMs);
+            SB.Playback.progressMs = pos; SB.spotifySeek(pos); SB.renderMusicPlayer(); SB.haptic();
+        });
         stage.querySelectorAll('[data-mctrl]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); SB.haptic(); SB.handleMusicCommand(btn.dataset.mctrl); }));
         stage.querySelectorAll('[data-util]').forEach(btn => btn.addEventListener('click', (e) => {
             e.stopPropagation(); SB.haptic(); const u = btn.dataset.util;
@@ -543,7 +454,7 @@ window.StandBy = window.StandBy || {};
         else if (cmd === 'queue') { const qd = await SB.spotifyFetch('/me/player/queue'); if (qd && Array.isArray(qd.queue)) p.queue = qd.queue.map(x => ({ name: x.name, artist: (x.artists || []).map(a => a.name).join(', '), uri: x.uri })); SB.openTrackModal('queue'); }
     };
 
-    // --- SPOTIFY ANDROID-STYLE BROWSER ---
+    // --- SPOTIFY BROWSER UI ---
     let bTab = 'home', libFilter = 'all', detailView = null;
     SB.initBrowserTabs = function () {
         document.querySelectorAll('.b-nav-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -610,11 +521,13 @@ window.StandBy = window.StandBy || {};
         }
         if (detailView) { await renderDetailView(box); return; }
         box.innerHTML = `<p style="font-size:12px;color:var(--color-secondary);padding:14px;">Loading ${bTab}...</p>`;
+        
         if (bTab === 'home') {
-            const [rec, pls, albs, arts] = await Promise.all([SB.spotifyFetch('/me/player/recently-played?limit=6'), SB.spotifyFetch('/me/playlists?limit=12'), SB.spotifyFetch('/me/albums?limit=6'), SB.spotifyFetch('/me/top/artists?limit=6')]);
-            box.innerHTML = `<h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);">YOUR PLAYLISTS</h4><div class="media-grid"><div class="media-card" data-open-liked="1" style="background:linear-gradient(135deg,rgba(199,167,255,0.28),rgba(117,230,247,0.16));"><div style="width:100%;aspect-ratio:1/1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:8px;">♥</div><div class="media-card-title">Liked Songs</div><div class="media-card-sub">Saved Tracks</div></div>${((pls && pls.items) || []).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">${playlistCount(p)} songs</div></div>`).join('')}</div>
-                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">JUMP BACK IN</h4><div class="media-grid">${((rec && rec.items) || []).map(r => `<div class="media-card" data-puri="${SB.escapeHtml(r.track.uri)}"><img src="${((r.track.album && r.track.album.images && r.track.album.images[0]) || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(r.track.name)}</div><div class="media-card-sub">${SB.escapeHtml(r.track.artists.map(a => a.name).join(', '))}</div></div>`).join('')}</div>
-                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">ALBUMS &amp; ARTISTS</h4><div class="media-grid">${((albs && albs.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.album.id)}"><img src="${((x.album.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.album.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}${((arts && arts.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}</div>`;
+            const [rec, feat, newRel, arts] = await Promise.all([SB.spotifyFetch('/me/player/recently-played?limit=6'), SB.spotifyFetch('/browse/featured-playlists?limit=8'), SB.spotifyFetch('/browse/new-releases?limit=6'), SB.spotifyFetch('/me/top/artists?limit=6')]);
+            box.innerHTML = `<h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);">JUMP BACK IN</h4><div class="media-grid"><div class="media-card" data-open-liked="1" style="background:linear-gradient(135deg,rgba(199,167,255,0.28),rgba(117,230,247,0.16));"><div style="width:100%;aspect-ratio:1/1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:8px;">♥</div><div class="media-card-title">Liked Songs</div><div class="media-card-sub">Saved Tracks</div></div>${((rec && rec.items) || []).map(r => `<div class="media-card" data-puri="${SB.escapeHtml(r.track.uri)}"><img src="${((r.track.album && r.track.album.images && r.track.album.images[0]) || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(r.track.name)}</div><div class="media-card-sub">${SB.escapeHtml(r.track.artists.map(a => a.name).join(', '))}</div></div>`).join('')}</div>
+                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">FEATURED PLAYLISTS</h4><div class="media-grid">${((feat && feat.playlists && feat.playlists.items) || []).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}</div>
+                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">NEW RELEASES</h4><div class="media-grid">${((newRel && newRel.albums && newRel.albums.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.id)}"><img src="${((x.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}</div>
+                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">TOP ARTISTS</h4><div class="media-grid">${((arts && arts.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}</div>`;
             bindDrillAndPlay(box);
         } else if (bTab === 'search') {
             box.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:12px;"><input id="sp-sq" class="glass-input" style="flex:1;" placeholder="What do you want to listen to?"/><button id="sp-sb" class="lux-btn lux-btn-accent">Search</button></div><div id="sp-sr"></div>`;
@@ -622,7 +535,14 @@ window.StandBy = window.StandBy || {};
                 const q = document.getElementById('sp-sq').value.trim(); if (!q) return;
                 const d = await SB.spotifyFetch(`/search?q=${encodeURIComponent(q)}&type=track,album,artist,playlist&limit=6`);
                 const sr = document.getElementById('sp-sr');
-                sr.innerHTML = `${((d && d.tracks && d.tracks.items) || []).map(t => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><img class="track-thumb" src="${((t.album.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">${SB.escapeHtml(t.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(t.artists.map(a => a.name).join(', '))}</div></div><button class="lux-icon-btn" style="width:30px;height:30px;" data-quri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button></div>`).join('')}<div class="media-grid">${((d && d.playlists && d.playlists.items) || []).filter(Boolean).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}${((d && d.albums && d.albums.items) || []).map(a => `<div class="media-card" data-open-al="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}${((d && d.artists && d.artists.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}</div>`;
+                sr.innerHTML = `<h4 style="font-size:11px;color:var(--accent-primary);margin-bottom:8px;">SONGS</h4>
+                    ${((d && d.tracks && d.tracks.items) || []).map(t => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><img class="track-thumb" src="${((t.album.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">${SB.escapeHtml(t.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(t.artists.map(a => a.name).join(', '))}</div></div><button class="lux-icon-btn" style="width:30px;height:30px;" data-quri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button></div>`).join('')}
+                    <h4 style="font-size:11px;color:var(--accent-primary);margin:14px 0 8px;">PLAYLISTS, ALBUMS &amp; ARTISTS</h4>
+                    <div class="media-grid">
+                        ${((d && d.playlists && d.playlists.items) || []).filter(Boolean).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}
+                        ${((d && d.albums && d.albums.items) || []).map(a => `<div class="media-card" data-open-al="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}
+                        ${((d && d.artists && d.artists.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}
+                    </div>`;
                 bindDrillAndPlay(sr);
             };
             document.getElementById('sp-sb').addEventListener('click', go); document.getElementById('sp-sq').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
