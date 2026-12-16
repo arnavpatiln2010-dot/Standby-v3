@@ -19,8 +19,15 @@ html, body { width: 100vw; height: 100vh; overflow: hidden; background: #000; co
 .splash-logo { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 24px 70px #000, 0 0 46px rgba(80,220,128,0.28); }
 .splash-wordmark { font-family: 'Space Grotesk', sans-serif; font-size: 20px; letter-spacing: 0.38em; color: #E8E6ED; }
 
+/* Background Canvas & Textures */
 #atmosphere-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-#time-atmosphere-overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none; transition: background 1.2s ease; }
+#texture-overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: overlay; opacity: 0; transition: opacity 0.8s ease; }
+#texture-overlay.active { opacity: 0.35; }
+.bg-TEXTURED_WASHI { background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noiseFilter)"/></svg>'); opacity: 0.25 !important; mix-blend-mode: soft-light !important; }
+.bg-GRID_BLUEPRINT { background: linear-gradient(rgba(199,167,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(199,167,255,0.08) 1px, transparent 1px); background-size: 24px 24px; mix-blend-mode: screen !important; opacity: 0.8 !important; }
+.bg-CANVAS_PAINT { background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.2" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noiseFilter)"/></svg>'); opacity: 0.15 !important; mix-blend-mode: overlay !important; }
+
+#time-atmosphere-overlay { position: fixed; inset: 0; z-index: 2; pointer-events: none; transition: background 1.2s ease; }
 #aod-dim-overlay { position: fixed; inset: 0; z-index: 900; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
 
 @keyframes chargePulse { 0%, 100% { box-shadow: inset 0 0 26px rgba(96,239,160,0.22); } 50% { box-shadow: inset 0 0 56px rgba(96,239,160,0.52); } }
@@ -28,18 +35,16 @@ html, body { width: 100vw; height: 100vh; overflow: hidden; background: #000; co
 .charging-rim-overlay.active { opacity: 1; animation: chargePulse 3s ease-in-out infinite; }
 .charging-badge-pill { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px; background: rgba(12,24,18,0.75); border: 1px solid rgba(110,240,168,0.45); backdrop-filter: blur(16px); color: #A8F0C6; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; }
 
-/* ============================================================================
-   36 DISTINCT GLOBAL MATERIAL STUDIO SHADERS
-   ============================================================================ */
+/* 36 DISTINCT GLOBAL MATERIAL STUDIO SHADERS */
 .glass-surface { position: relative; border-radius: var(--mat-radius); backdrop-filter: blur(var(--mat-blur)) saturate(170%); -webkit-backdrop-filter: blur(var(--mat-blur)) saturate(170%); transition: background 0.3s, border-color 0.3s, box-shadow 0.3s; }
 .glass-surface::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; }
 .glass-surface > * { position: relative; z-index: 1; }
 
 .frameless-right .glass-surface { background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .frameless-right .glass-surface::before { display: none !important; }
-.right-util-bar { position: absolute; top: 14px; right: 14px; z-index: 34; display: flex; align-items: center; gap: 7px; }
+.right-util-bar { position: absolute; bottom: 14px; left: 14px; z-index: 50; display: flex; align-items: center; gap: 7px; }
 
-/* 1-10 Original */
+/* Materials 1-36 Definitions */
 .mat-LIQUID_GLASS .glass-surface { background: linear-gradient(135deg, rgba(255,255,255,calc(var(--mat-bg-alpha)*0.26)), rgba(15,15,24,var(--mat-bg-alpha)) 55%, rgba(255,255,255,0.07)); border: 1px solid rgba(255,255,255,calc(var(--mat-border-alpha)*0.5)); box-shadow: 0 24px 60px rgba(0,0,0,var(--mat-shadow)), inset 0 1.5px 1px rgba(255,255,255,calc(var(--mat-specular)*0.75)); }
 .mat-LIQUID_GLASS .glass-surface::before { background: linear-gradient(122deg, rgba(255,255,255,calc(var(--mat-specular)*0.22)), transparent 38%, rgba(168,216,255,0.08)); }
 .mat-FROSTED_GLASS .glass-surface { background: linear-gradient(160deg, rgba(210,224,245,0.22), rgba(28,32,46,0.68)); backdrop-filter: blur(38px) saturate(120%); -webkit-backdrop-filter: blur(38px) saturate(120%); border: 1.5px solid rgba(225,238,255,0.36); box-shadow: 0 20px 55px rgba(0,0,0,0.7), inset 0 0 24px rgba(255,255,255,0.1); }
@@ -54,8 +59,6 @@ html, body { width: 100vw; height: 100vh; overflow: hidden; background: #000; co
 @keyframes holoShift { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
 .mat-HOLOGRAPHIC .glass-surface { background: linear-gradient(135deg, rgba(199,167,255,0.24), rgba(117,230,247,0.16), rgba(242,181,208,0.2), rgba(14,14,22,0.52)); border: 1.5px solid rgba(199,167,255,0.82); box-shadow: 0 20px 55px rgba(0,0,0,0.75), 0 0 28px rgba(117,230,247,0.24); }
 .mat-HOLOGRAPHIC .glass-surface::before { background: linear-gradient(125deg, rgba(199,167,255,0.22), rgba(117,230,247,0.18), rgba(242,181,208,0.22), transparent); animation: holoShift 10s linear infinite; }
-
-/* 11-26 Tactile Textures */
 .mat-WASHI_PAPER .glass-surface { background: repeating-linear-gradient(17deg, rgba(245,236,218,0.03) 0 1px, transparent 1px 5px), repeating-linear-gradient(-42deg, rgba(255,245,230,0.025) 0 1px, transparent 1px 8px), linear-gradient(155deg, #211f1d, #151412 60%, #1c1a17); border: 1px solid rgba(232,218,195,0.28); box-shadow: 0 20px 52px rgba(0,0,0,0.85); }
 .mat-LINEN_PARCHMENT .glass-surface { background: repeating-linear-gradient(0deg, rgba(255,248,236,0.032) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(255,248,236,0.032) 0 1px, transparent 1px 4px), linear-gradient(145deg, #25221e, #181613); border: 1.5px solid rgba(226,210,185,0.32); box-shadow: 0 22px 54px rgba(0,0,0,0.86); }
 .mat-CARBON_WEAVE .glass-surface { background: repeating-linear-gradient(45deg, #16171d 0 4px, #0b0c10 4px 8px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.04) 0 4px, transparent 4px 8px); background-blend-mode: overlay; background-color: #111218; border: 1px solid rgba(165,172,188,0.34); box-shadow: 0 24px 60px #000; }
@@ -72,8 +75,6 @@ html, body { width: 100vw; height: 100vh; overflow: hidden; background: #000; co
 .mat-LEATHER_GRAIN .glass-surface { background: radial-gradient(circle, rgba(255,255,255,0.045) 1.2px, transparent 1.4px) 0 0/6px 6px, linear-gradient(150deg, #1d1816, #0f0c0b); border: 1.5px solid rgba(185,152,128,0.32); box-shadow: 0 24px 60px #000, inset 0 0 0 5px rgba(20,16,14,0.8), inset 0 0 0 6px rgba(210,180,152,0.18); }
 .mat-PRISMATIC_OPAL .glass-surface { background: radial-gradient(circle at 20% 20%, rgba(199,167,255,0.26), transparent 45%), radial-gradient(circle at 80% 30%, rgba(168,230,207,0.22), transparent 45%), radial-gradient(circle at 50% 85%, rgba(242,181,208,0.22), transparent 48%), #13131b; border: 1.5px solid rgba(235,222,255,0.58); box-shadow: 0 22px 58px rgba(0,0,0,0.78); }
 .mat-STARFIELD_NEBULA .glass-surface { background: radial-gradient(1.2px 1.2px at 18% 24%, #FFF, transparent), radial-gradient(1px 1px at 72% 18%, #A8D8FF, transparent), radial-gradient(1.5px 1.5px at 42% 68%, #C7A7FF, transparent), radial-gradient(1px 1px at 86% 74%, #FFF, transparent), radial-gradient(circle at 60% 35%, rgba(110,60,210,0.24), #030308 72%); border: 1px solid rgba(199,167,255,0.36); box-shadow: 0 26px 66px #000; }
-
-/* 27-36 New Glass, Stone, Wood & Jewel Materials */
 .mat-SMOKED_GLASS .glass-surface { background: linear-gradient(145deg, rgba(40,42,50,0.34), rgba(6,6,9,0.72)); backdrop-filter: blur(26px) saturate(90%); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 24px 62px rgba(0,0,0,0.88), inset 0 1px 1px rgba(255,255,255,0.28); }
 .mat-IRIDESCENT_PEARL .glass-surface { background: linear-gradient(130deg, rgba(235,220,255,0.22), rgba(180,235,245,0.16) 40%, rgba(248,205,225,0.18) 72%, rgba(22,22,30,0.72)); border: 1.5px solid rgba(245,235,255,0.62); box-shadow: 0 22px 58px rgba(0,0,0,0.78), inset 0 2px 4px rgba(255,255,255,0.58); }
 .mat-DEEP_SAPPHIRE .glass-surface { background: radial-gradient(circle at 22% 18%, rgba(72,132,255,0.28), rgba(7,14,34,0.82) 65%, #040814); border: 1.5px solid rgba(110,168,255,0.52); box-shadow: 0 24px 62px rgba(0,0,0,0.88), inset 0 1px 3px rgba(168,208,255,0.48); }
