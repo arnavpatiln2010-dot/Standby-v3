@@ -1,565 +1,258 @@
-window.StandBy = window.StandBy || {};
+:root {
+    --bg-primary: #000000; --accent-primary: #C7A7FF; --accent-secondary: #BFC2CC; --accent-ice: #A8D8FF;
+    --art-glow: rgba(199, 167, 255, 0.42);
+    --mat-bg-alpha: 0.36; --mat-blur: 24px; --mat-border-alpha: 0.52;
+    --mat-specular: 0.58; --mat-shadow: 0.72; --mat-radius: 26px; --anim-speed: 0.4s;
+    --font-clock: 'Space Grotesk', sans-serif; --font-title: 'Space Grotesk', sans-serif;
+    --font-artist: 'Inter', sans-serif; --font-date: 'Inter', sans-serif;
+    --font-secondary: 'Inter', sans-serif; --font-controls: 'Inter', sans-serif;
+    --color-clock: #FFFFFF; --color-title: #FFFFFF; --color-artist: #BFC2CC;
+    --color-date: #C7A7FF; --color-secondary: #9EA3B2;
+    --clock-weight: 600; --clock-spacing: 0.02em; --clock-opacity: 1; --panel-width-pct: 92%;
+}
 
-(function (SB) {
-    'use strict';
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: #000; color: #FFF; font-family: var(--font-secondary); }
+.panel-header-pill { display: none !important; }
 
-    SB.SVG = {
-        play: `<svg viewBox="0 0 24 24"><polygon points="7,5 20,12 7,19"/></svg>`,
-        pause: `<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>`,
-        prev: `<svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="6" y2="18"/><polygon points="18,6 9,12 18,18" fill="currentColor" stroke="none"/></svg>`,
-        next: `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="18" y2="18"/><polygon points="6,6 15,12 6,18" fill="currentColor" stroke="none"/></svg>`,
-        shuffle: `<svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
-        repeat: `<svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
-        heart: `<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>`,
-        heartFill: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>`,
-        queue: `<svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="11" y2="18"/><polygon points="17,13 22,16 17,19" fill="currentColor" stroke="none"/></svg>`,
-        lyrics: `<svg viewBox="0 0 24 24"><path d="M4 6h16M4 11h11M4 16h14M17 14v5a2 2 0 1 1-1.5-1.9V13l4-1v5a2 2 0 1 1-1.5-1.9"/></svg>`,
-        photo: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>`,
-        photoOff: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`,
-        eyeOff: `<svg viewBox="0 0 24 24"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A10.5 10.5 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`,
-        eye: `<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
-        bgToggle: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3"/></svg>`,
-        vol: `<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`,
-        layout: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
-        back: `<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>`,
-        plus: `<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
-        settings: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
-        scenes: `<svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4L22 12l-7.6 2.6L12 22l-2.4-7.4L2 12l7.6-2.6z"/></svg>`,
-        display: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
-        clock: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>`,
-        alerts: `<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>`,
-        music: `<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
-        timers: `<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>`,
-        materials: `<svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`
-    };
+#boot-splash { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; transition: opacity 0.6s ease; }
+.splash-logo { width: 132px; height: 132px; border-radius: 30px; box-shadow: 0 24px 70px #000, 0 0 46px rgba(80,220,128,0.28); }
+.splash-wordmark { font-family: 'Space Grotesk', sans-serif; font-size: 20px; letter-spacing: 0.38em; color: #E8E6ED; }
 
-    SB.MUSIC_LAYOUTS = [
-        { id: 'CINEMATIC_IMMERSION', name: 'Cinematic Immersion', desc: 'Full-bleed glass + live audio bloom' }, { id: 'MINIMAL_MONOLITH', name: 'Minimal Monolith', desc: 'Architectural obsidian slab' }, { id: 'FLOATING_GLASS', name: 'Floating Glass', desc: 'Multi-layered refractive cards' }, { id: 'CINEMA_STAGE', name: 'Cinema Stage', desc: '21:9 widescreen spotlight' }, { id: 'LIVING_ARTWORK', name: 'Living Artwork', desc: 'Breathing floating artwork' }, { id: 'LIQUID_ATMOSPHERE', name: 'Liquid Atmosphere', desc: 'Organic fluid glass contours' }, { id: 'SPATIAL_FLOATING', name: 'Spatial Floating', desc: 'VisionOS dual depth planes' }, { id: 'VINYL_EXPERIENCE', name: 'Vinyl Experience', desc: 'Grooved turntable & tonearm' }, { id: 'JAPANESE_EDITORIAL', name: 'Japanese Editorial', desc: 'Vertical kanji spine & grid' }, { id: 'PRECISION_HARDWARE', name: 'Precision Hardware Deck', desc: 'Brushed deck with LED VU' }, { id: 'PRISM_VEIL', name: 'Prism Veil', desc: 'Chromatic dispersion edges' }, { id: 'KINETIC_TAPE', name: 'Kinetic Tape', desc: 'Dual rotating magnetic reels' }, { id: 'AMBIENT_ZEN', name: 'Ambient Zen', desc: 'Breathing orbital halo' }, { id: 'NEURAL_GLASS', name: 'Neural Glass', desc: 'Connected node waveform mesh' }, { id: 'QUANTUM_DISC', name: 'Quantum Disc', desc: 'Concentric orbital progress' }, { id: 'ECLIPSE_HORIZON', name: 'Eclipse Horizon', desc: 'Solar corona rim-lit eclipse' }
-    ];
+/* Background Canvas & Textures */
+#atmosphere-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#texture-overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: overlay; opacity: 0; transition: opacity 0.8s ease; }
+#texture-overlay.active { opacity: 0.35; }
+.bg-TEXTURED_WASHI { background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noiseFilter)"/></svg>'); opacity: 0.25 !important; mix-blend-mode: soft-light !important; }
+.bg-GRID_BLUEPRINT { background: linear-gradient(rgba(199,167,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(199,167,255,0.08) 1px, transparent 1px); background-size: 24px 24px; mix-blend-mode: screen !important; opacity: 0.8 !important; }
+.bg-CANVAS_PAINT { background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.2" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noiseFilter)"/></svg>'); opacity: 0.15 !important; mix-blend-mode: overlay !important; }
 
-    SB.CLOCK_LAYOUTS = [
-        { id: 'MINIMAL_FLOW', name: 'Minimal Flow' }, { id: 'DIGITAL_GRID', name: 'Digital Grid' }, { id: 'ORBITAL_CLOCK', name: 'Orbital Clock' }, { id: 'GLASS_CLOCK', name: 'Glass Clock' }, { id: 'TYPOGRAPHIC', name: 'Typographic' }, { id: 'ANALOG_MINIMAL', name: 'Analog Minimal' }, { id: 'LIQUID_PILL', name: 'Liquid Pill' }, { id: 'DUAL_INFO', name: 'Dual Info' }, { id: 'NEON_RING', name: 'Neon Ring' }, { id: 'FUTURISTIC_BARS', name: 'Futuristic Bars' }, { id: 'SUBTLE_BEAM', name: 'Subtle Beam' }, { id: 'CORNER_STYLE', name: 'Corner Style' }, { id: 'FLIP_CLOCK', name: 'Flip Clock' }, { id: 'NIXIE_GLOW', name: 'Nixie Tube Glow' }, { id: 'WORD_EDITORIAL', name: 'Editorial Vogue' }, { id: 'SOLAR_ARC', name: 'Solar Horizon Arc' }, { id: 'STACKED_BRUTALIST', name: 'Stacked Monument' }, { id: 'MATRIX_PULSE', name: 'Matrix Telemetry' }, { id: 'RADAR_SWEEP', name: 'Radar Sweep' }, { id: 'GLASS_MONOLITH', name: 'Glass Monolith' }, { id: 'HORIZON_SPLIT', name: 'Horizon Split' }, { id: 'CHRONO_LUXURY', name: 'Swiss Watch Dial' }
-    ];
+#time-atmosphere-overlay { position: fixed; inset: 0; z-index: 2; pointer-events: none; transition: background 1.2s ease; }
+#aod-dim-overlay { position: fixed; inset: 0; z-index: 900; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
 
-    SB.STOPWATCH_LAYOUTS = [
-        { id: 'CHRONOGRAPH_PRO', name: 'Chronograph Pro' }, { id: 'ORBITAL_TIMER', name: 'Orbital Timer' }, { id: 'DIGITAL_MONOLITH', name: 'Digital Monolith' }, { id: 'LIQUID_CHRONO', name: 'Liquid Chrono' }, { id: 'MECHANICAL_DECK', name: 'Mechanical Deck' }, { id: 'LINEAR_TIMELINE', name: 'Linear Timeline' }, { id: 'ECLIPSE_CHRONO', name: 'Eclipse Chrono' }, { id: 'SPLIT_PRECISION', name: 'Split Precision' }, { id: 'FLIP_CHRONO', name: 'Flip Chrono' }, { id: 'NIXIE_CHRONO', name: 'Nixie Tube Chrono' }, { id: 'RADAR_CHRONO', name: 'Radar Sweep Chrono' }, { id: 'NEON_TELEMETRY', name: 'F1 Telemetry' }, { id: 'MINIMAL_VAPOR', name: 'Minimal Vapor' }, { id: 'MATRIX_CHRONO', name: 'Matrix Terminal' }, { id: 'HORIZON_PULSE', name: 'Horizon Beam' }, { id: 'DUAL_RING', name: 'Dual Orbital Ring' }, { id: 'GLASS_CARDS', name: 'Glass Digit Cards' }, { id: 'STUDIO_TAPE', name: 'Studio Tape Counter' }
-    ];
+@keyframes chargePulse { 0%, 100% { box-shadow: inset 0 0 26px rgba(96,239,160,0.22); } 50% { box-shadow: inset 0 0 56px rgba(96,239,160,0.52); } }
+.charging-rim-overlay { position: fixed; inset: 0; z-index: 25; pointer-events: none; border-radius: 18px; opacity: 0; transition: opacity 0.6s ease; }
+.charging-rim-overlay.active { opacity: 1; animation: chargePulse 3s ease-in-out infinite; }
+.charging-badge-pill { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px; background: rgba(12,24,18,0.75); border: 1px solid rgba(110,240,168,0.45); backdrop-filter: blur(16px); color: #A8F0C6; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; }
 
-    SB.MATERIAL_STYLES = [
-        { id: 'LIQUID_GLASS', name: 'Liquid Glass', alpha: 0.36, blur: 24, border: 0.55, spec: 0.62, shadow: 0.72 }, { id: 'FROSTED_GLASS', name: 'Frosted Glass', alpha: 0.52, blur: 36, border: 0.45, spec: 0.30, shadow: 0.65 }, { id: 'MATTE_GLASS', name: 'Matte Glass', alpha: 0.65, blur: 18, border: 0.18, spec: 0.08, shadow: 0.80 }, { id: 'CRYSTAL', name: 'Crystal', alpha: 0.16, blur: 10, border: 0.88, spec: 0.95, shadow: 0.65 }, { id: 'SATIN', name: 'Satin', alpha: 0.70, blur: 18, border: 0.38, spec: 0.42, shadow: 0.75 }, { id: 'CERAMIC', name: 'Ceramic', alpha: 0.88, blur: 8, border: 0.35, spec: 0.50, shadow: 0.88 }, { id: 'OBSIDIAN', name: 'Obsidian', alpha: 0.94, blur: 8, border: 0.30, spec: 0.72, shadow: 0.92 }, { id: 'TITANIUM', name: 'Titanium', alpha: 0.82, blur: 10, border: 0.65, spec: 0.50, shadow: 0.82 }, { id: 'SOFT_ACRYLIC', name: 'Soft Acrylic', alpha: 0.48, blur: 30, border: 0.32, spec: 0.25, shadow: 0.62 }, { id: 'HOLOGRAPHIC', name: 'Holographic', alpha: 0.34, blur: 20, border: 0.85, spec: 0.94, shadow: 0.72 }, { id: 'WASHI_PAPER', name: 'Washi Paper', alpha: 0.86, blur: 6, border: 0.40, spec: 0.15, shadow: 0.82 }, { id: 'LINEN_PARCHMENT', name: 'Linen Parchment', alpha: 0.88, blur: 6, border: 0.42, spec: 0.18, shadow: 0.84 }, { id: 'CARBON_WEAVE', name: 'Carbon Weave', alpha: 0.90, blur: 6, border: 0.48, spec: 0.40, shadow: 0.88 }, { id: 'BRUSHED_BRASS', name: 'Brushed Brass', alpha: 0.85, blur: 8, border: 0.68, spec: 0.65, shadow: 0.85 }, { id: 'ROSE_COPPER', name: 'Rose Copper', alpha: 0.85, blur: 8, border: 0.62, spec: 0.60, shadow: 0.84 }, { id: 'MIDNIGHT_MARBLE', name: 'Midnight Marble', alpha: 0.92, blur: 8, border: 0.42, spec: 0.55, shadow: 0.90 }, { id: 'LIQUID_MERCURY', name: 'Liquid Mercury', alpha: 0.86, blur: 10, border: 0.80, spec: 0.92, shadow: 0.84 }, { id: 'AURORA_VELVET', name: 'Aurora Velvet', alpha: 0.78, blur: 20, border: 0.45, spec: 0.35, shadow: 0.82 }, { id: 'SMOKED_AMBER', name: 'Smoked Amber', alpha: 0.58, blur: 22, border: 0.56, spec: 0.58, shadow: 0.80 }, { id: 'ARCTIC_ICE', name: 'Arctic Ice', alpha: 0.44, blur: 28, border: 0.74, spec: 0.76, shadow: 0.70 }, { id: 'NEUMORPHIC_SLATE', name: 'Neumorphic Slate', alpha: 0.92, blur: 6, border: 0.16, spec: 0.22, shadow: 0.90 }, { id: 'CRT_SCANLINE', name: 'CRT Scanline', alpha: 0.84, blur: 12, border: 0.62, spec: 0.50, shadow: 0.88 }, { id: 'RAW_CONCRETE', name: 'Raw Concrete', alpha: 0.90, blur: 4, border: 0.36, spec: 0.12, shadow: 0.86 }, { id: 'LEATHER_GRAIN', name: 'Leather Grain', alpha: 0.92, blur: 4, border: 0.44, spec: 0.20, shadow: 0.90 }, { id: 'PRISMATIC_OPAL', name: 'Prismatic Opal', alpha: 0.76, blur: 18, border: 0.64, spec: 0.72, shadow: 0.78 }, { id: 'STARFIELD_NEBULA', name: 'Starfield Nebula', alpha: 0.90, blur: 12, border: 0.46, spec: 0.48, shadow: 0.92 }, { id: 'SMOKED_GLASS', name: 'Smoked Glass', alpha: 0.56, blur: 26, border: 0.26, spec: 0.28, shadow: 0.88 }, { id: 'IRIDESCENT_PEARL', name: 'Iridescent Pearl', alpha: 0.48, blur: 22, border: 0.65, spec: 0.72, shadow: 0.76 }, { id: 'DEEP_SAPPHIRE', name: 'Deep Sapphire', alpha: 0.76, blur: 18, border: 0.58, spec: 0.56, shadow: 0.86 }, { id: 'EMERALD_VELVET', name: 'Emerald Velvet', alpha: 0.78, blur: 18, border: 0.54, spec: 0.50, shadow: 0.86 }, { id: 'FROSTED_ROSE', name: 'Frosted Rose', alpha: 0.54, blur: 34, border: 0.52, spec: 0.36, shadow: 0.76 }, { id: 'BRUSHED_STEEL', name: 'Brushed Steel', alpha: 0.86, blur: 8, border: 0.68, spec: 0.62, shadow: 0.86 }, { id: 'MATTE_ONYX', name: 'Matte Onyx', alpha: 0.98, blur: 0, border: 0.12, spec: 0.05, shadow: 0.94 }, { id: 'PRISM_QUARTZ', name: 'Prism Quartz', alpha: 0.44, blur: 14, border: 0.68, spec: 0.76, shadow: 0.76 }, { id: 'DARK_WALNUT', name: 'Dark Walnut', alpha: 0.90, blur: 4, border: 0.40, spec: 0.24, shadow: 0.90 }, { id: 'VOID_GLASS', name: 'Void Glass', alpha: 0.26, blur: 12, border: 0.44, spec: 0.20, shadow: 0.72 }
-    ];
+/* 36 DISTINCT GLOBAL MATERIAL STUDIO SHADERS */
+.glass-surface { position: relative; border-radius: var(--mat-radius); backdrop-filter: blur(var(--mat-blur)) saturate(170%); -webkit-backdrop-filter: blur(var(--mat-blur)) saturate(170%); transition: background 0.3s, border-color 0.3s, box-shadow 0.3s; }
+.glass-surface::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; }
+.glass-surface > * { position: relative; z-index: 1; }
 
-    SB.BACKGROUND_STYLES = [
-        { id: 'ARTWORK_BLUR', name: 'Artwork Blur' }, { id: 'EXTRACTED_COLOR_BLUR', name: 'Extracted Colour Blur' },
-        { id: 'DREAMY_DIFFUSION', name: 'Dreamy Diffusion' }, { id: 'DARK_GLASS', name: 'Dark Glass' },
-        { id: 'LIVING_GRADIENT', name: 'Living Gradient' }, { id: 'TEXTURED_WASHI', name: 'Textured Washi Paper' },
-        { id: 'GRID_BLUEPRINT', name: 'Grid Blueprint' }, { id: 'CANVAS_PAINT', name: 'Canvas Paint' },
-        { id: 'CRUMPLED_KRAFT', name: 'Crumpled Kraft' }, { id: 'VELVET_NOISE', name: 'Velvet Noise' },
-        { id: 'NEON_GRID', name: 'Neon Grid' }, { id: 'FROSTED_GRAIN', name: 'Frosted Grain' },
-        { id: 'SILK_RIPPLE', name: 'Silk Ripple' }, { id: 'CARBON_MESH', name: 'Carbon Mesh' },
-        { id: 'OBSIDIAN_SLATE', name: 'Obsidian Slate' }
-    ];
+.frameless-right .glass-surface { background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.frameless-right .glass-surface::before { display: none !important; }
+.right-util-bar { position: absolute; bottom: 14px; left: 14px; z-index: 50; display: flex; align-items: center; gap: 7px; }
 
-    SB.FONT_CHOICES = [ 'Inter', 'Manrope', 'Space Grotesk', 'Sora', 'Outfit', 'Plus Jakarta Sans', 'DM Sans', 'Urbanist', 'IBM Plex Mono', 'Space Mono', 'JetBrains Mono', 'Playfair Display' ];
-    SB.COLOR_PRESETS = [ { name: 'Pure White', hex: '#FFFFFF' }, { name: 'Soft White', hex: '#E8E6ED' }, { name: 'Silver', hex: '#BFC2CC' }, { name: 'Platinum', hex: '#D9DCE5' }, { name: 'Lavender', hex: '#C7A7FF' }, { name: 'Ice Blue', hex: '#A8D8FF' }, { name: 'Electric Cyan', hex: '#75E6F7' }, { name: 'Rose', hex: '#F2B5D0' }, { name: 'Champagne', hex: '#E8D3A6' }, { name: 'Soft Gold', hex: '#D6B76C' }, { name: 'Mint', hex: '#A8E6CF' }, { name: 'Coral', hex: '#FF9D91' } ];
+/* Materials 1-36 Definitions */
+.mat-LIQUID_GLASS .glass-surface { background: linear-gradient(135deg, rgba(255,255,255,calc(var(--mat-bg-alpha)*0.26)), rgba(15,15,24,var(--mat-bg-alpha)) 55%, rgba(255,255,255,0.07)); border: 1px solid rgba(255,255,255,calc(var(--mat-border-alpha)*0.5)); box-shadow: 0 24px 60px rgba(0,0,0,var(--mat-shadow)), inset 0 1.5px 1px rgba(255,255,255,calc(var(--mat-specular)*0.75)); }
+.mat-LIQUID_GLASS .glass-surface::before { background: linear-gradient(122deg, rgba(255,255,255,calc(var(--mat-specular)*0.22)), transparent 38%, rgba(168,216,255,0.08)); }
+.mat-FROSTED_GLASS .glass-surface { background: linear-gradient(160deg, rgba(210,224,245,0.22), rgba(28,32,46,0.68)); backdrop-filter: blur(38px) saturate(120%); -webkit-backdrop-filter: blur(38px) saturate(120%); border: 1.5px solid rgba(225,238,255,0.36); box-shadow: 0 20px 55px rgba(0,0,0,0.7), inset 0 0 24px rgba(255,255,255,0.1); }
+.mat-MATTE_GLASS .glass-surface { background: rgba(16,16,21,0.78); backdrop-filter: blur(18px) saturate(85%); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 18px 42px rgba(0,0,0,0.88); }
+.mat-CRYSTAL .glass-surface { background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(10,12,18,0.12) 48%, rgba(180,225,255,0.11)); backdrop-filter: blur(10px) saturate(210%); border: 1.5px solid rgba(255,255,255,0.78); box-shadow: 0 20px 55px rgba(0,0,0,0.65), inset 0 2px 3px rgba(255,255,255,0.88); }
+.mat-CRYSTAL .glass-surface::before { background: linear-gradient(128deg, transparent 22%, rgba(255,255,255,0.28) 28%, transparent 34%); }
+.mat-SATIN .glass-surface { background: linear-gradient(115deg, #16161f, #272736 38%, #121219 72%, #20202e); border: 1px solid rgba(232,230,237,0.3); box-shadow: 0 22px 52px rgba(0,0,0,0.78), inset 0 1px 0 rgba(255,255,255,0.34); }
+.mat-CERAMIC .glass-surface { background: radial-gradient(circle at 50% 0%, #252532, #111117 60%, #09090d); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 24px 60px rgba(0,0,0,0.92), inset 0 2px 2px rgba(255,255,255,0.36); }
+.mat-OBSIDIAN .glass-surface { background: linear-gradient(150deg, #0b0b10, #020203 55%, #09090e); border: 1px solid rgba(255,255,255,0.24); box-shadow: 0 28px 70px #000, inset 0 1px 1px rgba(255,255,255,0.48); }
+.mat-TITANIUM .glass-surface { background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 3px), linear-gradient(145deg, #2d2f3a, #181a22 50%, #252832); border: 1.5px solid rgba(191,194,204,0.55); box-shadow: 0 22px 55px rgba(0,0,0,0.85), inset 0 1px 2px rgba(255,255,255,0.44); }
+.mat-SOFT_ACRYLIC .glass-surface { background: rgba(34,34,48,0.6); backdrop-filter: blur(30px); border: 2px solid rgba(255,255,255,0.18); box-shadow: 0 18px 46px rgba(0,0,0,0.68), inset 0 0 28px rgba(199,167,255,0.14); }
+@keyframes holoShift { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+.mat-HOLOGRAPHIC .glass-surface { background: linear-gradient(135deg, rgba(199,167,255,0.24), rgba(117,230,247,0.16), rgba(242,181,208,0.2), rgba(14,14,22,0.52)); border: 1.5px solid rgba(199,167,255,0.82); box-shadow: 0 20px 55px rgba(0,0,0,0.75), 0 0 28px rgba(117,230,247,0.24); }
+.mat-HOLOGRAPHIC .glass-surface::before { background: linear-gradient(125deg, rgba(199,167,255,0.22), rgba(117,230,247,0.18), rgba(242,181,208,0.22), transparent); animation: holoShift 10s linear infinite; }
+.mat-WASHI_PAPER .glass-surface { background: repeating-linear-gradient(17deg, rgba(245,236,218,0.03) 0 1px, transparent 1px 5px), repeating-linear-gradient(-42deg, rgba(255,245,230,0.025) 0 1px, transparent 1px 8px), linear-gradient(155deg, #211f1d, #151412 60%, #1c1a17); border: 1px solid rgba(232,218,195,0.28); box-shadow: 0 20px 52px rgba(0,0,0,0.85); }
+.mat-LINEN_PARCHMENT .glass-surface { background: repeating-linear-gradient(0deg, rgba(255,248,236,0.032) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(255,248,236,0.032) 0 1px, transparent 1px 4px), linear-gradient(145deg, #25221e, #181613); border: 1.5px solid rgba(226,210,185,0.32); box-shadow: 0 22px 54px rgba(0,0,0,0.86); }
+.mat-CARBON_WEAVE .glass-surface { background: repeating-linear-gradient(45deg, #16171d 0 4px, #0b0c10 4px 8px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.04) 0 4px, transparent 4px 8px); background-blend-mode: overlay; background-color: #111218; border: 1px solid rgba(165,172,188,0.34); box-shadow: 0 24px 60px #000; }
+.mat-BRUSHED_BRASS .glass-surface { background: repeating-linear-gradient(90deg, rgba(255,235,180,0.04) 0 1px, transparent 1px 3px), linear-gradient(135deg, #3c311b, #1d170c 48%, #322714 82%, #18130a); border: 1.5px solid rgba(218,185,108,0.58); box-shadow: 0 22px 58px rgba(0,0,0,0.88); }
+.mat-ROSE_COPPER .glass-surface { background: repeating-linear-gradient(105deg, rgba(255,195,185,0.035) 0 1px, transparent 1px 3px), linear-gradient(140deg, #382124, #1b0f12 52%, #2f1a1e); border: 1.5px solid rgba(242,175,168,0.52); box-shadow: 0 22px 56px rgba(0,0,0,0.86); }
+.mat-MIDNIGHT_MARBLE .glass-surface { background: linear-gradient(128deg, transparent 36%, rgba(255,255,255,0.09) 37.5%, transparent 39%), linear-gradient(42deg, transparent 62%, rgba(200,210,235,0.07) 63%, transparent 64.5%), radial-gradient(circle at 25% 20%, #1f202a, #08080c 68%, #13131b); border: 1px solid rgba(220,224,238,0.28); box-shadow: 0 24px 64px #000; }
+.mat-LIQUID_MERCURY .glass-surface { background: linear-gradient(130deg, #4b4f5e, #15171e 28%, #676d7f 52%, #111319 76%, #3f4452); border: 1.5px solid rgba(235,240,255,0.72); box-shadow: 0 24px 64px rgba(0,0,0,0.85), inset 0 2px 4px rgba(255,255,255,0.7); }
+.mat-AURORA_VELVET .glass-surface { background: radial-gradient(circle at 18% 22%, rgba(80,235,175,0.22), transparent 52%), radial-gradient(circle at 82% 78%, rgba(180,120,255,0.24), transparent 55%), linear-gradient(160deg, #10131a, #09080f); border: 1px solid rgba(140,235,200,0.36); box-shadow: 0 24px 60px rgba(0,0,0,0.86); }
+.mat-SMOKED_AMBER .glass-surface { background: linear-gradient(145deg, rgba(165,98,28,0.28), rgba(26,15,6,0.78) 55%, rgba(215,148,55,0.16)); border: 1.5px solid rgba(235,175,88,0.48); box-shadow: 0 22px 58px rgba(0,0,0,0.85); }
+.mat-ARCTIC_ICE .glass-surface { background: linear-gradient(140deg, rgba(185,232,255,0.24), rgba(16,32,48,0.58) 55%, rgba(145,215,255,0.18)); backdrop-filter: blur(28px) saturate(165%); border: 1.5px solid rgba(190,238,255,0.68); box-shadow: 0 20px 55px rgba(0,0,0,0.72); }
+.mat-NEUMORPHIC_SLATE .glass-surface { background: linear-gradient(145deg, #1c1d25, #121319); border: 1px solid rgba(255,255,255,0.06); box-shadow: 12px 12px 28px #050508, -8px -8px 22px rgba(48,50,66,0.32); }
+.mat-CRT_SCANLINE .glass-surface { background: repeating-linear-gradient(0deg, rgba(117,230,247,0.06) 0 1px, transparent 1px 3px), linear-gradient(180deg, #071318, #03070a); border: 1.5px solid rgba(117,230,247,0.52); box-shadow: 0 20px 55px rgba(0,0,0,0.9), 0 0 26px rgba(117,230,247,0.18); }
+.mat-RAW_CONCRETE .glass-surface { background: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px) 0 0/7px 7px, radial-gradient(rgba(0,0,0,0.25) 1px, transparent 1px) 3px 3px/9px 9px, linear-gradient(155deg, #25262a, #17181b); border: 1px solid rgba(175,178,185,0.28); box-shadow: 0 22px 54px rgba(0,0,0,0.88); }
+.mat-LEATHER_GRAIN .glass-surface { background: radial-gradient(circle, rgba(255,255,255,0.045) 1.2px, transparent 1.4px) 0 0/6px 6px, linear-gradient(150deg, #1d1816, #0f0c0b); border: 1.5px solid rgba(185,152,128,0.32); box-shadow: 0 24px 60px #000, inset 0 0 0 5px rgba(20,16,14,0.8), inset 0 0 0 6px rgba(210,180,152,0.18); }
+.mat-PRISMATIC_OPAL .glass-surface { background: radial-gradient(circle at 20% 20%, rgba(199,167,255,0.26), transparent 45%), radial-gradient(circle at 80% 30%, rgba(168,230,207,0.22), transparent 45%), radial-gradient(circle at 50% 85%, rgba(242,181,208,0.22), transparent 48%), #13131b; border: 1.5px solid rgba(235,222,255,0.58); box-shadow: 0 22px 58px rgba(0,0,0,0.78); }
+.mat-STARFIELD_NEBULA .glass-surface { background: radial-gradient(1.2px 1.2px at 18% 24%, #FFF, transparent), radial-gradient(1px 1px at 72% 18%, #A8D8FF, transparent), radial-gradient(1.5px 1.5px at 42% 68%, #C7A7FF, transparent), radial-gradient(1px 1px at 86% 74%, #FFF, transparent), radial-gradient(circle at 60% 35%, rgba(110,60,210,0.24), #030308 72%); border: 1px solid rgba(199,167,255,0.36); box-shadow: 0 26px 66px #000; }
+.mat-SMOKED_GLASS .glass-surface { background: linear-gradient(145deg, rgba(40,42,50,0.34), rgba(6,6,9,0.72)); backdrop-filter: blur(26px) saturate(90%); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 24px 62px rgba(0,0,0,0.88), inset 0 1px 1px rgba(255,255,255,0.28); }
+.mat-IRIDESCENT_PEARL .glass-surface { background: linear-gradient(130deg, rgba(235,220,255,0.22), rgba(180,235,245,0.16) 40%, rgba(248,205,225,0.18) 72%, rgba(22,22,30,0.72)); border: 1.5px solid rgba(245,235,255,0.62); box-shadow: 0 22px 58px rgba(0,0,0,0.78), inset 0 2px 4px rgba(255,255,255,0.58); }
+.mat-DEEP_SAPPHIRE .glass-surface { background: radial-gradient(circle at 22% 18%, rgba(72,132,255,0.28), rgba(7,14,34,0.82) 65%, #040814); border: 1.5px solid rgba(110,168,255,0.52); box-shadow: 0 24px 62px rgba(0,0,0,0.88), inset 0 1px 3px rgba(168,208,255,0.48); }
+.mat-EMERALD_VELVET .glass-surface { background: radial-gradient(circle at 25% 20%, rgba(58,215,126,0.24), rgba(7,24,16,0.84) 64%, #030b07); border: 1.5px solid rgba(92,230,148,0.48); box-shadow: 0 24px 62px rgba(0,0,0,0.88), inset 0 1px 3px rgba(152,248,192,0.42); }
+.mat-FROSTED_ROSE .glass-surface { background: linear-gradient(150deg, rgba(245,175,205,0.22), rgba(32,18,26,0.72)); backdrop-filter: blur(34px) saturate(135%); border: 1.5px solid rgba(248,195,218,0.48); box-shadow: 0 22px 56px rgba(0,0,0,0.78); }
+.mat-BRUSHED_STEEL .glass-surface { background: repeating-linear-gradient(135deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 3px), linear-gradient(140deg, #3c404c, #1d2028 48%, #343844); border: 1.5px solid rgba(220,226,238,0.62); box-shadow: 0 22px 56px rgba(0,0,0,0.86); }
+.mat-MATTE_ONYX .glass-surface { background: #070709; backdrop-filter: none; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 26px 70px #000; }
+.mat-PRISM_QUARTZ .glass-surface { background: linear-gradient(118deg, transparent 28%, rgba(255,255,255,0.12) 32%, transparent 36%), linear-gradient(242deg, transparent 48%, rgba(168,216,255,0.14) 52%, transparent 56%), rgba(16,18,28,0.46); border: 1.5px solid rgba(215,232,255,0.64); box-shadow: 0 22px 58px rgba(0,0,0,0.76); }
+.mat-DARK_WALNUT .glass-surface { background: repeating-linear-gradient(88deg, rgba(165,112,70,0.06) 0 2px, transparent 2px 7px), linear-gradient(150deg, #271a13, #130c08 58%, #1e130d); border: 1.5px solid rgba(196,148,108,0.36); box-shadow: 0 24px 62px #000; }
+.mat-VOID_GLASS .glass-surface { background: rgba(3,3,6,0.28); backdrop-filter: blur(12px); border: 1px solid rgba(199,167,255,0.38); box-shadow: 0 0 32px rgba(199,167,255,0.14), inset 0 0 18px rgba(199,167,255,0.08); }
 
-    SB.BUILTIN_SCENES = [
-        { id: 'MUSIC_SCENE', name: 'Music Scene', desc: 'Immersive music player & dynamic artwork', musicLayout: 0, clockLayout: 3, swLayout: 0, materialId: 'LIQUID_GLASS', bgStyle: 'EXTRACTED_COLOR_BLUR', reducedMotion: false, reducedBrightness: false },
-        { id: 'NIGHT_SCENE', name: 'Night Scene', desc: 'Dim AMOLED appearance & Flip Clock', musicLayout: 12, clockLayout: 12, swLayout: 8, materialId: 'OBSIDIAN', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: true },
-        { id: 'FOCUS_SCENE', name: 'Focus Scene', desc: 'Precision clock & Washi Paper calm', musicLayout: 1, clockLayout: 7, swLayout: 0, materialId: 'WASHI_PAPER', bgStyle: 'TEXTURED_WASHI', reducedMotion: false, reducedBrightness: false },
-        { id: 'MINIMAL_SCENE', name: 'Minimal Scene', desc: 'Clean ceramic typography & calm surfaces', musicLayout: 1, clockLayout: 4, swLayout: 2, materialId: 'CERAMIC', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: false }
-    ];
+/* FLIP CLOCK, FLIP CHRONO, NIXIE & RADAR STYLES */
+.flip-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.flip-card { position: relative; min-width: 78px; padding: 18px 14px; border-radius: 18px; text-align: center; background: linear-gradient(180deg, #1b1c24 0%, #121319 49%, #090a0e 50%, #16171f 100%); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 18px 40px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.22); overflow: hidden; }
+.flip-card::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(0,0,0,0.92); box-shadow: 0 1px 0 rgba(255,255,255,0.09); pointer-events: none; }
+.flip-card::before { content: ''; position: absolute; left: 4px; right: 4px; top: calc(50% - 4px); height: 8px; border-left: 3px solid rgba(255,255,255,0.22); border-right: 3px solid rgba(255,255,255,0.22); pointer-events: none; }
+.flip-ampm { position: absolute; top: 7px; left: 9px; font-size: 10px; font-weight: 700; color: var(--accent-primary); letter-spacing: 0.08em; }
+.nixie-tube { padding: 16px 14px; border-radius: 24px 24px 12px 12px; background: radial-gradient(circle at 50% 45%, rgba(255,148,48,0.22), rgba(22,10,4,0.88) 72%); border: 1.5px solid rgba(255,175,95,0.45); box-shadow: 0 0 28px rgba(255,130,30,0.28), inset 0 2px 6px rgba(255,220,170,0.35); color: #FFB35C !important; text-shadow: 0 0 16px rgba(255,135,35,0.9), 0 0 32px rgba(255,90,10,0.55); }
+@keyframes radarSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.radar-sweep-cone { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(199,167,255,0.42) 0deg, transparent 68deg, transparent 360deg); animation: radarSpin 4s linear infinite; pointer-events: none; }
 
-    SB.DEFAULT_STATE = {
-        navigation: { activePanel: 'left', leftSlide: 1, rightSlide: 1, panelWidthPct: 92, gesturesEnabled: true, cornerSensitivity: 'MEDIUM', showCornerIndicators: false, haptics: 'LIGHT', animSpeed: 0.4, layoutLocked: false, forceSinglePanelOnTablet: false },
-        music: { layoutIndex: 0, backgroundStyle: 'EXTRACTED_COLOR_BLUR', bgBlur: 'MEDIUM', artworkExpanded: false, hideTemplate: false, hidePhoto: false, showLyrics: false, showVolume: false },
-        material: { styleId: 'LIQUID_GLASS', alpha: 0.36, blur: 24, borderAlpha: 0.55, specular: 0.62, shadow: 0.72, accentColor: '#C7A7FF' },
-        clock: { layoutIndex: 12, use24Hour: false, showSeconds: false, fontWeight: 600, digitSpacingEm: 0.02, opacity: 1.0, dateFormat: 'FULL' },
-        fonts: { clock: 'Space Grotesk', title: 'Space Grotesk', artist: 'Inter', date: 'Inter', secondary: 'Inter', controls: 'Inter', colorClock: '#FFFFFF', colorTitle: '#FFFFFF', colorArtist: '#BFC2CC', colorDate: '#C7A7FF', colorSecondary: '#9EA3B2' },
-        stopwatch: { layoutIndex: 8 },
-        scenes: { activeSceneId: 'MUSIC_SCENE', autoTimeAtmosphere: true, customScenes: [{ id: 'CUSTOM_1', name: 'Emerald Flip Desk', musicLayout: 0, clockLayout: 12, swLayout: 8, materialId: 'EMERALD_VELVET', bgStyle: 'DARK_GLASS', accent: '#A8E6CF' }] },
-        notifications: { enabled: true, privacyMode: 'ICON_ONLY', blockedPackages: [] },
-        display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, chargingGlow: true, hideRightBg: false },
-        overviewToolbar: [{ id: 'settings', label: 'Settings', svg: 'settings' }, { id: 'scenes', label: 'Scenes', svg: 'scenes' }, { id: 'display', label: 'Display', svg: 'display' }, { id: 'clock', label: 'Clock', svg: 'clock' }, { id: 'notifications', label: 'Alerts', svg: 'alerts' }, { id: 'music', label: 'Music', svg: 'music' }, { id: 'timers', label: 'Timers', svg: 'timers' }, { id: 'more', label: 'Materials', svg: 'materials' }],
-        spotify: { clientId: '', accessToken: '', refreshToken: '', tokenExpiry: 0, codeVerifier: '' }
-    };
+/* 4 Corner Zones & Vertical Slide Viewport */
+.corner-zone { position: fixed; width: 58px; height: 58px; z-index: 500; cursor: pointer; opacity: 0; transition: opacity 0.25s; }
+.corner-zone.show-indicators { opacity: 0.55; }
+.corner-zone.show-indicators::after { content: ''; position: absolute; width: 14px; height: 14px; border-color: var(--accent-primary); border-style: solid; border-width: 0; }
+.corner-zone.top-left { top: 10px; left: 10px; } .corner-zone.top-left.show-indicators::after { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 6px; }
+.corner-zone.bottom-left { bottom: 10px; left: 10px; } .corner-zone.bottom-left.show-indicators::after { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 6px; }
+.corner-zone.top-right { top: 10px; right: 10px; } .corner-zone.top-right.show-indicators::after { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
+.corner-zone.bottom-right { bottom: 10px; right: 10px; } .corner-zone.bottom-right.show-indicators::after { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 6px; }
 
-    SB.State = JSON.parse(JSON.stringify(SB.DEFAULT_STATE));
-    SB.Playback = { connected: false, offlineMode: false, isPlaying: false, trackId: '', title: 'StandBy Spatial Audio', artist: 'Play Spotify (Online or Offline) · Hold Screen for Settings', album: 'Ambient Edition', artworkUrl: '', progressMs: 0, durationMs: 210000, shuffle: false, repeatMode: 'off', liked: false, deviceName: 'No Active Device', queue: [], dominantColors: ['#1b402d', '#141e30', '#231538'], lyricsTrackKey: '', syncedLyrics: [], plainLyrics: '' };
+#spatial-root { position: relative; z-index: 10; width: 100vw; height: 100vh; transition: transform var(--anim-speed) cubic-bezier(0.16,1,0.3,1), border-radius var(--anim-speed) ease; }
+#spatial-root.overview-zoomed { transform: scale(0.75) translateY(-28px); border-radius: 36px; overflow: hidden; box-shadow: 0 0 0 2px rgba(199,167,255,0.55), 0 42px 100px #000; pointer-events: none; }
+#workspace-container { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.spatial-panel { position: absolute; top: 2.5vh; bottom: 2.5vh; width: var(--panel-width-pct); max-width: 100%; opacity: 0; pointer-events: none; transform: scale(0.96); transition: transform var(--anim-speed) cubic-bezier(0.2,0.9,0.2,1), opacity var(--anim-speed) ease; }
+.spatial-panel.active-panel { opacity: 1; pointer-events: auto; transform: scale(1); }
 
-    SB.escapeHtml = (s) => (s === null || s === undefined) ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    SB.deepMerge = function (t, s) { for (const k of Object.keys(s)) { if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) { if (!t[k]) t[k] = {}; SB.deepMerge(t[k], s[k]); } else t[k] = s[k]; } return t; };
-    SB.loadState = function () {
-        try {
-            let raw = (window.AndroidBridge && window.AndroidBridge.loadAppState) ? window.AndroidBridge.loadAppState() : '';
-            if (!raw) raw = localStorage.getItem('STANDBY_APP_STATE') || '';
-            if (raw) { const p = JSON.parse(raw); delete p.overviewToolbar; SB.State = SB.deepMerge(JSON.parse(JSON.stringify(SB.DEFAULT_STATE)), p); }
-        } catch (e) {}
-    };
-    SB.saveState = function () { try { const str = JSON.stringify(SB.State); localStorage.setItem('STANDBY_APP_STATE', str); if (window.AndroidBridge && window.AndroidBridge.saveAppState) window.AndroidBridge.saveAppState(str); } catch (e) {} };
-    SB.haptic = (f) => { const m = f || SB.State.navigation.haptics; if (window.AndroidBridge && window.AndroidBridge.triggerHaptic) window.AndroidBridge.triggerHaptic(m); };
-    SB.formatTimeMs = (ms) => { if (!ms || ms < 0) return '0:00'; const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${s % 60 < 10 ? '0' : ''}${s % 60}`; };
-    
-    // Accurate Stopwatch Formatting with Hours Wrap
-    SB.formatChronoMs = (ms) => {
-        const cs = Math.floor(ms / 10) % 100, s = Math.floor(ms / 1000) % 60, m = Math.floor(ms / 60000) % 60, h = Math.floor(ms / 3600000);
-        if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
-        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
-    };
+@media (min-width: 900px) and (min-aspect-ratio: 4/3) {
+    body:not(.force-single-panel) #workspace-container { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 26px; padding: 24px 34px; }
+    body:not(.force-single-panel) .spatial-panel { position: relative; top: auto; bottom: auto; width: 100%; height: 100%; opacity: 1; pointer-events: auto; transform: none !important; }
+}
 
-    SB.applyVisualStyles = function () {
-        const r = document.documentElement, m = SB.State.material, f = SB.State.fonts, c = SB.State.clock, n = SB.State.navigation;
-        r.style.setProperty('--mat-bg-alpha', m.alpha); r.style.setProperty('--mat-blur', (SB.State.display.performanceMode ? Math.min(8, m.blur) : m.blur) + 'px');
-        r.style.setProperty('--mat-border-alpha', m.borderAlpha); r.style.setProperty('--mat-specular', m.specular);
-        r.style.setProperty('--mat-shadow', m.shadow); r.style.setProperty('--accent-primary', m.accentColor);
-        r.style.setProperty('--anim-speed', (SB.State.display.reducedMotion ? 0.05 : n.animSpeed) + 's'); r.style.setProperty('--panel-width-pct', n.panelWidthPct + '%');
-        r.style.setProperty('--font-clock', `'${f.clock}', sans-serif`); r.style.setProperty('--font-title', `'${f.title}', sans-serif`);
-        r.style.setProperty('--font-artist', `'${f.artist}', sans-serif`); r.style.setProperty('--font-date', `'${f.date}', sans-serif`);
-        r.style.setProperty('--font-secondary', `'${f.secondary}', sans-serif`); r.style.setProperty('--font-controls', `'${f.controls}', sans-serif`);
-        r.style.setProperty('--color-clock', f.colorClock); r.style.setProperty('--color-title', f.colorTitle); r.style.setProperty('--color-artist', f.colorArtist);
-        r.style.setProperty('--color-date', f.colorDate); r.style.setProperty('--color-secondary', f.colorSecondary);
-        r.style.setProperty('--clock-weight', c.fontWeight); r.style.setProperty('--clock-spacing', c.digitSpacingEm + 'em'); r.style.setProperty('--clock-opacity', c.opacity);
+.vertical-slide-viewport { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.panel-slide { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), opacity 0.4s ease; }
+.panel-slide.slide-current { transform: translateY(0%); opacity: 1; pointer-events: auto; z-index: 5; }
+.panel-slide.slide-above { transform: translateY(-104%); opacity: 0; pointer-events: none; z-index: 1; }
+.panel-slide.slide-below { transform: translateY(104%); opacity: 0; pointer-events: none; z-index: 1; }
+.music-stage, .clock-stage, .stopwatch-stage { flex: 1; width: 100%; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; }
 
-        SB.MATERIAL_STYLES.forEach(ms => document.body.classList.remove('mat-' + ms.id));
-        document.body.classList.add('mat-' + (m.styleId || 'LIQUID_GLASS'));
-        document.body.classList.toggle('reduced-motion', SB.State.display.reducedMotion);
-        document.body.classList.toggle('force-single-panel', n.forceSinglePanelOnTablet);
+/* LUXURY BUTTONS, KEYS, TOGGLES & SLIDERS */
+.lux-btn, .glass-pill-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 18px; border-radius: 999px; font-family: var(--font-controls); font-size: 12.5px; font-weight: 500; color: #F4F5FA !important; cursor: pointer; background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04)) !important; border: 1px solid rgba(255,255,255,0.2) !important; box-shadow: 0 8px 22px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.36); backdrop-filter: blur(18px); transition: transform 0.16s ease; }
+.lux-btn:active, .glass-pill-btn:active { transform: scale(0.92); }
+.lux-btn-accent { background: linear-gradient(135deg, rgba(199,167,255,0.36), rgba(117,230,247,0.2)) !important; border-color: rgba(199,167,255,0.68) !important; color: #FFF !important; }
+.lux-btn-danger { background: linear-gradient(135deg, rgba(255,157,145,0.24), rgba(255,95,95,0.1)) !important; border-color: rgba(255,157,145,0.5) !important; color: #FFD5CF !important; }
+.lux-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
 
-        const rp = document.getElementById('right-panel'); if (rp) rp.classList.toggle('frameless-right', !!SB.State.display.hideRightBg);
+.lux-icon-btn { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04)); border: 1px solid rgba(255,255,255,0.2); color: #F5F6FA; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.36); backdrop-filter: blur(16px); transition: transform 0.15s ease; }
+.lux-icon-btn:active { transform: scale(0.88); }
+.lux-icon-btn.active-state { color: var(--accent-primary); border-color: var(--accent-primary); background: rgba(199,167,255,0.24); box-shadow: 0 0 18px rgba(199,167,255,0.34); }
+.lux-icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
-        const tex = document.getElementById('texture-overlay');
-        if (tex) {
-            tex.className = `bg-${SB.State.music.backgroundStyle}`;
-            tex.classList.toggle('active', ['TEXTURED_WASHI','GRID_BLUEPRINT','CANVAS_PAINT','CRUMPLED_KRAFT','VELVET_NOISE','NEON_GRID','FROSTED_GRAIN','SILK_RIPPLE','CARBON_MESH','OBSIDIAN_SLATE'].includes(SB.State.music.backgroundStyle));
-        }
+.layout-corner-btn { position: absolute; top: 14px; left: 14px; z-index: 34; height: 34px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04)); border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.9); font-size: 11px; font-weight: 500; cursor: pointer; backdrop-filter: blur(16px); box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.34); }
+.layout-corner-btn:active { transform: scale(0.92); border-color: var(--accent-primary); }
+.layout-corner-btn svg { width: 14px; height: 14px; stroke: var(--accent-primary); fill: none; stroke-width: 1.8; }
 
-        const sz = ({ LOW: '42px', MEDIUM: '58px', HIGH: '82px' })[n.cornerSensitivity] || '58px';
-        document.querySelectorAll('.corner-zone').forEach(el => { el.style.width = sz; el.style.height = sz; el.classList.toggle('show-indicators', n.showCornerIndicators); });
-        const aod = document.getElementById('aod-dim-overlay');
-        if (aod) aod.style.opacity = SB.State.display.aodMode ? '0.68' : (SB.State.display.reducedBrightness ? '0.42' : '0');
-        if (window.AndroidBridge) { window.AndroidBridge.setWindowBrightness(SB.State.display.brightness); window.AndroidBridge.setScreenOrientation(SB.State.display.orientation); }
-        if (SB.renderLiveSettingsPreview) SB.renderLiveSettingsPreview();
-    };
+.transport-row { display: flex; align-items: center; justify-content: center; gap: 11px; flex-wrap: nowrap; }
+.ctrl-btn { width: 42px; height: 42px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03)); border: 1px solid rgba(255,255,255,0.18); color: #F5F6FA; cursor: pointer; box-shadow: 0 10px 24px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.38); backdrop-filter: blur(18px); transition: transform 0.15s ease; }
+.ctrl-btn:active { transform: scale(0.88); }
+.ctrl-btn.primary-play { width: 58px; height: 58px; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.36), rgba(199,167,255,0.34) 55%, rgba(120,90,220,0.22)); border: 1.5px solid rgba(255,255,255,0.55); box-shadow: 0 14px 36px var(--art-glow), inset 0 2px 2px rgba(255,255,255,0.65); }
+.ctrl-btn.active-state { color: var(--accent-primary); border-color: rgba(199,167,255,0.78); background: rgba(199,167,255,0.22); }
+.ctrl-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ctrl-btn.primary-play svg { width: 22px; height: 22px; fill: currentColor; stroke: none; }
 
-    // --- ATMOSPHERE CANVAS ENGINE ---
-    let bgArtImg = null, bgPhase = 0;
-    const canvas = document.getElementById('atmosphere-canvas'), ctx = canvas.getContext('2d');
-    function resizeCanvas() { canvas.width = Math.max(200, Math.floor(window.innerWidth * 0.5)); canvas.height = Math.max(200, Math.floor(window.innerHeight * 0.5)); }
-    window.addEventListener('resize', resizeCanvas); resizeCanvas();
+.player-util-bar { position: absolute; top: 14px; right: 14px; z-index: 34; display: flex; align-items: center; gap: 7px; }
+.vol-capsule { display: flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: rgba(12,12,18,0.78); border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(18px); }
+.vol-capsule input[type="range"] { width: 82px; }
+.pure-art-stage { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.pure-art-restore { position: absolute; bottom: 18px; right: 18px; opacity: 0.72; }
 
-    SB.extractColors = function (url) {
-        if (!url) { SB.Playback.dominantColors = ['#1b402d', '#141e30', '#231538']; document.documentElement.style.setProperty('--art-glow', 'rgba(110,235,160,0.34)'); return; }
-        const img = new Image(); img.crossOrigin = 'Anonymous';
-        img.onload = function () {
-            bgArtImg = img;
-            try {
-                const sc = document.createElement('canvas'); sc.width = 20; sc.height = 20;
-                const sctx = sc.getContext('2d'); sctx.drawImage(img, 0, 0, 20, 20);
-                const d = sctx.getImageData(0, 0, 20, 20).data;
-                const bks = [{ r: 0, g: 0, b: 0, c: 0 }, { r: 0, g: 0, b: 0, c: 0 }, { r: 0, g: 0, b: 0, c: 0 }];
-                for (let i = 0; i < d.length; i += 16) { const idx = (i / 16) % 3; bks[idx].r += d[i]; bks[idx].g += d[i + 1]; bks[idx].b += d[i + 2]; bks[idx].c++; }
-                SB.Playback.dominantColors = bks.map(b => b.c ? `rgb(${Math.floor(b.r / b.c * 0.55)},${Math.floor(b.g / b.c * 0.55)},${Math.floor(b.b / b.c * 0.55)})` : '#1a1230');
-                const b0 = bks[0]; if (b0.c) document.documentElement.style.setProperty('--art-glow', `rgba(${Math.floor(b0.r / b0.c)},${Math.floor(b0.g / b0.c)},${Math.floor(b0.b / b0.c)},0.45)`);
-            } catch (e) {}
-        };
-        img.src = url;
-    };
+.lyrics-overlay-panel { position: absolute; inset: 14px; z-index: 28; border-radius: 22px; padding: 54px 20px 24px; background: rgba(8,8,13,0.88); backdrop-filter: blur(28px); border: 1px solid rgba(255,255,255,0.14); overflow-y: auto; text-align: center; mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent); }
+.lyric-line { font-family: var(--font-title); font-size: 16px; line-height: 1.55; padding: 8px 4px; color: rgba(255,255,255,0.34); transition: all 0.35s ease; }
+.lyric-line.active-lyric { color: #FFF; font-size: 21px; font-weight: 600; text-shadow: 0 0 24px var(--art-glow); }
 
-    SB.renderAtmosphereLoop = function () {
-        const w = canvas.width, h = canvas.height; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-        if (!SB.State.display.aodMode) {
-            const st = SB.State.music.backgroundStyle, cols = SB.Playback.dominantColors;
-            bgPhase += (SB.Playback.isPlaying && !SB.State.display.reducedMotion) ? 0.009 : 0.0018;
-            if (st === 'ARTWORK_BLUR' && bgArtImg) {
-                ctx.save();
-                const bmap = { LOW: '12px', MEDIUM: '26px', HIGH: '48px' };
-                ctx.filter = `blur(${bmap[SB.State.music.bgBlur] || '26px'}) brightness(0.38) saturate(150%)`;
-                ctx.drawImage(bgArtImg, -w * 0.1, -h * 0.1, w * 1.2, h * 1.2); ctx.restore();
-            }
-            else if (st === 'DARK_GLASS') { const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#040407'); g.addColorStop(0.5, '#0c0c15'); g.addColorStop(1, '#020204'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
-            else {
-                const count = st === 'DREAMY_DIFFUSION' ? 3 : 2;
-                for (let i = 0; i < count; i++) {
-                    const x = w * (0.5 + Math.sin(bgPhase + i * 2.1) * 0.32), y = h * (0.5 + Math.cos(bgPhase * 0.8 + i * 1.8) * 0.28);
-                    const g = ctx.createRadialGradient(x, y, 8, x, y, w * 0.78);
-                    g.addColorStop(0, cols[i % cols.length]); g.addColorStop(1, 'transparent'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-                }
-            }
-        }
-        if (!SB.State.display.performanceMode) requestAnimationFrame(SB.renderAtmosphereLoop); else setTimeout(SB.renderAtmosphereLoop, 250);
-    };
+.lux-switch { position: relative; display: inline-block; width: 48px; height: 27px; flex-shrink: 0; cursor: pointer; }
+.lux-switch input { opacity: 0; width: 0; height: 0; }
+.lux-switch-track { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 2px 6px rgba(0,0,0,0.65); transition: all 0.25s ease; }
+.lux-switch-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: linear-gradient(180deg, #FFF, #C9CDD8); box-shadow: 0 3px 10px rgba(0,0,0,0.55); transition: transform 0.25s cubic-bezier(0.2,0.9,0.2,1); }
+.lux-switch input:checked + .lux-switch-track { background: linear-gradient(135deg, rgba(199,167,255,0.68), rgba(117,230,247,0.48)); border-color: var(--accent-primary); box-shadow: 0 0 18px rgba(199,167,255,0.38); }
+.lux-switch input:checked + .lux-switch-track::after { transform: translateX(21px); }
 
-    SB.updateTimeAtmosphere = function () {
-        const ov = document.getElementById('time-atmosphere-overlay');
-        if (!SB.State.scenes.autoTimeAtmosphere) { ov.style.background = 'transparent'; return; }
-        const hr = new Date().getHours();
-        if (hr >= 6 && hr < 11) ov.style.background = 'radial-gradient(circle at 85% 15%, rgba(232,211,166,0.07), transparent 65%)';
-        else if (hr >= 11 && hr < 17) ov.style.background = 'radial-gradient(circle at 50% 10%, rgba(168,216,255,0.06), transparent 65%)';
-        else if (hr >= 17 && hr < 22) ov.style.background = 'radial-gradient(circle at 20% 80%, rgba(199,167,255,0.08), transparent 70%)';
-        else ov.style.background = 'rgba(0,0,0,0.32)';
-    };
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.16); outline: none; width: 150px; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 35% 30%, #FFF, var(--accent-primary)); border: 1.5px solid #FFF; box-shadow: 0 0 14px rgba(199,167,255,0.65); }
 
-    // --- SYNCED LYRICS ---
-    SB.fetchSyncedLyrics = async function (title, artist) {
-        const key = `${title}::${artist}`;
-        if (!navigator.onLine || !title || title === 'StandBy Spatial Audio' || SB.Playback.lyricsTrackKey === key) return;
-        SB.Playback.lyricsTrackKey = key; SB.Playback.syncedLyrics = []; SB.Playback.plainLyrics = '';
-        try {
-            const res = await fetch(`https://lrclib.net/api/get?track_name=${encodeURIComponent(title)}&artist_name=${encodeURIComponent((artist || '').split(',')[0].trim())}`);
-            if (!res.ok) return;
-            const data = await res.json();
-            if (data.syncedLyrics) {
-                SB.Playback.syncedLyrics = data.syncedLyrics.split('\n').map(l => { const m = l.match(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/); return m ? { ms: (parseInt(m[1], 10) * 60 + parseFloat(m[2])) * 1000, text: m[3].trim() } : null; }).filter(x => x && x.text);
-            } else if (data.plainLyrics) SB.Playback.plainLyrics = data.plainLyrics;
-            if (SB.State.music.showLyrics) SB.renderMusicPlayer();
-        } catch (e) {}
-    };
+.artwork-box { position: relative; overflow: hidden; border-radius: 22px; cursor: pointer; background: #101017; box-shadow: 0 24px 60px rgba(0,0,0,0.82), 0 0 42px var(--art-glow); border: 1px solid rgba(255,255,255,0.16); transition: transform 0.4s cubic-bezier(0.16,1,0.3,1); }
+.artwork-box.expanded { transform: scale(1.12); z-index: 40; }
+.artwork-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes eqBounce { 0%, 100% { height: 22%; } 50% { height: 100%; } }
+.eq-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
+.eq-bar { width: 3px; border-radius: 3px; background: linear-gradient(to top, var(--accent-primary), var(--accent-ice)); height: 28%; }
+.eq-bars.playing .eq-bar { animation: eqBounce 0.9s ease-in-out infinite; }
+.eq-bars.playing .eq-bar:nth-child(2) { animation-delay: 0.15s; animation-duration: 0.72s; }
+.eq-bars.playing .eq-bar:nth-child(3) { animation-delay: 0.3s; animation-duration: 1.05s; }
+.eq-bars.playing .eq-bar:nth-child(4) { animation-delay: 0.1s; animation-duration: 0.82s; }
 
-    SB.syncActiveLyricLine = function () {
-        const box = document.getElementById('live-lyrics-box');
-        if (!box || !SB.Playback.syncedLyrics.length) return;
-        let idx = 0;
-        for (let i = 0; i < SB.Playback.syncedLyrics.length; i++) if (SB.Playback.progressMs >= SB.Playback.syncedLyrics[i].ms) idx = i; else break;
-        const nodes = box.querySelectorAll('.lyric-line');
-        nodes.forEach((n, i) => n.classList.toggle('active-lyric', i === idx));
-        if (nodes[idx]) nodes[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
-    };
+.track-title { font-family: var(--font-title); color: var(--color-title); font-weight: 600; line-height: 1.15; cursor: pointer; overflow: hidden; text-overflow: ellipsis; }
+.track-artist { font-family: var(--font-artist); color: var(--color-artist); cursor: pointer; }
+.progress-rail { width: 100%; height: 6px; background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden; cursor: pointer; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-primary), var(--accent-ice)); border-radius: 999px; box-shadow: 0 0 12px var(--accent-primary); transition: width 0.25s linear; }
+.time-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-secondary); margin-top: 6px; font-variant-numeric: tabular-nums; }
+@keyframes spinPlatter { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.spinning { animation: spinPlatter 9s linear infinite; } .paused-spin { animation-play-state: paused !important; }
+@keyframes breatheAura { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+.breathing-art { animation: breatheAura 5s ease-in-out infinite; }
 
-    // --- 16 MUSIC LAYOUTS ---
-    function artHTML(cls = '', style = '') { if (SB.State.music.hidePhoto) return ''; const exp = SB.State.music.artworkExpanded ? 'expanded' : ''; return `<div class="artwork-box ${cls} ${exp}" data-action="toggle-art" style="${style}"><img src="${SB.Playback.artworkUrl || 'standby_logo.png'}" alt="Artwork"/></div>`; }
-    function eqHTML() { return `<div class="eq-bars ${SB.Playback.isPlaying ? 'playing' : ''}"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>`; }
-    function cornerLayoutBtn() { return `<button class="layout-corner-btn" data-util="next-layout" title="Switch Layout">${SB.SVG.layout}<span>${SB.State.music.layoutIndex + 1}/16</span></button>`; }
-    function utilBarHTML() {
-        const vol = (window.AndroidBridge && window.AndroidBridge.getMediaVolumePercent) ? window.AndroidBridge.getMediaVolumePercent() : 65;
-        return `<div class="player-util-bar">${SB.State.music.showVolume ? `<div class="vol-capsule">${SB.SVG.vol}<input type="range" id="live-vol-slider" min="0" max="100" value="${vol}"/></div>` : ''}<button class="lux-icon-btn ${SB.State.music.showVolume ? 'active-state' : ''}" data-util="volume">${SB.SVG.vol}</button><button class="lux-icon-btn ${SB.State.music.showLyrics ? 'active-state' : ''}" data-util="lyrics">${SB.SVG.lyrics}</button><button class="lux-icon-btn ${SB.State.music.hidePhoto ? 'active-state' : ''}" data-util="hide-photo">${SB.State.music.hidePhoto ? SB.SVG.photoOff : SB.SVG.photo}</button><button class="lux-icon-btn" data-util="hide-tpl">${SB.SVG.eyeOff}</button></div>`;
-    }
-    function lyricsOverlayHTML() {
-        if (!SB.State.music.showLyrics) return '';
-        const p = SB.Playback;
-        const inner = p.syncedLyrics.length ? p.syncedLyrics.map((l, i) => `<div class="lyric-line" data-lidx="${i}">${SB.escapeHtml(l.text)}</div>`).join('')
-            : (p.plainLyrics ? p.plainLyrics.split('\n').map(l => `<div class="lyric-line active-lyric" style="font-size:16px;">${SB.escapeHtml(l)}</div>`).join('')
-            : `<div style="margin-top:32%;color:var(--color-secondary);font-size:13px;">${navigator.onLine ? 'Searching live lyrics...' : 'Lyrics require an internet connection.'}</div>`);
-        return `<div class="lyrics-overlay-panel" id="live-lyrics-box">${inner}</div>`;
-    }
-    function transportHTML(compact = false) {
-        const p = SB.Playback, S = SB.SVG;
-        return `<div class="transport-row"><button class="ctrl-btn ${p.liked ? 'active-state' : ''}" data-mctrl="like">${p.liked ? S.heartFill : S.heart}</button>${!compact ? `<button class="ctrl-btn ${p.shuffle ? 'active-state' : ''}" data-mctrl="shuffle">${S.shuffle}</button>` : ''}<button class="ctrl-btn" data-mctrl="prev">${S.prev}</button><button class="ctrl-btn primary-play" data-mctrl="playpause">${p.isPlaying ? S.pause : S.play}</button><button class="ctrl-btn" data-mctrl="next">${S.next}</button>${!compact ? `<button class="ctrl-btn ${p.repeatMode !== 'off' ? 'active-state' : ''}" data-mctrl="repeat">${S.repeat}</button>` : ''}<button class="ctrl-btn" data-mctrl="queue">${S.queue}</button></div>`;
-    }
-    function progressHTML() {
-        const p = SB.Playback, pct = p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0;
-        return `<div style="width:100%;"><div class="progress-rail" data-action="seek"><div class="progress-fill" id="live-progress-fill" style="width:${pct.toFixed(1)}%;"></div></div><div class="time-row"><span id="live-elapsed">${SB.formatTimeMs(p.progressMs)}</span><span id="live-remaining">-${SB.formatTimeMs(Math.max(0, p.durationMs - p.progressMs))}</span></div></div>`;
-    }
+.browser-shell { flex: 1; display: flex; flex-direction: column; padding: 14px 14px 10px; overflow: hidden; }
+.browser-content { flex: 1; overflow-y: auto; padding-right: 4px; padding-bottom: 10px; }
+.mini-now-playing { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin: 6px 0; border-radius: 16px; background: linear-gradient(135deg, rgba(199,167,255,0.18), rgba(16,16,24,0.88)); border: 1px solid rgba(199,167,255,0.35); cursor: pointer; }
+.sp-bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.09); }
+.b-nav-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); color: var(--accent-secondary); padding: 8px 4px; border-radius: 14px; font-size: 11.5px; font-weight: 500; cursor: pointer; text-align: center; }
+.b-nav-btn.active { background: linear-gradient(135deg, rgba(199,167,255,0.34), rgba(117,230,247,0.2)); color: #FFF; border-color: rgba(199,167,255,0.65); font-weight: 600; }
+.sp-filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
+.sp-chip { padding: 6px 14px; border-radius: 999px; font-size: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #E2E4EC; cursor: pointer; white-space: nowrap; }
+.sp-chip.active { background: rgba(199,167,255,0.28); border-color: var(--accent-primary); color: #FFF; }
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 11px; margin-top: 8px; }
+.media-card { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09); border-radius: 18px; padding: 10px; cursor: pointer; }
+.media-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 12px; margin-bottom: 8px; background: #14141e; }
+.media-card.artist-card img { border-radius: 50%; }
+.media-card-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.media-card-sub { font-size: 11px; color: var(--color-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.detail-hero { display: flex; gap: 14px; align-items: flex-end; padding: 14px; border-radius: 20px; margin-bottom: 12px; background: linear-gradient(135deg, rgba(199,167,255,0.2), rgba(14,14,22,0.75)); border: 1px solid rgba(255,255,255,0.12); }
+.detail-hero img { width: 104px; height: 104px; border-radius: 15px; object-fit: cover; flex-shrink: 0; }
+.detail-actions { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; flex-wrap: wrap; }
+.track-list-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; margin-bottom: 6px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.06); cursor: pointer; }
+.track-thumb { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; background: #161622; flex-shrink: 0; }
 
-    SB.updateLiveProgressDOM = function () {
-        const fill = document.getElementById('live-progress-fill'), el = document.getElementById('live-elapsed'), rem = document.getElementById('live-remaining');
-        if (fill && el && rem) { const p = SB.Playback; fill.style.width = (p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0).toFixed(1) + '%'; el.textContent = SB.formatTimeMs(p.progressMs); rem.textContent = '-' + SB.formatTimeMs(Math.max(0, p.durationMs - p.progressMs)); }
-        if (SB.State.music.showLyrics) SB.syncActiveLyricLine();
-    };
+.clock-digits { font-family: var(--font-clock); color: var(--color-clock); font-weight: var(--clock-weight); letter-spacing: var(--clock-spacing); opacity: var(--clock-opacity); font-variant-numeric: tabular-nums; line-height: 1; }
+.clock-date-line { font-family: var(--font-date); color: var(--color-date); letter-spacing: 0.11em; text-transform: uppercase; }
+.ambient-notif-bar { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 35; }
+.notif-pill { display: flex; align-items: center; gap: 9px; padding: 8px 16px; border-radius: 999px; background: rgba(16,16,22,0.82); border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(18px); font-size: 12px; cursor: pointer; }
+.history-stage { flex: 1; padding: 20px; overflow-y: auto; }
+.lap-badge-best { color: #A8E6CF; border: 1px solid rgba(168,230,207,0.45); padding: 2px 7px; border-radius: 999px; font-size: 10px; }
+.lap-badge-slow { color: #FF9D91; border: 1px solid rgba(255,157,145,0.45); padding: 2px 7px; border-radius: 999px; font-size: 10px; }
 
-    SB.renderMiniPlayer = function () {
-        const bar = document.getElementById('spotify-mini-player'); if (!bar) return;
-        const p = SB.Playback;
-        if (!p.connected && !p.offlineMode && p.title === 'StandBy Spatial Audio') { bar.classList.add('hidden'); return; }
-        bar.classList.remove('hidden');
-        bar.innerHTML = `<img src="${p.artworkUrl || 'standby_logo.png'}" style="width:40px;height:40px;border-radius:10px;object-fit:cover;"/><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.title)}</div><div style="font-size:11px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.artist)}</div></div><button class="lux-icon-btn" id="mini-pp-btn">${p.isPlaying ? SB.SVG.pause : SB.SVG.play}</button>`;
-        bar.onclick = () => { if (SB.switchNavigation) SB.switchNavigation('left', 1); };
-        document.getElementById('mini-pp-btn').onclick = (e) => { e.stopPropagation(); SB.haptic(); SB.handleMusicCommand('playpause'); };
-    };
+.overview-hud { position: fixed; inset: 0; z-index: 700; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 24px; }
+.overview-top-bar { display: flex; justify-content: space-between; align-items: center; }
+.overview-chip { font-size: 11px; letter-spacing: 0.18em; color: var(--accent-primary); background: rgba(199,167,255,0.14); border: 1px solid rgba(199,167,255,0.4); padding: 8px 16px; border-radius: 999px; }
+.overview-toolbar { align-self: center; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; max-width: 96vw; overflow-x: auto; }
+.toolbar-item { display: flex; flex-direction: column; align-items: center; gap: 6px; background: linear-gradient(180deg, rgba(255,255,255,0.13), rgba(255,255,255,0.03)); border: 1px solid rgba(255,255,255,0.18); color: #F5F6FA; padding: 10px 14px; border-radius: 18px; cursor: pointer; min-width: 74px; font-size: 11px; font-weight: 500; box-shadow: 0 8px 20px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.34); }
+.toolbar-item svg { width: 19px; height: 19px; stroke: var(--accent-primary); fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.toolbar-item:active { transform: scale(0.92); border-color: var(--accent-primary); }
 
-    SB.renderMusicPlayer = function () {
-        const stage = document.getElementById('music-player-stage'); if (!stage) return;
-        SB.renderMiniPlayer();
-        if (SB.State.music.hideTemplate) {
-            stage.innerHTML = `<div class="pure-art-stage">${artHTML('breathing-art', 'width:min(74vw,310px);height:min(74vw,310px);border-radius:32px;') || `<div class="track-title" style="font-size:30px;text-align:center;">${SB.escapeHtml(SB.Playback.title)}</div>`}<button class="lux-icon-btn pure-art-restore" data-util="hide-tpl">${SB.SVG.eye}</button></div>`;
-            stage.querySelector('[data-util="hide-tpl"]').addEventListener('click', (e) => { e.stopPropagation(); SB.State.music.hideTemplate = false; SB.haptic(); SB.renderMusicPlayer(); SB.saveState(); });
-            return;
-        }
-        const layout = SB.MUSIC_LAYOUTS[SB.State.music.layoutIndex] || SB.MUSIC_LAYOUTS[0], p = SB.Playback, noPhoto = SB.State.music.hidePhoto;
-        const tHtml = `<div class="track-title" data-action="track-info">${SB.escapeHtml(p.title)}</div>`;
-        const aHtml = `<div class="track-artist" data-action="track-info">${SB.escapeHtml(p.artist)}</div>`;
-        const alHtml = p.album ? `<div style="font-size:11px;color:var(--color-secondary);opacity:0.8;">${SB.escapeHtml(p.album)}</div>` : '';
-        const modeTag = p.offlineMode ? 'OFFLINE PREMIUM SYNC' : 'SPATIAL AUDIO';
-        const spinCls = p.isPlaying ? 'spinning' : 'spinning paused-spin';
-        const hdr = `${cornerLayoutBtn()}${utilBarHTML()}${lyricsOverlayHTML()}`;
-        let html = '';
+.settings-backdrop, .modal-backdrop { position: fixed; inset: 0; z-index: 800; background: rgba(0,0,0,0.82); backdrop-filter: blur(22px); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.settings-window { width: 100%; max-width: 1060px; height: 90vh; display: grid; grid-template-columns: 220px 1fr; overflow: hidden; }
+@media (max-width: 720px) { .settings-window { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .settings-sidebar { display: flex; overflow-x: auto; border-right: none !important; border-bottom: 1px solid rgba(255,255,255,0.1); } }
+.settings-sidebar { border-right: 1px solid rgba(255,255,255,0.09); padding: 12px 10px; overflow-y: auto; }
+.s-nav-item { width: 100%; text-align: left; background: transparent; border: none; color: var(--accent-secondary); padding: 10px 14px; border-radius: 14px; font-size: 12.5px; cursor: pointer; margin-bottom: 4px; white-space: nowrap; }
+.s-nav-item.active { background: rgba(199,167,255,0.2); color: #FFF; font-weight: 600; border: 1px solid rgba(199,167,255,0.4); }
+.settings-main { display: flex; flex-direction: column; overflow: hidden; }
+.settings-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.settings-header h2 { font-size: 17px; font-family: var(--font-title); } .settings-header p { font-size: 11.5px; color: var(--color-secondary); margin-top: 2px; }
 
-        if (noPhoto) {
-            html = `<div class="glass-surface" style="width:100%;height:100%;padding:26px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">${hdr}<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-top:32px;">${eqHTML()}<div style="font-size:clamp(26px,5vw,38px);max-width:92%;">${tHtml}</div><div style="font-size:16px;">${aHtml}</div>${alHtml}</div><div style="display:flex;flex-direction:column;gap:14px;">${progressHTML()}${transportHTML()}</div></div>`;
-        } else {
-            switch (layout.id) {
-                case 'CINEMATIC_IMMERSION': html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:20px;flex:1;padding-top:30px;">${artHTML('', 'width:170px;height:170px;flex-shrink:0;border-radius:24px;')}<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">${modeTag}</span></div><div style="font-size:24px;margin-bottom:5px;">${tHtml}</div><div style="font-size:15px;margin-bottom:4px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:13px;">${progressHTML()}${transportHTML()}</div></div>`; break;
-                case 'MINIMAL_MONOLITH': html = `<div class="glass-surface" style="width:330px;max-width:96%;height:96%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:38px;">${artHTML('', 'width:100%;aspect-ratio:1/1;border-radius:20px;')}</div><div><div style="font-size:19px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div>`; break;
-                case 'FLOATING_GLASS': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;">${hdr}<div class="glass-surface" style="padding:12px;margin-top:32px;">${artHTML('', 'width:158px;height:158px;')}</div><div class="glass-surface" style="width:94%;padding:14px 20px;text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin:4px 0 10px;">${aHtml}</div>${progressHTML()}</div><div class="glass-surface" style="padding:10px 18px;border-radius:999px;">${transportHTML()}</div></div>`; break;
-                case 'CINEMA_STAGE': html = `<div class="glass-surface" style="width:100%;height:88%;border-top:2px solid rgba(199,167,255,0.45);border-bottom:2px solid rgba(199,167,255,0.45);padding:20px 24px;display:grid;grid-template-columns:148px 1fr;gap:20px;align-items:center;">${hdr}${artHTML('', 'width:148px;height:148px;margin-top:24px;')}<div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:28px;"><div style="display:flex;align-items:center;gap:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.22em;color:var(--accent-ice);">CINEMA STAGE</span></div><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;">${aHtml}</div>${progressHTML()}${transportHTML()}</div></div>`; break;
-                case 'LIVING_ARTWORK': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;">${hdr}${artHTML('breathing-art', 'width:190px;height:190px;border-radius:28px;margin-top:30px;')}<div style="text-align:center;width:92%;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div><div style="width:92%;">${progressHTML()}</div>${transportHTML()}</div>`; break;
-                case 'LIQUID_ATMOSPHERE': html = `<div class="glass-surface" style="width:100%;height:100%;border-radius:46px 20px 46px 20px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;justify-content:space-between;align-items:center;padding-top:34px;"><div style="max-width:60%;"><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;margin-top:5px;">${aHtml}</div>${alHtml}</div>${artHTML('', 'width:134px;height:134px;border-radius:38% 62% 55% 45%;')}</div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'SPATIAL_FLOATING': html = `<div style="width:100%;height:100%;display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:center;position:relative;">${hdr}<div class="glass-surface" style="height:92%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;">${artHTML('', 'width:150px;height:150px;')}<div style="margin-top:10px;">${eqHTML()}</div></div><div class="glass-surface" style="height:92%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;padding-top:48px;"><div><div style="font-size:10px;letter-spacing:0.18em;color:var(--accent-primary);">${SB.escapeHtml(p.deviceName)}</div><div style="font-size:21px;margin-top:6px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
-                case 'VINYL_EXPERIENCE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:center;">${hdr}<div style="position:relative;width:184px;height:184px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><div class="${spinCls}" style="width:180px;height:180px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c10 0,#0c0c10 4px,#1f1f2b 5px,#0c0c10 6px);box-shadow:0 18px 40px #000,0 0 28px var(--art-glow);display:flex;align-items:center;justify-content:center;border:2px solid #353544;">${artHTML('', 'width:78px;height:78px;border-radius:50%;')}</div><div style="position:absolute;top:10px;right:4px;width:5px;height:82px;background:linear-gradient(#f0f2f7,#666);transform-origin:top center;transform:rotate(${p.isPlaying ? '22deg' : '4deg'});transition:transform 0.5s ease;border-radius:4px;"></div></div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:30px;"><div style="font-size:10px;letter-spacing:0.2em;color:#E8D3A6;">TURNTABLE</div><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
-                case 'JAPANESE_EDITORIAL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:36px 1fr 150px;gap:16px;align-items:stretch;">${hdr}<div style="border-right:1px solid rgba(255,255,255,0.16);writing-mode:vertical-rl;font-size:11px;letter-spacing:0.26em;color:var(--accent-primary);display:flex;align-items:center;justify-content:space-between;padding-right:6px;padding-top:34px;"><span>音楽・スタンバイ</span><span>ED-09</span></div><div style="display:flex;flex-direction:column;justify-content:space-between;padding-top:34px;"><div><div style="font-size:22px;font-weight:700;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div>${alHtml}</div>${progressHTML()}${transportHTML(true)}</div><div style="display:flex;align-items:center;justify-content:center;padding-top:26px;">${artHTML('', 'width:142px;height:180px;border-radius:14px;')}</div></div>`; break;
-                case 'PRECISION_HARDWARE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;font-family:'JetBrains Mono',monospace;">${hdr}<div style="display:flex;gap:16px;align-items:center;padding-top:38px;">${artHTML('', 'width:108px;height:108px;border-radius:12px;')}<div style="flex:1;min-width:0;"><div style="font-size:17px;">${tHtml}</div><div style="font-size:12px;margin-top:4px;">${aHtml}</div><div style="margin-top:10px;display:flex;gap:3px;height:9px;">${Array.from({ length: 16 }).map((_, i) => `<div style="flex:1;background:${p.isPlaying && i < 12 ? (i > 12 ? '#FF9D91' : i > 9 ? '#E8D3A6' : '#A8E6CF') : 'rgba(255,255,255,0.08)'};border-radius:2px;"></div>`).join('')}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'PRISM_VEIL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;box-shadow:-8px 0 32px rgba(242,181,208,0.22),8px 0 32px rgba(117,230,247,0.22);display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:18px;padding-top:34px;">${artHTML('', 'width:142px;height:142px;box-shadow:-4px -4px 0 rgba(199,167,255,0.45),4px 4px 0 rgba(117,230,247,0.45);')}<div style="flex:1;min-width:0;"><span style="font-size:10px;letter-spacing:0.2em;color:#75E6F7;">PRISM VEIL</span><div style="font-size:21px;margin-top:4px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'KINETIC_TAPE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;background:rgba(0,0,0,0.52);border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:space-around;"><div class="${spinCls}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-primary);display:flex;align-items:center;justify-content:center;">●</div>${artHTML('', 'width:70px;height:70px;border-radius:10px;')}<div class="${spinCls}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-ice);display:flex;align-items:center;justify-content:center;">●</div></div><div style="text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'AMBIENT_ZEN': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;">${hdr}<div style="padding:12px;border-radius:50%;border:1px solid rgba(199,167,255,0.42);box-shadow:0 0 36px var(--art-glow);margin-top:26px;">${artHTML('breathing-art', 'width:138px;height:138px;border-radius:50%;')}</div><div style="text-align:center;"><div style="font-size:20px;font-weight:300;">${tHtml}</div><div style="font-size:12.5px;opacity:0.78;margin-top:4px;">${aHtml}</div></div><div style="width:74%;">${progressHTML()}</div>${transportHTML(true)}</div>`; break;
-                case 'NEURAL_GLASS': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:14px;align-items:center;padding-top:34px;">${artHTML('', 'width:108px;height:108px;border-radius:18px;')}<div><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div><div style="margin-top:6px;">${eqHTML()}</div></div></div><svg viewBox="0 0 300 45" style="width:100%;height:40px;stroke:var(--accent-primary);fill:none;stroke-width:1.8;"><path d="M 0 22 Q 35 4, 70 22 T 140 22 T 210 22 T 280 22 L 300 22" /><circle cx="70" cy="22" r="3.5" fill="#75E6F7"/><circle cx="140" cy="22" r="3.5" fill="#C7A7FF"/><circle cx="210" cy="22" r="3.5" fill="#F2B5D0"/></svg>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'QUANTUM_DISC': {
-                    const dash = ((p.durationMs > 0 ? Math.min(1, p.progressMs / p.durationMs) : 0) * 534).toFixed(1);
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:grid;grid-template-columns:188px 1fr;gap:16px;align-items:center;">${hdr}<div style="position:relative;width:182px;height:182px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><svg viewBox="0 0 200 200" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="100" cy="100" r="85" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle cx="100" cy="100" r="85" stroke="var(--accent-primary)" stroke-width="6" fill="none" stroke-dasharray="${dash} 534" stroke-linecap="round"/></svg>${artHTML('', 'width:126px;height:126px;border-radius:50%;')}</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:32px;"><span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">QUANTUM DISC</span><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
-                }
-                case 'ECLIPSE_HORIZON': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 34%, var(--art-glow), #030306 70%);">${hdr}<div style="display:flex;justify-content:center;padding-top:28px;"><div style="width:142px;height:142px;border-radius:50%;box-shadow:0 0 46px 10px var(--art-glow);display:flex;align-items:center;justify-content:center;">${artHTML('', 'width:136px;height:136px;border-radius:50%;')}</div></div><div style="text-align:center;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
-            }
-        }
+.settings-live-preview-wrap { padding: 12px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); background: radial-gradient(circle at 20% 50%, rgba(199,167,255,0.2), #06060a 65%, rgba(117,230,247,0.12)); }
+.live-preview-label { font-size: 9.5px; letter-spacing: 0.22em; color: var(--accent-primary); margin-bottom: 7px; }
+.settings-live-preview { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 12px; align-items: stretch; }
+.mini-preview-card { padding: 11px 14px; border-radius: 18px !important; display: flex; align-items: center; gap: 11px; }
 
-        stage.innerHTML = html;
-        const ab = stage.querySelector('[data-action="toggle-art"]');
-        if (ab) ab.addEventListener('click', (e) => { e.stopPropagation(); SB.State.music.artworkExpanded = !SB.State.music.artworkExpanded; ab.classList.toggle('expanded', SB.State.music.artworkExpanded); SB.haptic(); });
-        stage.querySelectorAll('[data-action="track-info"]').forEach(el => el.addEventListener('click', () => SB.openTrackModal('info')));
-        const rail = stage.querySelector('[data-action="seek"]');
-        if (rail) rail.addEventListener('click', (e) => {
-            const rect = rail.getBoundingClientRect(); const pos = Math.floor(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * SB.Playback.durationMs);
-            SB.Playback.progressMs = pos; SB.spotifySeek(pos); SB.renderMusicPlayer(); SB.haptic();
-        });
-        stage.querySelectorAll('[data-mctrl]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); SB.haptic(); SB.handleMusicCommand(btn.dataset.mctrl); }));
-        stage.querySelectorAll('[data-util]').forEach(btn => btn.addEventListener('click', (e) => {
-            e.stopPropagation(); SB.haptic(); const u = btn.dataset.util;
-            if (u === 'next-layout') { SB.cycleMusicLayout(1); return; }
-            if (u === 'hide-tpl') SB.State.music.hideTemplate = !SB.State.music.hideTemplate;
-            else if (u === 'hide-photo') SB.State.music.hidePhoto = !SB.State.music.hidePhoto;
-            else if (u === 'lyrics') { SB.State.music.showLyrics = !SB.State.music.showLyrics; if (SB.State.music.showLyrics) SB.fetchSyncedLyrics(SB.Playback.title, SB.Playback.artist); }
-            else if (u === 'volume') SB.State.music.showVolume = !SB.State.music.showVolume;
-            SB.renderMusicPlayer(); SB.saveState();
-        }));
-        const vs = document.getElementById('live-vol-slider');
-        if (vs) vs.addEventListener('input', (e) => {
-            const pct = parseInt(e.target.value, 10);
-            if (window.AndroidBridge && window.AndroidBridge.setMediaVolumePercent) window.AndroidBridge.setMediaVolumePercent(pct);
-            if (navigator.onLine && SB.State.spotify.accessToken) SB.spotifyFetch(`/me/player/volume?volume_percent=${pct}`, { method: 'PUT' });
-        });
-        if (SB.State.music.showLyrics) SB.syncActiveLyricLine();
-    };
-
-    SB.cycleMusicLayout = function (delta) {
-        if (SB.State.navigation.layoutLocked) return;
-        const len = SB.MUSIC_LAYOUTS.length;
-        SB.State.music.layoutIndex = (SB.State.music.layoutIndex + delta + len) % len;
-        SB.haptic(); SB.renderMusicPlayer(); SB.saveState();
-    };
-
-    SB.openTrackModal = function (mode) {
-        const modal = document.getElementById('track-detail-modal'), title = document.getElementById('modal-title'), body = document.getElementById('modal-body-content');
-        modal.classList.remove('hidden');
-        if (mode === 'queue') {
-            title.textContent = 'Upcoming Queue';
-            body.innerHTML = !SB.Playback.queue.length ? `<p style="color:var(--color-secondary);font-size:13px;">No upcoming tracks in queue.</p>`
-                : SB.Playback.queue.map((t, i) => `<div class="track-list-row"><div style="flex:1;"><div style="font-size:14px;font-weight:600;">${i + 1}. ${SB.escapeHtml(t.name)}</div><div style="font-size:12px;color:var(--color-secondary);">${SB.escapeHtml(t.artist)}</div></div><button class="lux-icon-btn" data-rmq="${i}">✕</button></div>`).join('');
-            body.querySelectorAll('[data-rmq]').forEach(b => b.addEventListener('click', () => { SB.Playback.queue.splice(parseInt(b.dataset.rmq, 10), 1); SB.openTrackModal('queue'); }));
-        } else {
-            title.textContent = 'Track Telemetry';
-            body.innerHTML = `<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;"><img src="${SB.Playback.artworkUrl || 'standby_logo.png'}" style="width:82px;height:82px;border-radius:14px;object-fit:cover;"/><div><div style="font-size:17px;font-weight:600;">${SB.escapeHtml(SB.Playback.title)}</div><div style="font-size:13px;color:var(--color-artist);margin-top:4px;">${SB.escapeHtml(SB.Playback.artist)}</div><div style="font-size:11px;color:var(--color-secondary);margin-top:4px;">${SB.escapeHtml(SB.Playback.album)}</div></div></div>
-                <div class="control-group"><div class="control-row"><span>Mode</span><strong>${SB.Playback.offlineMode ? 'Offline Native MediaSession' : 'Spotify Web API'}</strong></div><div class="control-row"><span>Device</span><strong>${SB.escapeHtml(SB.Playback.deviceName)}</strong></div></div>`;
-        }
-    };
-
-    // --- HYBRID ONLINE SPOTIFY WEB API + 100% OFFLINE ANDROID MEDIASESSION ---
-    const REDIRECT_URI = 'standby://spotify-callback';
-    const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-read-collaborative user-top-read user-follow-read';
-
-    SB.startSpotifyPKCE = async function () {
-        const cid = (SB.State.spotify.clientId || '').trim();
-        if (!cid) { if (SB.openSettings) SB.openSettings('spotify'); return; }
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-        const verifier = Array.from(crypto.getRandomValues(new Uint8Array(64))).map(x => chars[x % chars.length]).join('');
-        SB.State.spotify.codeVerifier = verifier; SB.saveState();
-        let challenge = '';
-        if (window.AndroidBridge && window.AndroidBridge.sha256Base64Url) challenge = window.AndroidBridge.sha256Base64Url(verifier);
-        else if (window.crypto && window.crypto.subtle) { const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)); challenge = btoa(String.fromCharCode(...new Uint8Array(dig))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
-        const url = `https://accounts.spotify.com/authorize?` + new URLSearchParams({ client_id: cid, response_type: 'code', redirect_uri: REDIRECT_URI, code_challenge_method: 'S256', code_challenge: challenge, scope: SCOPES });
-        if (window.AndroidBridge && window.AndroidBridge.openExternalAuthUrl) window.AndroidBridge.openExternalAuthUrl(url); else window.location.href = url;
-    };
-
-    window.handleSpotifyAuthCode = async function (code) {
-        try {
-            const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: SB.State.spotify.clientId.trim(), grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI, code_verifier: SB.State.spotify.codeVerifier }) });
-            const d = await res.json();
-            if (d.access_token) { SB.State.spotify.accessToken = d.access_token; if (d.refresh_token) SB.State.spotify.refreshToken = d.refresh_token; SB.State.spotify.tokenExpiry = Date.now() + ((d.expires_in || 3600) * 1000); SB.saveState(); SB.Playback.connected = true; await SB.pollSpotify(); SB.renderSpotifyBrowser(); }
-        } catch (e) {}
-    };
-
-    SB.spotifyFetch = async function (ep, opts = {}) {
-        if (!navigator.onLine || !SB.State.spotify.accessToken) return null;
-        try {
-            if (Date.now() >= SB.State.spotify.tokenExpiry - 60000 && SB.State.spotify.refreshToken) {
-                const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: SB.State.spotify.refreshToken, client_id: SB.State.spotify.clientId }) });
-                const rd = await r.json();
-                if (rd.access_token) { SB.State.spotify.accessToken = rd.access_token; SB.State.spotify.tokenExpiry = Date.now() + ((rd.expires_in || 3600) * 1000); SB.saveState(); }
-            }
-            const res = await fetch(`https://api.spotify.com/v1${ep}`, { ...opts, headers: { Authorization: `Bearer ${SB.State.spotify.accessToken}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
-            if (res.status === 204) return {};
-            return res.ok ? res.json().catch(() => ({})) : null;
-        } catch (e) { return null; }
-    };
-
-    SB.pollOfflineMedia = function () {
-        if (!window.AndroidBridge || !window.AndroidBridge.getOfflineMediaStateJson) return false;
-        try {
-            const loc = JSON.parse(window.AndroidBridge.getOfflineMediaStateJson());
-            if (!loc || !loc.available) return false;
-            SB.Playback.offlineMode = true; SB.Playback.isPlaying = !!loc.isPlaying; SB.Playback.progressMs = loc.progressMs || 0; SB.Playback.durationMs = loc.durationMs || 200000;
-            SB.Playback.deviceName = loc.packageName === 'com.spotify.music' ? 'Spotify (Offline Local)' : 'This Device (Offline)';
-            const key = `LOCAL::${loc.title}::${loc.artist}`;
-            if (key !== SB.Playback.trackId) {
-                SB.Playback.trackId = key; SB.Playback.title = loc.title || 'Playing Offline'; SB.Playback.artist = loc.artist || ''; SB.Playback.album = loc.album || '';
-                SB.Playback.artworkUrl = loc.artworkDataUrl || ''; SB.extractColors(SB.Playback.artworkUrl); SB.renderMusicPlayer();
-            } else { SB.updateLiveProgressDOM(); SB.renderMiniPlayer(); }
-            return true;
-        } catch (e) { return false; }
-    };
-
-    SB.pollSpotify = async function () {
-        if (navigator.onLine && SB.State.spotify.accessToken) {
-            const d = await SB.spotifyFetch('/me/player');
-            if (d && d.item) {
-                SB.Playback.connected = true; SB.Playback.offlineMode = false; SB.Playback.isPlaying = !!d.is_playing;
-                SB.Playback.progressMs = d.progress_ms || 0; SB.Playback.durationMs = d.item.duration_ms || 200000;
-                SB.Playback.shuffle = !!d.shuffle_state; SB.Playback.repeatMode = d.repeat_state || 'off';
-                SB.Playback.deviceName = (d.device && d.device.name) || 'Spotify Connect';
-                const tid = d.item.id || '', art = ((d.item.album && d.item.album.images && d.item.album.images[0]) || {}).url || '';
-                if (tid !== SB.Playback.trackId) {
-                    SB.Playback.trackId = tid; SB.Playback.title = d.item.name || 'Track'; SB.Playback.artist = (d.item.artists || []).map(a => a.name).join(', ');
-                    SB.Playback.album = (d.item.album && d.item.album.name) || ''; SB.Playback.artworkUrl = art; SB.extractColors(art);
-                    if (SB.State.music.showLyrics) SB.fetchSyncedLyrics(SB.Playback.title, SB.Playback.artist);
-                    if (tid) { const lk = await SB.spotifyFetch(`/me/tracks/contains?ids=${tid}`); if (Array.isArray(lk)) SB.Playback.liked = !!lk[0]; }
-                    SB.renderMusicPlayer();
-                } else { SB.updateLiveProgressDOM(); SB.renderMiniPlayer(); }
-                return;
-            }
-        }
-        SB.pollOfflineMedia();
-    };
-
-    SB.spotifySeek = async (ms) => {
-        if (SB.Playback.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken) { if (window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms); return; }
-        const ok = await SB.spotifyFetch(`/me/player/seek?position_ms=${ms}`, { method: 'PUT' });
-        if (!ok && window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms);
-    };
-
-    SB.handleMusicCommand = async function (cmd) {
-        const p = SB.Playback, useOff = p.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken;
-        const sendLoc = (c) => window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand && window.AndroidBridge.sendOfflineMediaCommand(c, 0);
-        if (cmd === 'playpause') { p.isPlaying = !p.isPlaying; SB.renderMusicPlayer(); if (useOff) sendLoc(p.isPlaying ? 'PLAY' : 'PAUSE'); else { const r = await SB.spotifyFetch(p.isPlaying ? '/me/player/play' : '/me/player/pause', { method: 'PUT' }); if (!r) sendLoc(p.isPlaying ? 'PLAY' : 'PAUSE'); } }
-        else if (cmd === 'next') { if (useOff) { sendLoc('NEXT'); setTimeout(SB.pollOfflineMedia, 350); } else { const r = await SB.spotifyFetch('/me/player/next', { method: 'POST' }); if (!r) sendLoc('NEXT'); setTimeout(SB.pollSpotify, 350); } }
-        else if (cmd === 'prev') { if (useOff) { sendLoc('PREV'); setTimeout(SB.pollOfflineMedia, 350); } else { const r = await SB.spotifyFetch('/me/player/previous', { method: 'POST' }); if (!r) sendLoc('PREV'); setTimeout(SB.pollSpotify, 350); } }
-        else if (cmd === 'shuffle') { p.shuffle = !p.shuffle; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/shuffle?state=${p.shuffle}`, { method: 'PUT' }); }
-        else if (cmd === 'repeat') { const ms = ['off', 'context', 'track']; p.repeatMode = ms[(ms.indexOf(p.repeatMode) + 1) % 3]; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/repeat?state=${p.repeatMode}`, { method: 'PUT' }); }
-        else if (cmd === 'like') { p.liked = !p.liked; SB.renderMusicPlayer(); if (p.trackId && !p.offlineMode) await SB.spotifyFetch(`/me/tracks?ids=${p.trackId}`, { method: p.liked ? 'PUT' : 'DELETE' }); }
-        else if (cmd === 'queue') { const qd = await SB.spotifyFetch('/me/player/queue'); if (qd && Array.isArray(qd.queue)) p.queue = qd.queue.map(x => ({ name: x.name, artist: (x.artists || []).map(a => a.name).join(', '), uri: x.uri })); SB.openTrackModal('queue'); }
-    };
-
-    // --- SPOTIFY BROWSER UI ---
-    let bTab = 'home', libFilter = 'all', detailView = null;
-    SB.initBrowserTabs = function () {
-        document.querySelectorAll('.b-nav-btn').forEach(btn => btn.addEventListener('click', () => {
-            document.querySelectorAll('.b-nav-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active'); bTab = btn.dataset.bview; detailView = null; SB.haptic(); SB.renderSpotifyBrowser();
-        }));
-    };
-    function playlistCount(p) { return (p.items && p.items.total) || (p.tracks && p.tracks.total) || 0; }
-
-    function bindDrillAndPlay(rootEl) {
-        rootEl.querySelectorAll('[data-open-pl]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'playlist', id: el.dataset.openPl }; SB.haptic(); SB.renderSpotifyBrowser(); }));
-        rootEl.querySelectorAll('[data-open-al]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'album', id: el.dataset.openAl }; SB.haptic(); SB.renderSpotifyBrowser(); }));
-        rootEl.querySelectorAll('[data-open-ar]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'artist', id: el.dataset.openAr }; SB.haptic(); SB.renderSpotifyBrowser(); }));
-        rootEl.querySelectorAll('[data-open-liked]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'liked' }; SB.haptic(); SB.renderSpotifyBrowser(); }));
-        rootEl.querySelectorAll('[data-puri]').forEach(el => el.addEventListener('click', async () => { SB.haptic(); const ctxUri = el.dataset.ctx, uri = el.dataset.puri; await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(ctxUri ? { context_uri: ctxUri, offset: { uri } } : { uris: [uri] }) }); setTimeout(SB.pollSpotify, 450); }));
-        rootEl.querySelectorAll('[data-quri]').forEach(btn => btn.addEventListener('click', async (e) => { e.stopPropagation(); SB.haptic(); await SB.spotifyFetch(`/me/player/queue?uri=${encodeURIComponent(btn.dataset.quri)}`, { method: 'POST' }); btn.innerHTML = '✓'; }));
-        rootEl.querySelectorAll('[data-like-tid]').forEach(btn => btn.addEventListener('click', async (e) => { e.stopPropagation(); SB.haptic(); await SB.spotifyFetch(`/me/tracks?ids=${btn.dataset.likeTid}`, { method: 'PUT' }); btn.classList.add('active-state'); btn.innerHTML = SB.SVG.heartFill; }));
-    }
-
-    async function renderDetailView(box) {
-        box.innerHTML = `<p style="font-size:12px;color:var(--color-secondary);padding:16px;">Loading songs...</p>`;
-        let heroImg = 'standby_logo.png', title = '', subtitle = '', contextUri = '', tracks = [];
-        if (detailView.type === 'playlist') {
-            const [pl, iNew, iOld] = await Promise.all([SB.spotifyFetch(`/playlists/${detailView.id}`), SB.spotifyFetch(`/playlists/${detailView.id}/items?limit=50`), SB.spotifyFetch(`/playlists/${detailView.id}/tracks?limit=50`)]);
-            if (!pl) { detailView = null; SB.renderSpotifyBrowser(); return; }
-            heroImg = ((pl.images || [])[0] || {}).url || heroImg; title = pl.name || 'Playlist'; contextUri = pl.uri || '';
-            const raw = (iNew && iNew.items && iNew.items.length) ? iNew.items : (iOld && iOld.items && iOld.items.length) ? iOld.items : (pl.items && pl.items.items) || (pl.tracks && pl.tracks.items) || [];
-            tracks = raw.map(r => (r && (r.item || r.track || r))).filter(t => t && t.uri && t.name);
-            subtitle = `${(pl.owner && pl.owner.display_name) || 'Playlist'} · ${tracks.length || playlistCount(pl)} songs`;
-        } else if (detailView.type === 'album') {
-            const al = await SB.spotifyFetch(`/albums/${detailView.id}`);
-            if (!al) { detailView = null; SB.renderSpotifyBrowser(); return; }
-            heroImg = ((al.images || [])[0] || {}).url || heroImg; title = al.name; subtitle = `${(al.artists || []).map(a => a.name).join(', ')} · ${al.total_tracks} tracks`;
-            contextUri = al.uri || ''; tracks = ((al.tracks && al.tracks.items) || []).map(t => ({ ...t, album: { images: al.images } }));
-        } else if (detailView.type === 'artist') {
-            const [ar, top] = await Promise.all([SB.spotifyFetch(`/artists/${detailView.id}`), SB.spotifyFetch(`/artists/${detailView.id}/top-tracks`)]);
-            if (!ar) { detailView = null; SB.renderSpotifyBrowser(); return; }
-            heroImg = ((ar.images || [])[0] || {}).url || heroImg; title = ar.name; subtitle = (ar.genres || []).slice(0, 2).join(', ') || 'Artist'; tracks = (top && top.tracks) || [];
-        } else if (detailView.type === 'liked') {
-            const lk = await SB.spotifyFetch('/me/tracks?limit=50'); title = 'Liked Songs';
-            tracks = ((lk && lk.items) || []).map(x => x.track || x.item).filter(Boolean); subtitle = `${(lk && lk.total) || tracks.length} saved songs`;
-        }
-        const renderRows = (list) => list.length ? list.map((t, i) => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}" data-ctx="${SB.escapeHtml(contextUri)}"><span style="width:20px;font-size:11px;color:var(--color-secondary);text-align:center;">${i + 1}</span><img class="track-thumb" src="${((t.album && t.album.images && t.album.images[0]) || {}).url || heroImg}" alt=""/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(t.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml((t.artists || []).map(a => a.name).join(', '))}</div></div><span style="font-size:11px;color:var(--color-secondary);">${SB.formatTimeMs(t.duration_ms)}</span><button class="lux-icon-btn" style="width:30px;height:30px;" data-like-tid="${SB.escapeHtml(t.id || '')}">${SB.SVG.heart}</button><button class="lux-icon-btn" style="width:30px;height:30px;" data-quri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button></div>`).join('') : `<p style="font-size:12px;color:var(--color-secondary);padding:12px;">No songs found.</p>`;
-        box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;"><button class="lux-btn" id="detail-back-btn">${SB.SVG.back} Back</button><input id="in-pl-filter" class="glass-input" style="flex:1;max-width:210px;padding:6px 12px;" placeholder="Find in playlist..."/></div><div class="detail-hero"><img src="${heroImg}" alt=""/><div style="min-width:0;flex:1;"><div style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);text-transform:uppercase;">${detailView.type}</div><h3 style="font-size:19px;margin:4px 0;font-family:var(--font-title);">${SB.escapeHtml(title)}</h3><div style="font-size:12px;color:var(--color-secondary);">${SB.escapeHtml(subtitle)}</div></div></div><div class="detail-actions"><button class="lux-btn lux-btn-accent" id="detail-play-all">${SB.SVG.play} Play All</button><button class="lux-btn" id="detail-shuffle-all">${SB.SVG.shuffle} Shuffle</button></div><div id="detail-tracks-box">${renderRows(tracks)}</div>`;
-        document.getElementById('detail-back-btn').addEventListener('click', () => { detailView = null; SB.haptic(); SB.renderSpotifyBrowser(); });
-        const playCol = async (shuf) => { SB.haptic(); await SB.spotifyFetch(`/me/player/shuffle?state=${shuf}`, { method: 'PUT' }); await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(contextUri ? { context_uri: contextUri } : { uris: tracks.slice(0, 40).map(t => t.uri) }) }); setTimeout(SB.pollSpotify, 450); };
-        document.getElementById('detail-play-all').addEventListener('click', () => playCol(false));
-        document.getElementById('detail-shuffle-all').addEventListener('click', () => playCol(true));
-        document.getElementById('in-pl-filter').addEventListener('input', (e) => { const q = e.target.value.toLowerCase(); const tb = document.getElementById('detail-tracks-box'); tb.innerHTML = renderRows(tracks.filter(t => (t.name || '').toLowerCase().includes(q) || (t.artists || []).some(a => a.name.toLowerCase().includes(q)))); bindDrillAndPlay(tb); });
-        bindDrillAndPlay(box);
-    }
-
-    SB.renderSpotifyBrowser = async function () {
-        const box = document.getElementById('spotify-browser-content'); if (!box) return;
-        SB.renderMiniPlayer();
-        if (!navigator.onLine) {
-            box.innerHTML = `<div class="control-group" style="text-align:center;padding:26px;"><h3 style="margin-bottom:8px;">Offline Premium Mode Active</h3><p style="font-size:12.5px;color:var(--color-secondary);line-height:1.6;">Play any downloaded song in Spotify — StandBy automatically syncs artwork, title, live progress &amp; controls offline via Android MediaSession.</p></div>`;
-            return;
-        }
-        if (!SB.State.spotify.accessToken) {
-            box.innerHTML = `<div class="control-group" style="text-align:center;padding:24px;"><h3 style="margin-bottom:8px;">Connect Spotify</h3><p style="font-size:12px;color:var(--color-secondary);margin-bottom:14px;">Enter your Spotify Client ID (Redirect URI: <code>standby://spotify-callback</code>).</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><input id="q-sp-cid" class="glass-input" style="min-width:210px;" placeholder="Spotify Client ID" value="${SB.escapeHtml(SB.State.spotify.clientId)}"/><button id="q-sp-btn" class="lux-btn lux-btn-accent">Authorize Spotify</button></div></div>`;
-            document.getElementById('q-sp-btn').addEventListener('click', () => { SB.State.spotify.clientId = document.getElementById('q-sp-cid').value.trim(); SB.saveState(); SB.startSpotifyPKCE(); });
-            return;
-        }
-        if (detailView) { await renderDetailView(box); return; }
-        box.innerHTML = `<p style="font-size:12px;color:var(--color-secondary);padding:14px;">Loading ${bTab}...</p>`;
-        
-        if (bTab === 'home') {
-            const [rec, feat, newRel, arts] = await Promise.all([SB.spotifyFetch('/me/player/recently-played?limit=6'), SB.spotifyFetch('/browse/featured-playlists?limit=8'), SB.spotifyFetch('/browse/new-releases?limit=6'), SB.spotifyFetch('/me/top/artists?limit=6')]);
-            box.innerHTML = `<h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);">JUMP BACK IN</h4><div class="media-grid"><div class="media-card" data-open-liked="1" style="background:linear-gradient(135deg,rgba(199,167,255,0.28),rgba(117,230,247,0.16));"><div style="width:100%;aspect-ratio:1/1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:8px;">♥</div><div class="media-card-title">Liked Songs</div><div class="media-card-sub">Saved Tracks</div></div>${((rec && rec.items) || []).map(r => `<div class="media-card" data-puri="${SB.escapeHtml(r.track.uri)}"><img src="${((r.track.album && r.track.album.images && r.track.album.images[0]) || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(r.track.name)}</div><div class="media-card-sub">${SB.escapeHtml(r.track.artists.map(a => a.name).join(', '))}</div></div>`).join('')}</div>
-                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">FEATURED PLAYLISTS</h4><div class="media-grid">${((feat && feat.playlists && feat.playlists.items) || []).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}</div>
-                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">NEW RELEASES</h4><div class="media-grid">${((newRel && newRel.albums && newRel.albums.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.id)}"><img src="${((x.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}</div>
-                <h4 style="font-size:11px;letter-spacing:0.16em;color:var(--accent-primary);margin-top:16px;">TOP ARTISTS</h4><div class="media-grid">${((arts && arts.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}</div>`;
-            bindDrillAndPlay(box);
-        } else if (bTab === 'search') {
-            box.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:12px;"><input id="sp-sq" class="glass-input" style="flex:1;" placeholder="What do you want to listen to?"/><button id="sp-sb" class="lux-btn lux-btn-accent">Search</button></div><div id="sp-sr"></div>`;
-            const go = async () => {
-                const q = document.getElementById('sp-sq').value.trim(); if (!q) return;
-                const d = await SB.spotifyFetch(`/search?q=${encodeURIComponent(q)}&type=track,album,artist,playlist&limit=6`);
-                const sr = document.getElementById('sp-sr');
-                sr.innerHTML = `<h4 style="font-size:11px;color:var(--accent-primary);margin-bottom:8px;">SONGS</h4>
-                    ${((d && d.tracks && d.tracks.items) || []).map(t => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><img class="track-thumb" src="${((t.album.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;">${SB.escapeHtml(t.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(t.artists.map(a => a.name).join(', '))}</div></div><button class="lux-icon-btn" style="width:30px;height:30px;" data-quri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button></div>`).join('')}
-                    <h4 style="font-size:11px;color:var(--accent-primary);margin:14px 0 8px;">PLAYLISTS, ALBUMS &amp; ARTISTS</h4>
-                    <div class="media-grid">
-                        ${((d && d.playlists && d.playlists.items) || []).filter(Boolean).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}
-                        ${((d && d.albums && d.albums.items) || []).map(a => `<div class="media-card" data-open-al="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}
-                        ${((d && d.artists && d.artists.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}
-                    </div>`;
-                bindDrillAndPlay(sr);
-            };
-            document.getElementById('sp-sb').addEventListener('click', go); document.getElementById('sp-sq').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-        } else if (bTab === 'library') {
-            const [pls, albs, arts] = await Promise.all([SB.spotifyFetch('/me/playlists?limit=25'), SB.spotifyFetch('/me/albums?limit=15'), SB.spotifyFetch('/me/following?type=artist&limit=15')]);
-            const fArts = (arts && arts.artists && arts.artists.items) || [];
-            box.innerHTML = `<div class="sp-filter-row"><button class="sp-chip ${libFilter === 'all' ? 'active' : ''}" data-lf="all">All</button><button class="sp-chip ${libFilter === 'playlists' ? 'active' : ''}" data-lf="playlists">Playlists</button><button class="sp-chip ${libFilter === 'albums' ? 'active' : ''}" data-lf="albums">Albums</button><button class="sp-chip ${libFilter === 'artists' ? 'active' : ''}" data-lf="artists">Artists</button></div><div class="media-grid">${(libFilter === 'all' || libFilter === 'playlists') ? `<div class="media-card" data-open-liked="1" style="background:linear-gradient(135deg,rgba(199,167,255,0.28),rgba(117,230,247,0.16));"><div style="width:100%;aspect-ratio:1/1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:8px;">♥</div><div class="media-card-title">Liked Songs</div><div class="media-card-sub">Playlist</div></div>` : ''}${(libFilter === 'all' || libFilter === 'playlists') ? ((pls && pls.items) || []).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">${playlistCount(p)} songs</div></div>`).join('') : ''}${(libFilter === 'all' || libFilter === 'albums') ? ((albs && albs.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.album.id)}"><img src="${((x.album.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.album.name)}</div><div class="media-card-sub">Album</div></div>`).join('') : ''}${(libFilter === 'all' || libFilter === 'artists') ? fArts.map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('') : ''}</div>`;
-            box.querySelectorAll('[data-lf]').forEach(c => c.addEventListener('click', () => { libFilter = c.dataset.lf; SB.renderSpotifyBrowser(); }));
-            bindDrillAndPlay(box);
-        } else if (bTab === 'queue') {
-            const qd = await SB.spotifyFetch('/me/player/queue');
-            box.innerHTML = ((qd && qd.queue) || []).map((t, i) => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><span style="font-size:11px;color:var(--color-secondary);">${i + 1}</span><div style="flex:1;"><div style="font-size:13px;font-weight:600;">${SB.escapeHtml(t.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(t.artists.map(a => a.name).join(', '))}</div></div></div>`).join('') || '<p style="font-size:12px;color:var(--color-secondary);">Queue empty.</p>';
-            bindDrillAndPlay(box);
-        } else if (bTab === 'devices') {
-            const dv = await SB.spotifyFetch('/me/player/devices');
-            box.innerHTML = ((dv && dv.devices) || []).map(d => `<div class="track-list-row" data-dev="${SB.escapeHtml(d.id)}"><div style="flex:1;"><div style="font-size:13px;font-weight:600;">${SB.escapeHtml(d.name)} ${d.is_active ? '● ACTIVE' : ''}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(d.type)}</div></div><button class="lux-btn">Transfer</button></div>`).join('') || '<p style="font-size:12px;color:var(--color-secondary);">Open Spotify on a device to control it.</p>';
-            box.querySelectorAll('[data-dev]').forEach(r => r.addEventListener('click', async () => { await SB.spotifyFetch('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [r.dataset.dev], play: true }) }); setTimeout(SB.renderSpotifyBrowser, 500); }));
-        }
-    };
-})(window.StandBy);
+.settings-body { flex: 1; padding: 16px 18px; overflow-y: auto; }
+.studio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.studio-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 13px; cursor: pointer; }
+.studio-card.selected { background: rgba(199,167,255,0.2); border-color: var(--accent-primary); box-shadow: 0 0 22px rgba(199,167,255,0.26); }
+.control-group { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 15px; margin-bottom: 12px; }
+.control-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; font-size: 13px; }
+.control-row:last-child { margin-bottom: 0; }
+.glass-input, .glass-select { background: rgba(10,10,16,0.78); border: 1px solid rgba(255,255,255,0.2); color: #FFF; padding: 8px 13px; border-radius: 12px; font-size: 12.5px; outline: none; }
+.color-swatch-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.color-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); cursor: pointer; }
+.color-dot.active { transform: scale(1.2); border-color: #FFF; box-shadow: 0 0 14px currentColor; }
+.modal-card { width: 100%; max-width: 540px; max-height: 80vh; display: flex; flex-direction: column; padding: 20px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.modal-body { overflow-y: auto; flex: 1; }
+.hidden { display: none !important; }
+.reduced-motion * { animation-duration: 0.01s !important; transition-duration: 0.05s !important; }
