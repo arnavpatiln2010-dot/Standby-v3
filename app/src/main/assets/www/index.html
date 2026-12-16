@@ -10,27 +10,31 @@
     <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="mat-LIQUID_GLASS">
-    <!-- Front Logo Boot Splash -->
+    <!-- Boot Splash -->
     <div id="boot-splash">
         <img src="standby_logo.png" alt="StandBy" class="splash-logo" />
         <div class="splash-wordmark">STANDBY</div>
     </div>
 
-    <!-- Dynamic Background Canvas Engine -->
+    <!-- Background Engine -->
     <canvas id="atmosphere-canvas"></canvas>
+    <div id="texture-overlay"></div>
     <div id="time-atmosphere-overlay"></div>
     <div id="aod-dim-overlay"></div>
+    
+    <!-- Charging Glow DOM -->
+    <div id="charging-rim" class="charging-rim-overlay"></div>
+    <div id="charging-pill" class="charging-badge-pill hidden"></div>
 
-    <!-- 4 Corner Navigation Zones -->
-    <div id="corner-tl" class="corner-zone top-left" data-corner="TL"></div>
-    <div id="corner-bl" class="corner-zone bottom-left" data-corner="BL"></div>
-    <div id="corner-tr" class="corner-zone top-right" data-corner="TR"></div>
-    <div id="corner-br" class="corner-zone bottom-right" data-corner="BR"></div>
+    <!-- 4 Corner Zones -->
+    <div id="corner-tl" class="corner-zone top-left"></div>
+    <div id="corner-bl" class="corner-zone bottom-left"></div>
+    <div id="corner-tr" class="corner-zone top-right"></div>
+    <div id="corner-br" class="corner-zone bottom-right"></div>
 
-    <!-- Main Spatial Viewport (Zero Top Bars) -->
+    <!-- Main Spatial Viewport -->
     <div id="spatial-root">
         <div id="workspace-container">
-            <!-- LEFT PANEL: MUSIC (Vertical Up/Down Slides) -->
             <section id="left-panel" class="spatial-panel active-panel">
                 <div class="vertical-slide-viewport">
                     <div id="left-slide-1" class="panel-slide slide-current">
@@ -52,7 +56,6 @@
                 </div>
             </section>
 
-            <!-- RIGHT PANEL: TIME (Vertical Up/Down Slides: Clock -> Stopwatch -> History) -->
             <section id="right-panel" class="spatial-panel">
                 <div class="vertical-slide-viewport">
                     <div id="right-slide-1" class="panel-slide slide-current">
@@ -70,18 +73,17 @@
         </div>
     </div>
 
-    <!-- Track Info & Queue Modal -->
+    <!-- Modals & Settings -->
     <div id="track-detail-modal" class="modal-backdrop hidden">
         <div class="modal-card glass-surface">
             <div class="modal-header">
-                <h3 id="modal-title">Track Details &amp; Queue</h3>
-                <button id="close-track-modal" class="lux-icon-btn" aria-label="Close">✕</button>
+                <h3 id="modal-title">Track Details</h3>
+                <button id="close-track-modal" class="lux-icon-btn">✕</button>
             </div>
             <div id="modal-body-content" class="modal-body"></div>
         </div>
     </div>
 
-    <!-- Global Overview Floating HUD -->
     <div id="global-overview-hud" class="overview-hud hidden">
         <div class="overview-top-bar">
             <span class="overview-chip">GLOBAL OVERVIEW · STANDBY</span>
@@ -90,7 +92,6 @@
         <div id="overview-toolbar" class="overview-toolbar glass-surface"></div>
     </div>
 
-    <!-- Unified Settings Centre with Real-Time Live Mini Preview -->
     <div id="settings-centre-modal" class="settings-backdrop hidden">
         <div class="settings-window glass-surface">
             <aside class="settings-sidebar" id="settings-sidebar"></aside>
@@ -102,19 +103,15 @@
                     </div>
                     <button id="close-settings-btn" class="lux-btn lux-btn-accent">Done</button>
                 </header>
-
-                <!-- REAL-TIME LIVE MINI PREVIEW STAGE -->
                 <div class="settings-live-preview-wrap">
                     <div class="live-preview-label">LIVE PREVIEW</div>
                     <div id="settings-live-preview" class="settings-live-preview"></div>
                 </div>
-
                 <div id="settings-section-body" class="settings-body"></div>
             </main>
         </div>
     </div>
 
-    <script src="engine.js"></script>
-    <script src="studios.js"></script>
+    <script src="app.js"></script>
 </body>
-    </html>
+</html>
