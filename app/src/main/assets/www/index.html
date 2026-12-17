@@ -6,7 +6,10 @@
     <title>StandBy</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@300;400;600&family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;600&family=Manrope:wght@300;400;600;700&family=Outfit:wght@200;300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Sora:wght@200;300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Urbanist:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@300;400;600&family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;600&family=Manrope:wght@300;400;600;700&family=Outfit:wght@200;300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Sora:wght@200;300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Urbanist:wght@200;300;400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@300;400;600&family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;600&family=Manrope:wght@300;400;600;700&family=Outfit:wght@200;300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Sora:wght@200;300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Urbanist:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+    </noscript>
     <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="mat-LIQUID_GLASS">
@@ -21,7 +24,7 @@
     <div id="texture-overlay"></div>
     <div id="time-atmosphere-overlay"></div>
     <div id="aod-dim-overlay"></div>
-    
+
     <!-- Charging Glow DOM -->
     <div id="charging-rim" class="charging-rim-overlay"></div>
     <div id="charging-pill" class="charging-badge-pill hidden"></div>
@@ -112,6 +115,60 @@
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <!-- Boot Guard: prevents infinite splash freeze & surfaces missing/crashing app.js -->
+    <script>
+        (function () {
+            window.__standbyBootErrors = [];
+            window.__appJsMissing = false;
+
+            function recordBootError(msg) {
+                window.__standbyBootErrors.push(String(msg));
+            }
+
+            window.addEventListener('error', function (ev) {
+                var detail = (ev && ev.message) ? (ev.message + ' (' + (ev.filename || 'unknown') + ':' + (ev.lineno || 0) + ')') : 'Unknown script error';
+                recordBootError(detail);
+            });
+
+            window.addEventListener('unhandledrejection', function (ev) {
+                var reason = ev && ev.reason ? (ev.reason.stack || ev.reason.message || String(ev.reason)) : 'Unhandled promise rejection';
+                recordBootError(reason);
+            });
+
+            function dismissSplashWithFailsafe() {
+                var splash = document.getElementById('boot-splash');
+                if (!splash) return;
+                var style = window.getComputedStyle(splash);
+                var stillVisible = !splash.classList.contains('hidden') && style.display !== 'none' && style.opacity !== '0';
+
+                if (stillVisible) {
+                    splash.style.opacity = '0';
+                    splash.style.pointerEvents = 'none';
+                    setTimeout(function () {
+                        if (splash) splash.style.display = 'none';
+                    }, 600);
+
+                    if (window.__appJsMissing || window.__standbyBootErrors.length > 0) {
+                        var banner = document.createElement('div');
+                        banner.style.cssText = 'position:fixed;inset:20px;z-index:99999;background:rgba(12,12,18,0.95);color:#fff;border:1px solid rgba(255,120,120,0.6);border-radius:18px;padding:20px;font-family:monospace;font-size:13px;overflow:auto;display:flex;flex-direction:column;gap:12px;';
+                        var title = window.__appJsMissing
+                            ? 'BOOT ERROR: app/src/main/assets/www/app.js was not found.'
+                            : 'BOOT ERROR in app.js (prevented splash dismissal):';
+                        var bodyText = window.__standbyBootErrors.length
+                            ? window.__standbyBootErrors.join('\n')
+                            : 'Verify app.js exists in app/src/main/assets/www/app.js and initializes without errors.';
+                        banner.innerHTML =
+                            '<div style="color:#ff9d91;font-weight:700;font-size:15px;">' + title + '</div>' +
+                            '<pre style="white-space:pre-wrap;color:#e2e4ec;line-height:1.5;">' + bodyText.replace(/</g, '&lt;') + '</pre>' +
+                            '<button onclick="this.parentElement.remove()" style="align-self:flex-start;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:#222;color:#fff;">Dismiss</button>';
+                        document.body.appendChild(banner);
+                    }
+                }
+            }
+
+            setTimeout(dismissSplashWithFailsafe, 3000);
+        })();
+    </script>
+    <script src="app.js" onerror="window.__appJsMissing = true;"></script>
 </body>
-</html>
+                                                      </html>
