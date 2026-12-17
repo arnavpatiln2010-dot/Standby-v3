@@ -33,7 +33,7 @@
     SB.DEFAULT_STATE = {navigation:{activePanel:'left',leftSlide:1,rightSlide:1,panelWidthPct:92,gesturesEnabled:true,cornerSensitivity:'MEDIUM',showCornerIndicators:false,haptics:'LIGHT',animSpeed:0.4,layoutLocked:false,forceSinglePanelOnTablet:false},music:{layoutIndex:0,backgroundStyle:'EXTRACTED_COLOR_BLUR',bgBlur:'MEDIUM',artworkExpanded:false,hideTemplate:false,hidePhoto:false,showLyrics:false,showVolume:false},material:{styleId:'LIQUID_GLASS',alpha:0.36,blur:24,borderAlpha:0.55,specular:0.62,shadow:0.72,accentColor:'#C7A7FF'},clock:{layoutIndex:12,use24Hour:false,showSeconds:false,fontWeight:600,digitSpacingEm:0.02,opacity:1.0,dateFormat:'FULL'},fonts:{clock:'Space Grotesk',title:'Space Grotesk',artist:'Inter',date:'Inter',secondary:'Inter',controls:'Inter',colorClock:'#FFFFFF',colorTitle:'#FFFFFF',colorArtist:'#BFC2CC',colorDate:'#C7A7FF',colorSecondary:'#9EA3B2'},stopwatch:{layoutIndex:8},scenes:{activeSceneId:'MUSIC_SCENE',autoTimeAtmosphere:true,customScenes:[{id:'CUSTOM_1',name:'Emerald Flip Desk',musicLayout:0,clockLayout:12,swLayout:8,materialId:'EMERALD_VELVET',bgStyle:'DARK_GLASS',accent:'#A8E6CF'}]},notifications:{enabled:true,privacyMode:'ICON_ONLY',blockedPackages:[]},display:{brightness:-1,orientation:'AUTO',aodMode:false,reducedBrightness:false,reducedMotion:false,performanceMode:false,chargingGlow:true,hideRightBg:false},overviewToolbar:[{id:'settings',label:'Settings',svg:'settings'},{id:'scenes',label:'Scenes',svg:'scenes'},{id:'display',label:'Display',svg:'display'},{id:'clock',label:'Clock',svg:'clock'},{id:'notifications',label:'Alerts',svg:'alerts'},{id:'music',label:'Music',svg:'music'},{id:'timers',label:'Timers',svg:'timers'},{id:'more',label:'Materials',svg:'materials'}],spotify:{clientId:'',accessToken:'',refreshToken:'',tokenExpiry:0,codeVerifier:''}};
     SB.State = JSON.parse(JSON.stringify(SB.DEFAULT_STATE));
     SB.Playback = {connected:false,offlineMode:false,isPlaying:false,trackId:'',title:'StandBy Spatial Audio',artist:'Play Spotify (Online or Offline) · Hold Screen for Settings',album:'Ambient Edition',artworkUrl:'',progressMs:0,durationMs:210000,shuffle:false,repeatMode:'off',liked:false,deviceName:'No Active Device',queue:[],dominantColors:['#1b402d','#141e30','#231538'],lyricsTrackKey:'',syncedLyrics:[],plainLyrics:''};
-    
+
     let isOverviewOpen = false, activeSettingsId = 'appearance', ActiveNotifications = [];
     let localSw = { running:false, baseNow:0, accMs:0, lastLapMs:0, laps:[] };
     let lastSwLayout = -1, lastSwLaps = -1, lastSwRun = null, lastSwBgHidden = null;
@@ -51,7 +51,62 @@
     };
     SB.saveState = function () { try { const str = JSON.stringify(SB.State); localStorage.setItem('STANDBY_APP_STATE', str); if (window.AndroidBridge && window.AndroidBridge.saveAppState) window.AndroidBridge.saveAppState(str); } catch (e) {} };
 
-    // --- CHARGING GLOW & DOM UTILS ---
+    function getClockParts() {
+        const now = new Date();
+        let hr = now.getHours();
+        const ampm = hr >= 12 ? 'PM' : 'AM';
+        const is24 = !!SB.State.clock.use24Hour;
+        if (!is24) hr = hr % 12 || 12;
+        const hh = String(hr).padStart(2, '0');
+        const hhClean = is24 ? hh : String(hr);
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+        const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+        const dName = days[now.getDay()], mName = months[now.getMonth()], dNum = now.getDate(), yr = now.getFullYear();
+        let dLine = `${dName}, ${mName} ${dNum}, ${yr}`;
+        if (SB.State.clock.dateFormat === 'COMPACT') dLine = `${dName.slice(0, 3)} · ${dNum} ${mName.slice(0, 3)}`;
+        else if (SB.State.clock.dateFormat === 'ISO') dLine = `${yr}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
+        const sec = !!SB.State.clock.showSeconds;
+        const main = `${hhClean}:${mm}${sec ? ':' + ss : ''}`;
+        const ampmBadge = is24 ? '' : `<span style="font-size:0.26em;color:var(--accent-primary);margin-left:8px;vertical-align:baseline;letter-spacing:0.06em;">${ampm}</span>`;
+        return { now, hh, hhClean, mm, ss, ampm, is24, sec, dName, mName, dNum, yr, dLine, main, ampmBadge };
+    }
+
+    function getSwStatus() {
+        let st = { running: false, elapsedMs: 0, lastLapTotalMs: 0, laps: [] };
+        if (window.AndroidBridge && window.AndroidBridge.getStopwatchStatusJson) {
+            try { st = JSON.parse(window.AndroidBridge.getStopwatchStatusJson()); } catch (e) {}
+        } else {
+            const el = localSw.running ? localSw.accMs + (performance.now() - localSw.baseNow) : localSw.accMs;
+            st = { running: localSw.running, elapsedMs: Math.floor(el), lastLapTotalMs: localSw.lastLapMs, laps: localSw.laps };
+        }
+        return st;
+    }
+
+    function applyScene(sceneId) {
+        const st = SB.State;
+        const sc = SB.BUILTIN_SCENES.find(s => s.id === sceneId) || (st.scenes.customScenes || []).find(s => s.id === sceneId);
+        if (!sc) return;
+        st.scenes.activeSceneId = sc.id;
+        if (typeof sc.musicLayout === 'number') st.music.layoutIndex = sc.musicLayout;
+        if (typeof sc.clockLayout === 'number') st.clock.layoutIndex = sc.clockLayout;
+        if (typeof sc.swLayout === 'number') st.stopwatch.layoutIndex = sc.swLayout;
+        if (sc.materialId) {
+            const mat = SB.MATERIAL_STYLES.find(m => m.id === sc.materialId);
+            if (mat) Object.assign(st.material, { styleId: mat.id, alpha: mat.alpha, blur: mat.blur, borderAlpha: mat.border, specular: mat.spec, shadow: mat.shadow });
+        }
+        if (sc.bgStyle) st.music.backgroundStyle = sc.bgStyle;
+        if (sc.accent) st.material.accentColor = sc.accent;
+        if (typeof sc.reducedMotion === 'boolean') st.display.reducedMotion = sc.reducedMotion;
+        if (typeof sc.reducedBrightness === 'boolean') st.display.reducedBrightness = sc.reducedBrightness;
+        SB.applyVisualStyles();
+        if (SB.renderMusicPlayer) SB.renderMusicPlayer();
+        renderClockStage();
+        renderStopwatchStage(true);
+        SB.saveState();
+    }
+
     function initChargingGlowDOM() {
         if (!document.getElementById('charging-rim')) {
             const rim = document.createElement('div'); rim.id = 'charging-rim'; rim.className = 'charging-rim-overlay'; document.body.appendChild(rim);
@@ -91,13 +146,16 @@
         const sz = ({ LOW: '42px', MEDIUM: '58px', HIGH: '82px' })[n.cornerSensitivity] || '58px';
         document.querySelectorAll('.corner-zone').forEach(el => { el.style.width = sz; el.style.height = sz; el.classList.toggle('show-indicators', n.showCornerIndicators); });
         const aod = document.getElementById('aod-dim-overlay'); if (aod) aod.style.opacity = SB.State.display.aodMode ? '0.68' : (SB.State.display.reducedBrightness ? '0.42' : '0');
-        if (window.AndroidBridge) { window.AndroidBridge.setWindowBrightness(SB.State.display.brightness); window.AndroidBridge.setScreenOrientation(SB.State.display.orientation); }
+        if (window.AndroidBridge) {
+            if (window.AndroidBridge.setWindowBrightness) window.AndroidBridge.setWindowBrightness(SB.State.display.brightness);
+            if (window.AndroidBridge.setScreenOrientation) window.AndroidBridge.setScreenOrientation(SB.State.display.orientation);
+        }
         if (SB.renderLiveSettingsPreview) SB.renderLiveSettingsPreview();
     };
 
-    // --- ATMOSPHERE ENGINE ---
-    const canvas = document.getElementById('atmosphere-canvas'), ctx = canvas.getContext('2d');
-    function resizeCanvas() { canvas.width = Math.max(200, Math.floor(window.innerWidth * 0.5)); canvas.height = Math.max(200, Math.floor(window.innerHeight * 0.5)); }
+    const canvas = document.getElementById('atmosphere-canvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    function resizeCanvas() { if (!canvas) return; canvas.width = Math.max(200, Math.floor(window.innerWidth * 0.5)); canvas.height = Math.max(200, Math.floor(window.innerHeight * 0.5)); }
     window.addEventListener('resize', resizeCanvas); resizeCanvas();
 
     SB.extractColors = function (url) {
@@ -116,6 +174,7 @@
     };
 
     SB.renderAtmosphereLoop = function () {
+        if (!canvas || !ctx) return;
         const w = canvas.width, h = canvas.height; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
         if (!SB.State.display.aodMode) {
             const st = SB.State.music.backgroundStyle, cols = SB.Playback.dominantColors;
@@ -135,7 +194,8 @@
     };
 
     SB.updateTimeAtmosphere = function () {
-        const ov = document.getElementById('time-atmosphere-overlay'); if (!SB.State.scenes.autoTimeAtmosphere) { ov.style.background = 'transparent'; return; }
+        const ov = document.getElementById('time-atmosphere-overlay'); if (!ov) return;
+        if (!SB.State.scenes.autoTimeAtmosphere) { ov.style.background = 'transparent'; return; }
         const hr = new Date().getHours();
         if (hr >= 6 && hr < 11) ov.style.background = 'radial-gradient(circle at 85% 15%, rgba(232,211,166,0.07), transparent 65%)';
         else if (hr >= 11 && hr < 17) ov.style.background = 'radial-gradient(circle at 50% 10%, rgba(168,216,255,0.06), transparent 65%)';
@@ -143,7 +203,6 @@
         else ov.style.background = 'rgba(0,0,0,0.32)';
     };
 
-    // --- NAVIGATION & GESTURES ---
     function applyVerticalSlides(prefix, total, active) { for (let i=1; i<=total; i++) { const el = document.getElementById(prefix+i); if (!el) continue; el.classList.remove('slide-above', 'slide-current', 'slide-below'); el.classList.add(i<active?'slide-above':(i===active?'slide-current':'slide-below')); } }
     SB.switchNavigation = function(panel, slide) {
         if (panel) SB.State.navigation.activePanel = panel;
@@ -191,7 +250,6 @@
         root.addEventListener('mousedown', (e)=>startPress(e.clientX, e.clientY, e.target)); root.addEventListener('mousemove', (e)=>{ if(e.buttons===1) movePress(e.clientX, e.clientY); }); root.addEventListener('mouseup', (e)=>endPress(e.clientX, e.clientY, e.target));
     }
 
-    // --- MUSIC PLAYER & LYRICS ---
     SB.fetchSyncedLyrics = async function (title, artist) {
         const key = `${title}::${artist}`; if (!navigator.onLine || !title || title==='StandBy Spatial Audio' || SB.Playback.lyricsTrackKey===key) return;
         SB.Playback.lyricsTrackKey = key; SB.Playback.syncedLyrics = []; SB.Playback.plainLyrics = '';
@@ -220,7 +278,7 @@
     }
     function transportHTML(cpt=false) { const p = SB.Playback, S = SB.SVG; return `<div class="transport-row"><button class="ctrl-btn ${p.liked?'active-state':''}" data-mctrl="like">${p.liked?S.heartFill:S.heart}</button>${!cpt ? `<button class="ctrl-btn ${p.shuffle?'active-state':''}" data-mctrl="shuffle">${S.shuffle}</button>` : ''}<button class="ctrl-btn" data-mctrl="prev">${S.prev}</button><button class="ctrl-btn primary-play" data-mctrl="playpause">${p.isPlaying?S.pause:S.play}</button><button class="ctrl-btn" data-mctrl="next">${S.next}</button>${!cpt ? `<button class="ctrl-btn ${p.repeatMode!=='off'?'active-state':''}" data-mctrl="repeat">${S.repeat}</button>` : ''}<button class="ctrl-btn" data-mctrl="queue">${S.queue}</button></div>`; }
     function progressHTML() { const p = SB.Playback, pct = p.durationMs>0 ? Math.min(100, (p.progressMs/p.durationMs)*100) : 0; return `<div style="width:100%;"><div class="progress-rail" data-action="seek"><div class="progress-fill" id="live-progress-fill" style="width:${pct.toFixed(1)}%;"></div></div><div class="time-row"><span id="live-elapsed">${SB.formatTimeMs(p.progressMs)}</span><span id="live-remaining">-${SB.formatTimeMs(Math.max(0, p.durationMs - p.progressMs))}</span></div></div>`; }
-    
+
     SB.updateLiveProgressDOM = function () {
         const fill = document.getElementById('live-progress-fill'), el = document.getElementById('live-elapsed'), rem = document.getElementById('live-remaining');
         if (fill && el && rem) { const p = SB.Playback; fill.style.width = (p.durationMs>0 ? Math.min(100, (p.progressMs/p.durationMs)*100) : 0).toFixed(1)+'%'; el.textContent = SB.formatTimeMs(p.progressMs); rem.textContent = '-'+SB.formatTimeMs(Math.max(0, p.durationMs-p.progressMs)); }
@@ -291,7 +349,6 @@
         }
     };
 
-    // --- SPOTIFY OAUTH & BROWSER CLONE ---
     const REDIRECT_URI = 'standby://spotify-callback', SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-read-collaborative user-top-read user-follow-read';
     SB.startSpotifyPKCE = async function () {
         const cid = (SB.State.spotify.clientId || '').trim(); if (!cid) { if (SB.openSettings) SB.openSettings('spotify'); return; }
@@ -303,6 +360,8 @@
     window.handleSpotifyAuthCode = async function (code) {
         try { const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: SB.State.spotify.clientId.trim(), grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI, code_verifier: SB.State.spotify.codeVerifier }) }); const d = await res.json(); if (d.access_token) { SB.State.spotify.accessToken = d.access_token; if (d.refresh_token) SB.State.spotify.refreshToken = d.refresh_token; SB.State.spotify.tokenExpiry = Date.now() + ((d.expires_in || 3600) * 1000); SB.saveState(); SB.Playback.connected = true; await SB.pollSpotify(); SB.renderSpotifyBrowser(); } } catch (e) {}
     };
+    window.handleSpotifyAuthError = function () {};
+
     SB.spotifyFetch = async function (ep, opts = {}) {
         if (!navigator.onLine || !SB.State.spotify.accessToken) return null;
         try {
@@ -345,7 +404,6 @@
         else if (cmd === 'queue') { const qd = await SB.spotifyFetch('/me/player/queue'); if (qd && Array.isArray(qd.queue)) p.queue = qd.queue.map(x => ({ name: x.name, artist: (x.artists || []).map(a => a.name).join(', '), uri: x.uri })); if (SB.openTrackModal) SB.openTrackModal('queue'); }
     };
 
-    let bTab = 'home', libFilter = 'all', detailView = null, searchTimeout = null;
     SB.initBrowserTabs = function () { document.querySelectorAll('.b-nav-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.b-nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); bTab = btn.dataset.bview; detailView = null; SB.haptic(); SB.renderSpotifyBrowser(); })); };
     function playlistCount(p) { return (p.items && p.items.total) || (p.tracks && p.tracks.total) || 0; }
     function formatDur(ms) { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${s % 60 < 10 ? '0' : ''}${s % 60}`; }
@@ -405,18 +463,18 @@
             const hr = new Date().getHours(), g = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
             const [topArts, rec, feat, newRel] = await Promise.all([SB.spotifyFetch('/me/top/artists?limit=6'), SB.spotifyFetch('/me/player/recently-played?limit=10'), SB.spotifyFetch('/browse/featured-playlists?limit=10'), SB.spotifyFetch('/browse/new-releases?limit=10')]);
             const topMixes = ((topArts && topArts.items) || []).map(a => `<div class="media-card-small" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="title">${SB.escapeHtml(a.name)}</div></div>`).join('');
-            box.innerHTML = `<h3 style="font-size:20px;font-family:var(--font-title);margin-bottom:14px;letter-spacing:-0.02em;">${g}</h3><div class="media-grid-small">${topMixes}</div><h4 style="font-size:15px;margin:18px 0 10px;font-weight:700;">Recently played</h4><div class="sp-shelf">${((rec && rec.items) || []).map(r => `<div class="media-card" data-puri="${SB.escapeHtml(r.track.uri)}"><img src="${((r.track.album && r.track.album.images && r.track.album.images[0]) || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(r.track.name)}</div><div class="media-card-sub">${SB.escapeHtml(r.track.artists.map(a => a.name).join(', '))}</div></div>`).join('')}</div><h4 style="font-size:15px;margin:18px 0 10px;font-weight:700;">Made for you</h4><div class="sp-shelf">${((feat && feat.playlists && feat.playlists.items) || []).filter(Boolean).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}</div><h4 style="font-size:15px;margin:18px 0 10px;font-weight:700;">New releases</h4><div class="sp-shelf">${((newRel && newRel.albums && newRel.albums.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.id)}"><img src="${((x.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}</div>`;
+            box.innerHTML = `<h3 style="font-size:20px;font-family:var(--font-title);margin-bottom:14px;letter-spacing:-0.02em;">${g}</h3><div class="media-grid-small">${topMixes}</div><h4 style="font-size:15px;margin:18px 0 10px;font-weight:700;">Recently played</h4><div class="sp-shelf">${((rec && rec.items) || []).map(r => `<div class="media-card" data-puri="${SB.escapeHtml(r.track.uri)}"><img src="${((r.track.album && r.track.album.images && r.track.album.images[0]) || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(r.track.name)}</div><div class="media-card-sub">${SB.escapeHtml((r.track.artists || []).map(a => a.name).join(', '))}</div></div>`).join('')}</div><h4 style="font-size:15px;margin:18px 0 10px;font-weight:700;">Made for you</h4><div class="sp-shelf">${((feat && feat.playlists && feat.playlists.items) || []).filter(Boolean).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}</div><h4 style="font-size:15px;margin:18px 0 10px;font-weight:700;">New releases</h4><div class="sp-shelf">${((newRel && newRel.albums && newRel.albums.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.id)}"><img src="${((x.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}</div>`;
             bindDrillAndPlay(box);
         } else if (bTab === 'search') {
             const cats = await SB.spotifyFetch('/browse/categories?limit=20');
             const colors = ['#E13300', '#7358FF', '#1E3264', '#E8115B', '#8C1932', '#BA5D07', '#148A08', '#E1118C', '#D84000', '#777777'];
-            const catGrid = ((cats && cats.categories && cats.categories.items) || []).map((c, i) => `<div class="cat-card" style="background:${colors[i % colors.length]};"><span style="color:#FFF;">${SB.escapeHtml(c.name)}</span><img src="${(c.icons[0] || {}).url || ''}"/></div>`).join('');
+            const catGrid = ((cats && cats.categories && cats.categories.items) || []).map((c, i) => `<div class="cat-card" style="background:${colors[i % colors.length]};"><span style="color:#FFF;">${SB.escapeHtml(c.name)}</span><img src="${((c.icons || [])[0] || {}).url || ''}"/></div>`).join('');
             box.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:16px;"><input id="sp-sq" class="glass-input" style="flex:1;background:rgba(255,255,255,0.12);" placeholder="What do you want to listen to?"/></div><div id="sp-sr"><h4 style="font-size:15px;margin:0 0 10px;font-weight:700;">Browse all</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">${catGrid}</div></div>`;
             const go = async () => {
                 const q = document.getElementById('sp-sq').value.trim(); if (!q) return;
                 const d = await SB.spotifyFetch(`/search?q=${encodeURIComponent(q)}&type=track,album,artist,playlist&limit=8`);
                 const sr = document.getElementById('sp-sr');
-                sr.innerHTML = `<h4 style="font-size:15px;margin:0 0 12px;font-weight:700;">Songs</h4>${((d && d.tracks && d.tracks.items) || []).map((t) => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><img class="track-thumb" src="${((t.album.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:14px;color:#FFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(t.name)}</div><div style="font-size:12px;color:var(--color-secondary);">${(t.explicit ? '<span style="border:1px solid rgba(255,255,255,0.4);border-radius:2px;font-size:8px;padding:0 2px;margin-right:4px;">E</span>' : '')}${SB.escapeHtml(t.artists.map(a => a.name).join(', '))}</div></div><button class="lux-icon-btn" style="width:30px;height:30px;" data-quri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button></div>`).join('')}<h4 style="font-size:15px;margin:24px 0 12px;font-weight:700;">Playlists & Albums</h4><div class="sp-shelf">${((d && d.playlists && d.playlists.items) || []).filter(Boolean).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}${((d && d.albums && d.albums.items) || []).map(a => `<div class="media-card" data-open-al="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}</div><h4 style="font-size:15px;margin:24px 0 12px;font-weight:700;">Artists</h4><div class="sp-shelf">${((d && d.artists && d.artists.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}</div>`;
+                sr.innerHTML = `<h4 style="font-size:15px;margin:0 0 12px;font-weight:700;">Songs</h4>${((d && d.tracks && d.tracks.items) || []).map((t) => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><img class="track-thumb" src="${((t.album && t.album.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:14px;color:#FFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(t.name)}</div><div style="font-size:12px;color:var(--color-secondary);">${(t.explicit ? '<span style="border:1px solid rgba(255,255,255,0.4);border-radius:2px;font-size:8px;padding:0 2px;margin-right:4px;">E</span>' : '')}${SB.escapeHtml((t.artists || []).map(a => a.name).join(', '))}</div></div><button class="lux-icon-btn" style="width:30px;height:30px;" data-quri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button></div>`).join('')}<h4 style="font-size:15px;margin:24px 0 12px;font-weight:700;">Playlists & Albums</h4><div class="sp-shelf">${((d && d.playlists && d.playlists.items) || []).filter(Boolean).map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist</div></div>`).join('')}${((d && d.albums && d.albums.items) || []).map(a => `<div class="media-card" data-open-al="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Album</div></div>`).join('')}</div><h4 style="font-size:15px;margin:24px 0 12px;font-weight:700;">Artists</h4><div class="sp-shelf">${((d && d.artists && d.artists.items) || []).map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div>`).join('')}</div>`;
                 bindDrillAndPlay(sr);
             };
             document.getElementById('sp-sq').addEventListener('input', () => { clearTimeout(searchTimeout); searchTimeout = setTimeout(go, 400); });
@@ -427,7 +485,7 @@
             box.querySelectorAll('[data-lf]').forEach(c => c.addEventListener('click', () => { libFilter = c.dataset.lf; SB.renderSpotifyBrowser(); })); bindDrillAndPlay(box);
         } else if (bTab === 'queue') {
             const qd = await SB.spotifyFetch('/me/player/queue');
-            box.innerHTML = ((qd && qd.queue) || []).map((t, i) => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><span style="width:20px;font-size:13px;color:var(--color-secondary);text-align:center;">${i + 1}</span><div style="flex:1;"><div style="font-size:14px;color:#FFF;font-weight:600;">${SB.escapeHtml(t.name)}</div><div style="font-size:12px;color:var(--color-secondary);">${SB.escapeHtml(t.artists.map(a => a.name).join(', '))}</div></div></div>`).join('') || '<p style="font-size:13px;color:var(--color-secondary);padding:14px;">Queue empty.</p>';
+            box.innerHTML = ((qd && qd.queue) || []).map((t, i) => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><span style="width:20px;font-size:13px;color:var(--color-secondary);text-align:center;">${i + 1}</span><div style="flex:1;"><div style="font-size:14px;color:#FFF;font-weight:600;">${SB.escapeHtml(t.name)}</div><div style="font-size:12px;color:var(--color-secondary);">${SB.escapeHtml((t.artists || []).map(a => a.name).join(', '))}</div></div></div>`).join('') || '<p style="font-size:13px;color:var(--color-secondary);padding:14px;">Queue empty.</p>';
             bindDrillAndPlay(box);
         } else if (bTab === 'devices') {
             const dv = await SB.spotifyFetch('/me/player/devices');
@@ -436,19 +494,10 @@
         }
     };
 
-    // --- CLOCK & STOPWATCH RENDERING (Includes Flip Clock + Right BG Toggle + Layout Corner Button) ---
     function renderClockStage() {
         const stage = document.getElementById('clock-stage'); if (!stage) return;
         const idx = SB.State.clock.layoutIndex % SB.CLOCK_LAYOUTS.length; const id = (SB.CLOCK_LAYOUTS[idx] || SB.CLOCK_LAYOUTS[0]).id;
-        const now = new Date(); let hr = now.getHours(); const ampm = hr >= 12 ? 'PM' : 'AM'; const is24 = !!SB.State.clock.use24Hour; if (!is24) hr = hr % 12 || 12;
-        const hh = is24 ? String(hr).padStart(2,'0') : String(hr).padStart(2,'0'); const hhClean = is24 ? String(hr).padStart(2,'0') : String(hr);
-        const mm = String(now.getMinutes()).padStart(2,'0'), ss = String(now.getSeconds()).padStart(2,'0');
-        const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'], months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
-        const dName = days[now.getDay()], mName = months[now.getMonth()], dNum = now.getDate(), yr = now.getFullYear();
-        let dLine = `${dName}, ${mName} ${dNum}, ${yr}`; if (SB.State.clock.dateFormat==='COMPACT') dLine = `${dName.slice(0, 3)} · ${dNum} ${mName.slice(0, 3)}`; else if (SB.State.clock.dateFormat==='ISO') dLine = `${yr}-${String(now.getMonth()+1).padStart(2,'0')}-${String(dNum).padStart(2,'0')}`;
-        const main = `${hhClean}:${mm}${SB.State.clock.showSeconds ? ':' + ss : ''}`;
-        const ampmBadge = is24 ? '' : `<span style="font-size:0.26em;color:var(--accent-primary);margin-left:8px;vertical-align:baseline;letter-spacing:0.06em;">${ampm}</span>`;
-        const sec = SB.State.clock.showSeconds;
+        const { now, hh, hhClean, mm, ss, ampm, is24, sec, dName, mName, dNum, yr, dLine, main, ampmBadge } = getClockParts();
         const cornerBtn = `<button class="layout-corner-btn" data-cnext="1" title="Switch Clock Layout">${SB.SVG.layout}<span>${idx + 1}/${SB.CLOCK_LAYOUTS.length}</span></button>${rightBgBtnHTML()}`;
         let html = '';
 
@@ -492,16 +541,14 @@
 
     function renderStopwatchStage(force = false) {
         const stage = document.getElementById('stopwatch-stage'); if (!stage) return;
-        let st = { running:false, elapsedMs:0, lastLapTotalMs:0, laps:[] };
-        if (window.AndroidBridge && window.AndroidBridge.getStopwatchStatusJson) { try { st = JSON.parse(window.AndroidBridge.getStopwatchStatusJson()); } catch(e){} }
-        else { const el = localSw.running ? localSw.accMs + (performance.now() - localSw.baseNow) : localSw.accMs; st = { running: localSw.running, elapsedMs: Math.floor(el), lastLapTotalMs: localSw.lastLapMs, laps: localSw.laps }; }
-        
+        const st = getSwStatus();
+
         const idx = SB.State.stopwatch.layoutIndex % SB.STOPWATCH_LAYOUTS.length, bgH = !!SB.State.display.hideRightBg;
         const lid = (SB.STOPWATCH_LAYOUTS[idx] || SB.STOPWATCH_LAYOUTS[0]).id;
         const mainStr = SB.formatChronoMs(st.elapsedMs), lapStr = SB.formatChronoMs(Math.max(0, st.elapsedMs - st.lastLapTotalMs));
-        
+
         const parts = mainStr.split(':'); let sHH='', sMM='', sSS='', sCS='';
-        if (parts.length === 3) { sHH = parts[0]; sMM = parts[1]; const rest = parts[2].split('.'); sSS = rest[0]; sCS = rest[1]; } 
+        if (parts.length === 3) { sHH = parts[0]; sMM = parts[1]; const rest = parts[2].split('.'); sSS = rest[0]; sCS = rest[1]; }
         else { sMM = parts[0]; const rest = parts[1].split('.'); sSS = rest[0]; sCS = rest[1]; }
 
         if (!force && lastSwLayout === idx && lastSwLaps === st.laps.length && lastSwRun === st.running && lastSwBgHidden === bgH) {
@@ -514,14 +561,14 @@
         }
         lastSwLayout = idx; lastSwLaps = st.laps.length; lastSwRun = st.running; lastSwBgHidden = bgH;
         const hdr = `<button class="layout-corner-btn" data-swnext="1" title="Switch Stopwatch Face">${SB.SVG.layout}<span>${idx + 1}/${SB.STOPWATCH_LAYOUTS.length}</span></button>${rightBgBtnHTML()}`;
-        
+
         const lapsHTML = (laps) => {
             if (!laps || !laps.length) return `<div style="font-size:12px;color:var(--color-secondary);text-align:center;">No laps recorded yet</div>`;
             let best = Infinity, slow = 0; laps.forEach(l => { if (l.lapMs < best) best = l.lapMs; if (l.lapMs > slow) slow = l.lapMs; });
             return `<div style="max-height:105px;overflow-y:auto;width:100%;">${laps.slice().reverse().map(l => `<div style="display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12px;font-variant-numeric:tabular-nums;"><span>#${l.index} ${laps.length > 1 && l.lapMs === best ? '<span class="lap-badge-best">BEST</span>' : ''} ${laps.length > 1 && l.lapMs === slow ? '<span class="lap-badge-slow">SLOW</span>' : ''}</span><span>+${SB.formatChronoMs(l.lapMs)}</span><span style="color:var(--color-secondary);">${SB.formatChronoMs(l.splitMs)}</span></div>`).join('')}</div>`;
         };
-        const swCtrlsHTML = (st) => {
-            const pAct = st.running ? 'PAUSE' : (st.elapsedMs > 0 ? 'RESUME' : 'START'), pLbl = st.running ? 'Pause' : (st.elapsedMs > 0 ? 'Resume' : 'Start');
+        const swCtrlsHTML = (curSt) => {
+            const pAct = curSt.running ? 'PAUSE' : (curSt.elapsedMs > 0 ? 'RESUME' : 'START'), pLbl = curSt.running ? 'Pause' : (curSt.elapsedMs > 0 ? 'Resume' : 'Start');
             return `<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;"><button class="lux-btn lux-btn-accent" data-sw="${pAct}" style="min-width:96px;">${pLbl}</button><button class="lux-btn" data-sw="LAP">Lap</button><button class="lux-btn lux-btn-danger" data-sw="RESET">Reset</button><button class="lux-btn" data-sw="HISTORY">History ↑</button></div>`;
         };
 
@@ -552,20 +599,35 @@
         stage.innerHTML = html;
         const cb = stage.querySelector('[data-swnext]'); if (cb) cb.addEventListener('click', (e) => { e.stopPropagation(); SB.State.stopwatch.layoutIndex = (SB.State.stopwatch.layoutIndex + 1) % SB.STOPWATCH_LAYOUTS.length; SB.haptic(); renderStopwatchStage(true); SB.saveState(); });
         const rb = stage.querySelector('[data-rbg]'); if (rb) rb.addEventListener('click', toggleRightPanelBg);
-        stage.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => { if (b.dataset.sw === 'HISTORY') switchNavigation('right', 3); else { if(window.AndroidBridge && window.AndroidBridge.stopwatchAction){ window.AndroidBridge.stopwatchAction(b.dataset.sw); renderStopwatchStage(true); } else { const act = b.dataset.sw, now = performance.now(); if((act==='START'||act==='RESUME')&&!localSw.running){localSw.baseNow=now;localSw.running=true;} else if(act==='PAUSE'&&localSw.running){localSw.accMs+=(now-localSw.baseNow);localSw.running=false;} else if(act==='LAP'){const tot=Math.floor(localSw.running?localSw.accMs+(now-localSw.baseNow):localSw.accMs);localSw.laps.push({index:localSw.laps.length+1,lapMs:tot-localSw.lastLapMs,splitMs:tot});localSw.lastLapMs=tot;} else if(act==='RESET'){localSw={running:false,baseNow:0,accMs:0,lastLapMs:0,laps:[]};} renderStopwatchStage(true); } } }));
+        stage.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => {
+            if (b.dataset.sw === 'HISTORY') SB.switchNavigation('right', 3);
+            else {
+                if (window.AndroidBridge && window.AndroidBridge.stopwatchAction) {
+                    window.AndroidBridge.stopwatchAction(b.dataset.sw);
+                    renderStopwatchStage(true);
+                } else {
+                    const act = b.dataset.sw, now = performance.now();
+                    if ((act === 'START' || act === 'RESUME') && !localSw.running) { localSw.baseNow = now; localSw.running = true; }
+                    else if (act === 'PAUSE' && localSw.running) { localSw.accMs += (now - localSw.baseNow); localSw.running = false; }
+                    else if (act === 'LAP') { const tot = Math.floor(localSw.running ? localSw.accMs + (now - localSw.baseNow) : localSw.accMs); localSw.laps.push({ index: localSw.laps.length + 1, lapMs: tot - localSw.lastLapMs, splitMs: tot }); localSw.lastLapMs = tot; }
+                    else if (act === 'RESET') { localSw = { running: false, baseNow: 0, accMs: 0, lastLapMs: 0, laps: [] }; }
+                    renderStopwatchStage(true);
+                }
+            }
+        }));
     }
 
     function renderStopwatchHistory() {
-        const box = document.getElementById('stopwatch-history-stage'); let hist = [];
+        const box = document.getElementById('stopwatch-history-stage'); if (!box) return;
+        let hist = [];
         if (window.AndroidBridge && window.AndroidBridge.getStopwatchHistoryJson) { try { hist = JSON.parse(window.AndroidBridge.getStopwatchHistoryJson()); } catch (e) {} }
         box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h3 style="font-size:16px;">Saved Sessions (${hist.length})</h3><button class="lux-btn" id="bk-sw">↓ Stopwatch</button></div>` +
             (!hist.length ? `<p style="font-size:13px;color:var(--color-secondary);">Sessions over 1s are saved automatically when you press Reset.</p>`
                 : hist.map(h => `<div class="control-group"><div style="display:flex;justify-content:space-between;align-items:center;"><div><strong>${SB.formatChronoMs(h.totalMs)}</strong><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(h.date)}</div></div><button class="lux-icon-btn" data-dels="${h.id}">✕</button></div><div style="display:flex;gap:12px;font-size:11px;color:var(--accent-ice);margin-top:6px;"><span>Best: ${SB.formatChronoMs(h.bestLapMs)}</span><span>Avg: ${SB.formatChronoMs(h.avgLapMs)}</span><span>Laps: ${(h.laps || []).length}</span></div></div>`).join(''));
-        document.getElementById('bk-sw').addEventListener('click', () => switchNavigation('right', 2));
+        document.getElementById('bk-sw').addEventListener('click', () => SB.switchNavigation('right', 2));
         box.querySelectorAll('[data-dels]').forEach(b => b.addEventListener('click', () => { if (window.AndroidBridge && window.AndroidBridge.deleteStopwatchSession) window.AndroidBridge.deleteStopwatchSession(parseInt(b.dataset.dels, 10)); renderStopwatchHistory(); }));
     }
 
-    // --- 5. NOTIFICATIONS & SETTINGS ---
     window.onNativeNotificationsUpdated = (j) => { try { ActiveNotifications = JSON.parse(j || '[]'); renderAmbientNotifications(); } catch (e) {} };
     function refreshNotifications() { if (window.AndroidBridge && window.AndroidBridge.getActiveNotificationsJson) { try { ActiveNotifications = JSON.parse(window.AndroidBridge.getActiveNotificationsJson() || '[]'); } catch (e) {} } renderAmbientNotifications(); }
     function renderAmbientNotifications() {
@@ -687,7 +749,6 @@
         }
     }
 
-    // --- BOOTLOADER ---
     window.handleNativeBackPress = function () {
         if (!document.getElementById('settings-centre-modal').classList.contains('hidden')) { closeSettings(); return true; }
         if (!document.getElementById('track-detail-modal').classList.contains('hidden')) { document.getElementById('track-detail-modal').classList.add('hidden'); return true; }
@@ -696,14 +757,25 @@
     };
     window.onNativeResume = function () { refreshNotifications(); renderStopwatchStage(true); updateChargingGlow(); if (SB.pollSpotify) SB.pollSpotify(); };
 
-    document.addEventListener('DOMContentLoaded', () => {
-        SB.loadState(); initChargingGlowDOM(); SB.applyVisualStyles(); SB.updateTimeAtmosphere(); if (SB.initBrowserTabs) SB.initBrowserTabs(); setupNavigation();
-        switchNavigation(SB.State.navigation.activePanel, SB.State.navigation.activePanel === 'left' ? SB.State.navigation.leftSlide : SB.State.navigation.rightSlide);
-        if (SB.renderMusicPlayer) SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); refreshNotifications(); updateChargingGlow(); if (SB.renderAtmosphereLoop) SB.renderAtmosphereLoop(); if (SB.pollSpotify) SB.pollSpotify();
+    function bootStandBy() {
+        SB.loadState();
+        initChargingGlowDOM();
+        SB.applyVisualStyles();
+        SB.updateTimeAtmosphere();
+        if (SB.initBrowserTabs) SB.initBrowserTabs();
+        setupNavigation();
+        SB.switchNavigation(SB.State.navigation.activePanel, SB.State.navigation.activePanel === 'left' ? SB.State.navigation.leftSlide : SB.State.navigation.rightSlide);
+        if (SB.renderMusicPlayer) SB.renderMusicPlayer();
+        renderClockStage();
+        renderStopwatchStage(true);
+        refreshNotifications();
+        updateChargingGlow();
+        if (SB.renderAtmosphereLoop) SB.renderAtmosphereLoop();
+        if (SB.pollSpotify) SB.pollSpotify();
 
         setInterval(() => {
             renderClockStage();
-            if (SB.Playback.isPlaying && SB.Playback.progressMs < SB.Playback.durationMs) { SB.Playback.progressMs += 1000; if(SB.updateLiveProgressDOM) SB.updateLiveProgressDOM(); }
+            if (SB.Playback.isPlaying && SB.Playback.progressMs < SB.Playback.durationMs) { SB.Playback.progressMs += 1000; if (SB.updateLiveProgressDOM) SB.updateLiveProgressDOM(); }
         }, 1000);
         setInterval(() => { if (getSwStatus().running) renderStopwatchStage(false); }, 50);
         setInterval(() => { if (SB.pollSpotify) SB.pollSpotify(); }, 2000);
@@ -714,4 +786,11 @@
             const sp = document.getElementById('boot-splash');
             if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 650); }
         }, 900);
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootStandBy);
+    } else {
+        bootStandBy();
+    }
+})(window.SB = window.SB || {});
