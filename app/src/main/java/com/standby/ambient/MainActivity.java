@@ -6,11 +6,15 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.ConsoleMessage;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -24,6 +28,7 @@ import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final String TAG = "StandByWebView";
     private WebView webView;
     private StopwatchDatabaseHelper dbHelper;
     private StandByJavascriptBridge jsBridge;
@@ -46,6 +51,7 @@ public class MainActivity extends AppCompatActivity {
         dbHelper = new StopwatchDatabaseHelper(this);
         jsBridge = new StandByJavascriptBridge(this, dbHelper);
 
+        WebView.setWebContentsDebuggingEnabled(true);
         webView = new WebView(this);
         webView.setBackgroundColor(Color.BLACK);
         setContentView(webView);
@@ -68,6 +74,13 @@ public class MainActivity extends AppCompatActivity {
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> request.grant(request.getResources()));
             }
+
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage consoleMessage) {
+                Log.d(TAG, consoleMessage.messageLevel() + ": " + consoleMessage.message()
+                        + " (" + consoleMessage.sourceId() + ":" + consoleMessage.lineNumber() + ")");
+                return true;
+            }
         });
 
         webView.setWebViewClient(new WebViewClient() {
@@ -75,6 +88,14 @@ public class MainActivity extends AppCompatActivity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 handleSpotifyRedirectIntent(getIntent());
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request != null && error != null) {
+                    Log.e(TAG, "Resource error for " + request.getUrl() + ": " + error.getDescription());
+                }
             }
         });
 
@@ -125,6 +146,16 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        StandByNotificationService.setCallback(null);
+        if (webView != null) {
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+
     private void applyImmersiveStickyMode() {
         Window window = getWindow();
         WindowCompat.setDecorFitsSystemWindows(window, false);
@@ -156,4 +187,4 @@ public class MainActivity extends AppCompatActivity {
             super.onBackPressed();
         }
     }
-          }
+            }
