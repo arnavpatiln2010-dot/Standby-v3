@@ -130,6 +130,7 @@ public class StandByJavascriptBridge {
     @JavascriptInterface
     public String stopwatchAction(String action) {
         long nowRealtime = SystemClock.elapsedRealtime();
+        if (action == null) return getStopwatchStatusJson();
         switch (action) {
             case "START":
             case "RESUME":
@@ -206,62 +207,88 @@ public class StandByJavascriptBridge {
             obj.put("running", swRunning);
             obj.put("elapsedMs", getMonotonicElapsedMs());
             obj.put("lastLapTotalMs", swLastLapTotalMs);
-            obj.put("laps", swLaps);
+            obj.put("laps", swLaps != null ? swLaps : new JSONArray());
         } catch (Exception ignored) {}
         return obj.toString();
     }
 
     @JavascriptInterface
-    public String getStopwatchHistoryJson() { return dbHelper.getAllHistoryJson(); }
-
-    @JavascriptInterface
-    public String deleteStopwatchSession(long id) {
-        dbHelper.deleteSession(id);
-        return dbHelper.getAllHistoryJson();
+    public String getStopwatchHistoryJson() {
+        try {
+            return dbHelper.getAllHistoryJson();
+        } catch (Exception e) {
+            return "[]";
+        }
     }
 
     @JavascriptInterface
-    public void saveAppState(String jsonState) { dbHelper.saveState("GLOBAL_CONFIG", jsonState); }
+    public String deleteStopwatchSession(long id) {
+        try {
+            dbHelper.deleteSession(id);
+            return dbHelper.getAllHistoryJson();
+        } catch (Exception e) {
+            return "[]";
+        }
+    }
 
     @JavascriptInterface
-    public String loadAppState() { return dbHelper.loadState("GLOBAL_CONFIG", ""); }
+    public void saveAppState(String jsonState) {
+        try {
+            dbHelper.saveState("GLOBAL_CONFIG", jsonState != null ? jsonState : "");
+        } catch (Exception ignored) {}
+    }
+
+    @JavascriptInterface
+    public String loadAppState() {
+        try {
+            return dbHelper.loadState("GLOBAL_CONFIG", "");
+        } catch (Exception e) {
+            return "";
+        }
+    }
 
     @JavascriptInterface
     public void triggerHaptic(String intensity) {
         if ("OFF".equalsIgnoreCase(intensity)) return;
-        Vibrator v = (Vibrator) activity.getSystemService(Context.VIBRATOR_SERVICE);
-        if (v != null && v.hasVibrator()) {
-            long ms = "STRONG".equalsIgnoreCase(intensity) ? 28 : 12;
-            int amp = "STRONG".equalsIgnoreCase(intensity) ? 180 : 75;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                v.vibrate(VibrationEffect.createOneShot(ms, amp));
-            } else {
-                v.vibrate(ms);
+        try {
+            Vibrator v = (Vibrator) activity.getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) {
+                long ms = "STRONG".equalsIgnoreCase(intensity) ? 28 : 12;
+                int amp = "STRONG".equalsIgnoreCase(intensity) ? 180 : 75;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    v.vibrate(VibrationEffect.createOneShot(ms, amp));
+                } else {
+                    v.vibrate(ms);
+                }
             }
-        }
+        } catch (Exception ignored) {}
     }
 
     @JavascriptInterface
     public void setWindowBrightness(final float brightness0to1) {
         activity.runOnUiThread(() -> {
-            WindowManager.LayoutParams lp = activity.getWindow().getAttributes();
-            lp.screenBrightness = brightness0to1 < 0
-                    ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-                    : Math.max(0.02f, Math.min(1.0f, brightness0to1));
-            activity.getWindow().setAttributes(lp);
+            try {
+                WindowManager.LayoutParams lp = activity.getWindow().getAttributes();
+                lp.screenBrightness = brightness0to1 < 0
+                        ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                        : Math.max(0.02f, Math.min(1.0f, brightness0to1));
+                activity.getWindow().setAttributes(lp);
+            } catch (Exception ignored) {}
         });
     }
 
     @JavascriptInterface
     public void setScreenOrientation(final String mode) {
         activity.runOnUiThread(() -> {
-            if ("LANDSCAPE".equalsIgnoreCase(mode)) {
-                activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-            } else if ("PORTRAIT".equalsIgnoreCase(mode)) {
-                activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
-            } else {
-                activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-            }
+            try {
+                if ("LANDSCAPE".equalsIgnoreCase(mode)) {
+                    activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                } else if ("PORTRAIT".equalsIgnoreCase(mode)) {
+                    activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+                } else {
+                    activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                }
+            } catch (Exception ignored) {}
         });
     }
 
@@ -275,28 +302,41 @@ public class StandByJavascriptBridge {
             int scale = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, -1) : 100;
             int status = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_STATUS, -1) : -1;
             boolean isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
-            int pct = (level > 0 && scale > 0) ? (level * 100 / scale) : 100;
+            int pct = (level >= 0 && scale > 0) ? (level * 100 / scale) : 100;
             obj.put("percentage", pct);
             obj.put("isCharging", isCharging);
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            try {
+                obj.put("percentage", 100);
+                obj.put("isCharging", false);
+            } catch (Exception ignored2) {}
+        }
         return obj.toString();
     }
 
     @JavascriptInterface
     public boolean isNotificationAccessGranted() {
-        String enabled = Settings.Secure.getString(activity.getContentResolver(), "enabled_notification_listeners");
-        return enabled != null && enabled.contains(activity.getPackageName());
+        try {
+            String enabled = Settings.Secure.getString(activity.getContentResolver(), "enabled_notification_listeners");
+            return enabled != null && enabled.contains(activity.getPackageName());
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @JavascriptInterface
     public void openNotificationAccessSettings() {
-        Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        activity.startActivity(intent);
+        try {
+            Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(intent);
+        } catch (Exception ignored) {}
     }
 
     @JavascriptInterface
-    public String getActiveNotificationsJson() { return StandByNotificationService.getCurrentNotificationsJson(); }
+    public String getActiveNotificationsJson() {
+        return StandByNotificationService.getCurrentNotificationsJson();
+    }
 
     @JavascriptInterface
     public void openExternalAuthUrl(String url) {
@@ -305,8 +345,10 @@ public class StandByJavascriptBridge {
                 CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder().build();
                 customTabsIntent.launchUrl(activity, Uri.parse(url));
             } catch (Exception e) {
-                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                activity.startActivity(browserIntent);
+                try {
+                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    activity.startActivity(browserIntent);
+                } catch (Exception ignored) {}
             }
         });
     }
