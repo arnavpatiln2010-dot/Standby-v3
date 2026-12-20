@@ -5,9 +5,9 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
-import android.content.pm.PackageManager;
-import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Build;
@@ -71,84 +71,39 @@ public class StandByJavascriptBridge {
                 .apply();
     }
 
-    // --- ALEXA & ECHO DOT NATIVE BRIDGE ---
+    // --- SENSORS, WEB REMOTE & SMART ALERTS ---
     @JavascriptInterface
-    public boolean isAlexaIntegrationEnabled() {
-        return StandByNotificationService.isAlexaEnabled(activity);
+    public void configureSensors(boolean airWave, boolean deskTap, boolean autoNight, boolean flipFaceDown) {
+        activity.configureSensors(airWave, deskTap, autoNight, flipFaceDown);
     }
 
     @JavascriptInterface
-    public void setAlexaIntegrationEnabled(boolean enabled) {
-        StandByNotificationService.setAlexaEnabled(activity, enabled);
+    public String startWebRemote() {
+        return activity.startWebRemote();
     }
 
     @JavascriptInterface
-    public String getConnectedAudioOutputJson() {
-        JSONObject out = new JSONObject();
+    public void stopWebRemote() {
+        activity.stopWebRemote();
+    }
+
+    @JavascriptInterface
+    public String getWebRemoteUrl() {
+        return activity.getWebRemoteUrl();
+    }
+
+    @JavascriptInterface
+    public boolean dismissNotification(String key) {
+        return StandByNotificationService.dismissNotificationByKey(key);
+    }
+
+    @JavascriptInterface
+    public void playChimeTone() {
         try {
-            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
-            boolean isBluetooth = false;
-            boolean isEchoDot = false;
-            String deviceName = "Phone Speaker";
-
-            if (am != null) {
-                AudioDeviceInfo[] devices = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS);
-                for (AudioDeviceInfo dev : devices) {
-                    int type = dev.getType();
-                    boolean bt = (type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO);
-                    if (!bt && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        bt = (type == AudioDeviceInfo.TYPE_BLE_HEADSET || type == AudioDeviceInfo.TYPE_BLE_SPEAKER);
-                    }
-                    if (bt) {
-                        isBluetooth = true;
-                        CharSequence name = dev.getProductName();
-                        if (name != null && name.length() > 0) {
-                            deviceName = name.toString();
-                            String lower = deviceName.toLowerCase(Locale.US);
-                            if (lower.contains("echo") || lower.contains("alexa") || lower.contains("dot")) {
-                                isEchoDot = true;
-                            }
-                        } else {
-                            deviceName = "Bluetooth Speaker";
-                        }
-                        if (isEchoDot) break;
-                    }
-                }
-            }
-            out.put("isBluetooth", isBluetooth);
-            out.put("isEchoDot", isEchoDot);
-            out.put("deviceName", deviceName);
-        } catch (Exception e) {
-            try {
-                out.put("isBluetooth", false);
-                out.put("isEchoDot", false);
-                out.put("deviceName", "Phone Speaker");
-            } catch (Exception ignored) {}
-        }
-        return out.toString();
-    }
-
-    @JavascriptInterface
-    public void openBluetoothSettings() {
-        try {
-            Intent intent = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            activity.startActivity(intent);
+            Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            Ringtone r = RingtoneManager.getRingtone(activity, uri);
+            if (r != null) r.play();
         } catch (Exception ignored) {}
-    }
-
-    @JavascriptInterface
-    public boolean launchAlexaApp() {
-        try {
-            PackageManager pm = activity.getPackageManager();
-            Intent launch = pm.getLaunchIntentForPackage(StandByNotificationService.ALEXA_PACKAGE);
-            if (launch != null) {
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                activity.startActivity(launch);
-                return true;
-            }
-        } catch (Exception ignored) {}
-        return false;
     }
 
     @JavascriptInterface
@@ -367,12 +322,34 @@ public class StandByJavascriptBridge {
             int level = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) : 100;
             int scale = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, -1) : 100;
             int status = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_STATUS, -1) : -1;
+            int tempTenths = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 300) : 300;
+            int voltageMv = batteryStatus != null ? batteryStatus.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 4000) : 4000;
             boolean isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
             int pct = (level >= 0 && scale > 0) ? (level * 100 / scale) : 100;
+
+            int currentMa = 0;
+            BatteryManager bm = (BatteryManager) activity.getSystemService(Context.BATTERY_SERVICE);
+            if (bm != null) {
+                long raw = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
+                long absRaw = Math.abs(raw);
+                currentMa = absRaw > 20000 ? (int) (absRaw / 1000L) : (int) absRaw;
+            }
+            double watts = Math.round(((currentMa / 1000.0) * (voltageMv / 1000.0)) * 10.0) / 10.0;
+
             obj.put("percentage", pct);
             obj.put("isCharging", isCharging);
+            obj.put("tempC", Math.round((tempTenths / 10.0) * 10.0) / 10.0);
+            obj.put("voltageMv", voltageMv);
+            obj.put("currentMa", currentMa);
+            obj.put("watts", watts);
         } catch (Exception ignored) {
-            try { obj.put("percentage", 100); obj.put("isCharging", false); } catch (Exception ignored2) {}
+            try {
+                obj.put("percentage", 100);
+                obj.put("isCharging", false);
+                obj.put("tempC", 30.0);
+                obj.put("currentMa", 0);
+                obj.put("watts", 0.0);
+            } catch (Exception ignored2) {}
         }
         return obj.toString();
     }
