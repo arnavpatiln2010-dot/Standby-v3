@@ -3,6 +3,7 @@ package com.standby.ambient;
 import android.app.Notification;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -21,8 +22,13 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.util.List;
+import java.util.Locale;
 
 public class StandByNotificationService extends NotificationListenerService {
+
+    public static final String ALEXA_PACKAGE = "com.amazon.dee.app";
+    public static final String PREFS_ALEXA = "standby_alexa_prefs";
+    public static final String KEY_ALEXA_ENABLED = "alexa_enabled";
 
     private static StandByNotificationService instance;
     private static String lastArtKey = "";
@@ -30,33 +36,75 @@ public class StandByNotificationService extends NotificationListenerService {
 
     public interface NotificationCallback {
         void onNotificationsUpdated(String jsonArray);
+        void onAlexaCommand(String command);
     }
 
     private static NotificationCallback callback;
-    public static void setCallback(NotificationCallback cb) { callback = cb; }
+
+    public static void setCallback(NotificationCallback cb) {
+        callback = cb;
+    }
+
+    public static boolean isAlexaEnabled(Context ctx) {
+        if (ctx == null) return true;
+        SharedPreferences prefs = ctx.getSharedPreferences(PREFS_ALEXA, Context.MODE_PRIVATE);
+        return prefs.getBoolean(KEY_ALEXA_ENABLED, true);
+    }
 
     @Override
-    public void onCreate() { super.onCreate(); instance = this; }
+    public void onCreate() {
+        super.onCreate();
+        instance = this;
+    }
 
     @Override
-    public void onDestroy() { super.onDestroy(); instance = null; }
+    public void onDestroy() {
+        super.onDestroy();
+        instance = null;
+    }
 
     @Override
-    public void onNotificationPosted(StatusBarNotification sbn) { broadcastActiveNotifications(); }
+    public void onNotificationPosted(StatusBarNotification sbn) {
+        if (sbn != null && ALEXA_PACKAGE.equals(sbn.getPackageName()) && isAlexaEnabled(this)) {
+            Notification n = sbn.getNotification();
+            if (n != null && n.extras != null) {
+                CharSequence csText = n.extras.getCharSequence(Notification.EXTRA_TEXT);
+                CharSequence csBig = n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
+                String text = csBig != null ? csBig.toString().trim()
+                        : (csText != null ? csText.toString().trim() : "");
+                if (text.toLowerCase(Locale.US).startsWith("@standby ")) {
+                    String cmd = text.substring(9).trim();
+                    try {
+                        cancelNotification(sbn.getKey());
+                    } catch (Exception ignored) {}
+                    if (callback != null && !cmd.isEmpty()) {
+                        callback.onAlexaCommand(cmd);
+                    }
+                    return;
+                }
+            }
+        }
+        broadcastActiveNotifications();
+    }
 
     @Override
-    public void onNotificationRemoved(StatusBarNotification sbn) { broadcastActiveNotifications(); }
+    public void onNotificationRemoved(StatusBarNotification sbn) {
+        broadcastActiveNotifications();
+    }
 
     public static String getCurrentNotificationsJson() {
         return instance == null ? "[]" : instance.buildNotificationsJson();
     }
 
     private void broadcastActiveNotifications() {
-        if (callback != null) callback.onNotificationsUpdated(buildNotificationsJson());
+        if (callback != null) {
+            callback.onNotificationsUpdated(buildNotificationsJson());
+        }
     }
 
     private String buildNotificationsJson() {
         JSONArray arr = new JSONArray();
+        boolean alexaOn = isAlexaEnabled(this);
         try {
             StatusBarNotification[] active = getActiveNotifications();
             if (active == null) return "[]";
@@ -71,6 +119,12 @@ public class StandByNotificationService extends NotificationListenerService {
                         ? extras.getCharSequence(Notification.EXTRA_TITLE).toString() : "";
                 String text = extras != null && extras.getCharSequence(Notification.EXTRA_TEXT) != null
                         ? extras.getCharSequence(Notification.EXTRA_TEXT).toString() : "";
+
+                if (alexaOn && ALEXA_PACKAGE.equals(sbn.getPackageName())
+                        && text.trim().toLowerCase(Locale.US).startsWith("@standby ")) {
+                    continue;
+                }
+
                 String appName = sbn.getPackageName();
                 try {
                     ApplicationInfo ai = pm.getApplicationInfo(sbn.getPackageName(), 0);
@@ -84,14 +138,16 @@ public class StandByNotificationService extends NotificationListenerService {
                 obj.put("title", title);
                 obj.put("text", text);
                 obj.put("postTime", sbn.getPostTime());
+                obj.put("isAlexa", alexaOn && ALEXA_PACKAGE.equals(sbn.getPackageName()));
                 arr.put(obj);
                 if (++count >= 15) break;
             }
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         return arr.toString();
     }
 
-    // --- 100% OFFLINE SPOTIFY & LOCAL MEDIA SESSION ENGINE ---
     private static MediaController findActiveMediaController() {
         if (instance == null) return null;
         try {
