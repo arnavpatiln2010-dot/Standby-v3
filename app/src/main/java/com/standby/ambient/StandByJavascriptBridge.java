@@ -35,7 +35,6 @@ public class StandByJavascriptBridge {
     private final MainActivity activity;
     private final StopwatchDatabaseHelper dbHelper;
     private final SharedPreferences prefs;
-    private final SharedPreferences alexaPrefs;
 
     private boolean swRunning = false;
     private long swBaseElapsedRealtime = 0L;
@@ -47,7 +46,6 @@ public class StandByJavascriptBridge {
         this.activity = activity;
         this.dbHelper = dbHelper;
         this.prefs = activity.getSharedPreferences("standby_monotonic_sw", Context.MODE_PRIVATE);
-        this.alexaPrefs = activity.getSharedPreferences(StandByNotificationService.PREFS_ALEXA, Context.MODE_PRIVATE);
         restoreStopwatchState();
     }
 
@@ -73,38 +71,21 @@ public class StandByJavascriptBridge {
                 .apply();
     }
 
-    @JavascriptInterface
-    public String sha256Base64Url(String input) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(input.getBytes(StandardCharsets.UTF_8));
-            return Base64.encodeToString(hash, Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP);
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
-    // --- MASTER ALEXA INTEGRATION & ECHO DOT BRIDGE ---
-    @JavascriptInterface
-    public void setAlexaIntegrationEnabled(boolean enabled) {
-        alexaPrefs.edit().putBoolean(StandByNotificationService.KEY_ALEXA_ENABLED, enabled).apply();
-    }
-
+    // --- ALEXA & ECHO DOT NATIVE BRIDGE ---
     @JavascriptInterface
     public boolean isAlexaIntegrationEnabled() {
-        return alexaPrefs.getBoolean(StandByNotificationService.KEY_ALEXA_ENABLED, true);
+        return StandByNotificationService.isAlexaEnabled(activity);
+    }
+
+    @JavascriptInterface
+    public void setAlexaIntegrationEnabled(boolean enabled) {
+        StandByNotificationService.setAlexaEnabled(activity, enabled);
     }
 
     @JavascriptInterface
     public String getConnectedAudioOutputJson() {
         JSONObject out = new JSONObject();
         try {
-            if (!isAlexaEnabledInternal()) {
-                out.put("isBluetooth", false);
-                out.put("isEchoDot", false);
-                out.put("deviceName", "Phone Speaker");
-                return out.toString();
-            }
             AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
             boolean isBluetooth = false;
             boolean isEchoDot = false;
@@ -114,7 +95,11 @@ public class StandByJavascriptBridge {
                 AudioDeviceInfo[] devices = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS);
                 for (AudioDeviceInfo dev : devices) {
                     int type = dev.getType();
-                    if (type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || type == AudioDeviceInfo.TYPE_BLE_HEADSET) {
+                    boolean bt = (type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO);
+                    if (!bt && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        bt = (type == AudioDeviceInfo.TYPE_BLE_HEADSET || type == AudioDeviceInfo.TYPE_BLE_SPEAKER);
+                    }
+                    if (bt) {
                         isBluetooth = true;
                         CharSequence name = dev.getProductName();
                         if (name != null && name.length() > 0) {
@@ -126,7 +111,7 @@ public class StandByJavascriptBridge {
                         } else {
                             deviceName = "Bluetooth Speaker";
                         }
-                        break;
+                        if (isEchoDot) break;
                     }
                 }
             }
@@ -141,10 +126,6 @@ public class StandByJavascriptBridge {
             } catch (Exception ignored) {}
         }
         return out.toString();
-    }
-
-    private boolean isAlexaEnabledInternal() {
-        return alexaPrefs.getBoolean(StandByNotificationService.KEY_ALEXA_ENABLED, true);
     }
 
     @JavascriptInterface
@@ -168,6 +149,17 @@ public class StandByJavascriptBridge {
             }
         } catch (Exception ignored) {}
         return false;
+    }
+
+    @JavascriptInterface
+    public String sha256Base64Url(String input) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(input.getBytes(StandardCharsets.UTF_8));
+            return Base64.encodeToString(hash, Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     @JavascriptInterface
@@ -300,11 +292,7 @@ public class StandByJavascriptBridge {
 
     @JavascriptInterface
     public String getStopwatchHistoryJson() {
-        try {
-            return dbHelper.getAllHistoryJson();
-        } catch (Exception e) {
-            return "[]";
-        }
+        try { return dbHelper.getAllHistoryJson(); } catch (Exception e) { return "[]"; }
     }
 
     @JavascriptInterface
@@ -312,25 +300,17 @@ public class StandByJavascriptBridge {
         try {
             dbHelper.deleteSession(id);
             return dbHelper.getAllHistoryJson();
-        } catch (Exception e) {
-            return "[]";
-        }
+        } catch (Exception e) { return "[]"; }
     }
 
     @JavascriptInterface
     public void saveAppState(String jsonState) {
-        try {
-            dbHelper.saveState("GLOBAL_CONFIG", jsonState != null ? jsonState : "");
-        } catch (Exception ignored) {}
+        try { dbHelper.saveState("GLOBAL_CONFIG", jsonState != null ? jsonState : ""); } catch (Exception ignored) {}
     }
 
     @JavascriptInterface
     public String loadAppState() {
-        try {
-            return dbHelper.loadState("GLOBAL_CONFIG", "");
-        } catch (Exception e) {
-            return "";
-        }
+        try { return dbHelper.loadState("GLOBAL_CONFIG", ""); } catch (Exception e) { return ""; }
     }
 
     @JavascriptInterface
@@ -392,10 +372,7 @@ public class StandByJavascriptBridge {
             obj.put("percentage", pct);
             obj.put("isCharging", isCharging);
         } catch (Exception ignored) {
-            try {
-                obj.put("percentage", 100);
-                obj.put("isCharging", false);
-            } catch (Exception ignored2) {}
+            try { obj.put("percentage", 100); obj.put("isCharging", false); } catch (Exception ignored2) {}
         }
         return obj.toString();
     }
@@ -405,9 +382,7 @@ public class StandByJavascriptBridge {
         try {
             String enabled = Settings.Secure.getString(activity.getContentResolver(), "enabled_notification_listeners");
             return enabled != null && enabled.contains(activity.getPackageName());
-        } catch (Exception e) {
-            return false;
-        }
+        } catch (Exception e) { return false; }
     }
 
     @JavascriptInterface
