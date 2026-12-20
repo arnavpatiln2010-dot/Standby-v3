@@ -12,7 +12,7 @@
     </noscript>
     <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="mat-LIQUID_GLASS ui-layout-ORIGINAL">
+<body class="mat-LIQUID_GLASS layout-ORIGINAL">
     <!-- Boot Splash -->
     <div id="boot-splash">
         <img src="standby_logo.png" alt="StandBy" class="splash-logo" />
@@ -25,14 +25,12 @@
     <div id="time-atmosphere-overlay"></div>
     <div id="aod-dim-overlay"></div>
 
-    <!-- Charging & Alexa Cyan Rim Glows -->
+    <!-- Charging & Alexa Rim Overlays -->
     <div id="charging-rim" class="charging-rim-overlay"></div>
     <div id="alexa-rim" class="alexa-rim-overlay"></div>
     <div id="charging-pill" class="charging-badge-pill hidden"></div>
-    <div id="alexa-echo-pill" class="alexa-echo-pill hidden"></div>
-
-    <!-- Dynamic Capsule / Voice Confirmation Toast -->
-    <div id="dynamic-capsule" class="dynamic-capsule glass-surface hidden"></div>
+    <div id="dynamic-capsule" class="dynamic-capsule hidden"></div>
+    <div id="standby-toast" class="standby-toast hidden"></div>
 
     <!-- 4 Corner Zones -->
     <div id="corner-tl" class="corner-zone top-left"></div>
@@ -40,12 +38,14 @@
     <div id="corner-tr" class="corner-zone top-right"></div>
     <div id="corner-br" class="corner-zone bottom-right"></div>
 
+    <!-- Adaptive Whole-App Layout Chrome -->
+    <header id="layout-top-bar" class="layout-top-bar glass-surface hidden"></header>
+    <aside id="layout-left-rail" class="layout-left-rail glass-surface hidden"></aside>
+    <aside id="layout-right-rail" class="layout-right-rail glass-surface hidden"></aside>
+    <footer id="layout-bottom-dock" class="layout-bottom-dock glass-surface hidden"></footer>
+
     <!-- Main Spatial Viewport -->
     <div id="spatial-root">
-        <!-- Adaptive Layout Chrome (Hidden in Original Layout #0) -->
-        <header id="top-masthead" class="top-masthead glass-surface"></header>
-        <aside id="cockpit-rail" class="cockpit-rail glass-surface"></aside>
-
         <div id="workspace-container">
             <section id="left-panel" class="spatial-panel active-panel">
                 <div class="vertical-slide-viewport">
@@ -55,23 +55,14 @@
                     <div id="left-slide-2" class="panel-slide slide-below">
                         <div class="browser-shell glass-surface">
                             <div id="spotify-browser-content" class="browser-content"></div>
-                            <!-- Screenshot-Exact Split Bottom Floating Dock -->
-                            <div class="sp-floating-dock">
-                                <nav class="sp-bottom-nav glass-surface">
-                                    <button class="b-nav-btn active" data-bview="home">
-                                        <span class="b-nav-ico">⌂</span><span>Home</span>
-                                    </button>
-                                    <button class="b-nav-btn" data-bview="search">
-                                        <span class="b-nav-ico">⌕</span><span>Search</span>
-                                    </button>
-                                    <button class="b-nav-btn" data-bview="library">
-                                        <span class="b-nav-ico">▤</span><span>Your Library</span>
-                                    </button>
-                                    <button class="b-nav-btn" data-bview="create">
-                                        <span class="b-nav-ico">＋</span><span>Create</span>
-                                    </button>
+                            <div class="sp-floating-bottom-bar">
+                                <nav class="sp-nav-pill">
+                                    <button class="b-nav-btn active" data-bview="home">Home</button>
+                                    <button class="b-nav-btn" data-bview="search">Search</button>
+                                    <button class="b-nav-btn" data-bview="library">Your Library</button>
+                                    <button class="b-nav-btn" data-bview="create">Create</button>
                                 </nav>
-                                <div id="spotify-mini-player" class="mini-now-playing hidden"></div>
+                                <div id="spotify-mini-player" class="sp-mini-pill hidden"></div>
                             </div>
                         </div>
                     </div>
@@ -92,16 +83,10 @@
                     </div>
                 </div>
             </section>
-
-            <!-- Adaptive 4th / Echo / Telemetry Card (Active only in Bento/Console/Quad/Masthead layouts) -->
-            <section id="echo-bento-card" class="echo-bento-card glass-surface"></section>
         </div>
-
-        <button id="pip-swap-btn" class="pip-swap-btn lux-btn hidden">⇄ Swap</button>
-        <nav id="bottom-dock" class="bottom-dock glass-surface"></nav>
     </div>
 
-    <!-- Track / Context / Action Sheet Modals -->
+    <!-- Track Telemetry / Queue Modal -->
     <div id="track-detail-modal" class="modal-backdrop hidden">
         <div class="modal-card glass-surface">
             <div class="modal-header">
@@ -112,6 +97,12 @@
         </div>
     </div>
 
+    <!-- Spotify 3-Dot Action Sheet / Devices / Playlist Picker -->
+    <div id="sp-sheet-backdrop" class="modal-backdrop hidden">
+        <div id="sp-sheet-card" class="sp-sheet-card glass-surface"></div>
+    </div>
+
+    <!-- Global Overview HUD -->
     <div id="global-overview-hud" class="overview-hud hidden">
         <div class="overview-top-bar">
             <span class="overview-chip">GLOBAL OVERVIEW · STANDBY</span>
@@ -120,6 +111,7 @@
         <div id="overview-toolbar" class="overview-toolbar glass-surface"></div>
     </div>
 
+    <!-- Settings Studio -->
     <div id="settings-centre-modal" class="settings-backdrop hidden">
         <div class="settings-window glass-surface">
             <aside class="settings-sidebar" id="settings-sidebar"></aside>
@@ -147,35 +139,32 @@
             window.__appJsMissing = false;
             function recordBootError(msg) { window.__standbyBootErrors.push(String(msg)); }
             window.addEventListener('error', function (ev) {
-                var detail = (ev && ev.message) ? (ev.message + ' (' + (ev.filename || 'unknown') + ':' + (ev.lineno || 0) + ')') : 'Unknown script error';
-                recordBootError(detail);
+                recordBootError((ev && ev.message) ? (ev.message + ' (' + (ev.filename || 'unknown') + ':' + (ev.lineno || 0) + ')') : 'Unknown script error');
             });
             window.addEventListener('unhandledrejection', function (ev) {
-                var reason = ev && ev.reason ? (ev.reason.stack || ev.reason.message || String(ev.reason)) : 'Unhandled promise rejection';
-                recordBootError(reason);
+                recordBootError(ev && ev.reason ? (ev.reason.stack || ev.reason.message || String(ev.reason)) : 'Unhandled promise rejection');
             });
-            function dismissSplashWithFailsafe() {
+            setTimeout(function () {
                 var splash = document.getElementById('boot-splash');
                 if (!splash) return;
                 var style = window.getComputedStyle(splash);
-                var stillVisible = !splash.classList.contains('hidden') && style.display !== 'none' && style.opacity !== '0';
-                if (stillVisible) {
+                if (!splash.classList.contains('hidden') && style.display !== 'none' && style.opacity !== '0') {
                     splash.style.opacity = '0';
                     splash.style.pointerEvents = 'none';
                     setTimeout(function () { if (splash) splash.style.display = 'none'; }, 600);
                     if (window.__appJsMissing || window.__standbyBootErrors.length > 0) {
                         var banner = document.createElement('div');
                         banner.style.cssText = 'position:fixed;inset:20px;z-index:99999;background:rgba(12,12,18,0.95);color:#fff;border:1px solid rgba(255,120,120,0.6);border-radius:18px;padding:20px;font-family:monospace;font-size:13px;overflow:auto;display:flex;flex-direction:column;gap:12px;';
-                        var title = window.__appJsMissing ? 'BOOT ERROR: app/src/main/assets/www/app.js was not found.' : 'BOOT ERROR in app.js:';
-                        var bodyText = window.__standbyBootErrors.length ? window.__standbyBootErrors.join('\n') : 'Verify app.js initializes cleanly.';
-                        banner.innerHTML = '<div style="color:#ff9d91;font-weight:700;font-size:15px;">' + title + '</div><pre style="white-space:pre-wrap;color:#e2e4ec;line-height:1.5;">' + bodyText.replace(/</g, '&lt;') + '</pre><button onclick="this.parentElement.remove()" style="align-self:flex-start;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:#222;color:#fff;">Dismiss</button>';
+                        banner.innerHTML = '<div style="color:#ff9d91;font-weight:700;font-size:15px;">' + (window.__appJsMissing ? 'BOOT ERROR: app.js missing.' : 'BOOT ERROR:') + '</div><pre style="white-space:pre-wrap;color:#e2e4ec;">' + window.__standbyBootErrors.join('\n').replace(/</g, '&lt;') + '</pre><button onclick="this.parentElement.remove()" style="align-self:flex-start;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:#222;color:#fff;">Dismiss</button>';
                         document.body.appendChild(banner);
                     }
                 }
-            }
-            setTimeout(dismissSplashWithFailsafe, 3000);
+            }, 3000);
         })();
     </script>
+    <script src="workspace-layouts.js"></script>
+    <script src="spotify-ui.js"></script>
+    <script src="alexa-voice.js"></script>
     <script src="app.js" onerror="window.__appJsMissing = true;"></script>
 </body>
 </html>
