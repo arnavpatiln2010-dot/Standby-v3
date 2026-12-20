@@ -141,9 +141,9 @@
         notifications: { enabled: true, privacyMode: 'ICON_ONLY', blockedPackages: [] },
         display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, chargingGlow: true, hideRightBg: false, livingEffect: 'OFF', oledOrbit: true, chargeAlarmPct: 0 },
         overviewToolbar: [
-            { id: 'workspace', label: 'Layouts', svg: 'layout' }, { id: 'companion', label: 'Companion', svg: 'scenes' },
-            { id: 'pomodoro', label: 'Pomodoro', svg: 'timers' }, { id: 'living_fx', label: 'FX/Sens', svg: 'display' },
-            { id: 'remote_desk', label: 'Remote', svg: 'queue' }, { id: 'clock', label: 'Clock', svg: 'clock' },
+            { id: 'guide', label: 'Guide', svg: 'alerts' }, { id: 'workspace', label: 'Layouts', svg: 'layout' },
+            { id: 'companion', label: 'Companion', svg: 'scenes' }, { id: 'pomodoro', label: 'Pomodoro', svg: 'timers' },
+            { id: 'living_fx', label: 'FX/Sens', svg: 'display' }, { id: 'clock', label: 'Clock', svg: 'clock' },
             { id: 'music', label: 'Music', svg: 'music' }, { id: 'settings', label: 'Settings', svg: 'settings' }
         ],
         spotify: { clientId: '', accessToken: '', refreshToken: '', tokenExpiry: 0, codeVerifier: '' }
@@ -151,7 +151,7 @@
     SB.State = JSON.parse(JSON.stringify(SB.DEFAULT_STATE));
     SB.Playback = { connected: false, offlineMode: false, isPlaying: false, trackId: '', trackUri: '', title: 'StandBy Spatial Audio', artist: 'Play Spotify (Online or Offline) · Hold Screen for Settings', album: 'Ambient Edition', artworkUrl: '', progressMs: 0, durationMs: 210000, shuffle: false, repeatMode: 'off', liked: false, deviceName: 'No Active Device', queue: [], dominantColors: ['#1b402d', '#141e30', '#231538'], lyricsTrackKey: '', syncedLyrics: [], plainLyrics: '' };
 
-    let isOverviewOpen = false, activeSettingsId = 'workspace', ActiveNotifications = [], lastNotifId = '';
+    let isOverviewOpen = false, activeSettingsId = 'guide', ActiveNotifications = [], lastNotifId = '';
     let localSw = { running: false, baseNow: 0, accMs: 0, lastLapMs: 0, laps: [] };
     let lastSwLayout = -1, lastSwLaps = -1, lastSwRun = null, lastSwBgHidden = null;
     let bgArtImg = null, bgPhase = 0;
@@ -660,6 +660,7 @@
     };
 
     const SECTIONS = [
+        { id: 'guide', t: 'Quick Guide' },
         { id: 'workspace', t: 'Workspace Layouts (16)' }, { id: 'companion', t: 'Desk Companions (8)' },
         { id: 'living_fx', t: 'Effects, Weather & Sensors' }, { id: 'focus_alarm', t: 'Pomodoro, Alarm & Sleep' },
         { id: 'remote_desk', t: 'Web Remote & Timetable' }, { id: 'appearance', t: 'Appearance & Backgrounds' },
@@ -678,7 +679,7 @@
         el.querySelectorAll('[data-cp]').forEach(i => i.addEventListener('input', () => set(i.dataset.cp, i.value)));
     }
 
-    SB.openSettings = function (id = 'workspace') { activeSettingsId = id; document.getElementById('settings-centre-modal').classList.remove('hidden'); renderSettingsUI(); };
+    SB.openSettings = function (id = 'guide') { activeSettingsId = id; document.getElementById('settings-centre-modal').classList.remove('hidden'); renderSettingsUI(); };
     function closeSettings() { document.getElementById('settings-centre-modal').classList.add('hidden'); SB.saveState(); }
 
     function renderSettingsUI() {
@@ -688,7 +689,9 @@
         SB.renderLiveSettingsPreview();
         const body = document.getElementById('settings-section-body'), st = SB.State;
 
-        if (activeSettingsId === 'workspace') {
+        if (activeSettingsId === 'guide' && SB.renderQuickGuide) {
+            SB.renderQuickGuide(body);
+        } else if (activeSettingsId === 'workspace') {
             const curWs = (st.workspace && st.workspace.layoutId) || 'ORIGINAL';
             body.innerHTML = `${curWs === 'FULLSCREEN_PIP' ? `<div class="control-group"><div class="control-row"><span>Full-Screen Primary View</span><button class="lux-btn lux-btn-accent" id="ws-pip-swap">Swap Primary ↔ PiP</button></div></div>` : ''}<div class="studio-grid">${(SB.WORKSPACE_LAYOUTS || []).map((l, i) => `<div class="studio-card ${curWs === l.id ? 'selected' : ''}" data-wsl="${l.id}"><small style="color:var(--accent-primary);">#${i}</small><div style="font-weight:600;margin:3px 0;">${l.name}</div><small style="color:var(--color-secondary);">${l.desc}</small></div>`).join('')}</div>`;
             body.querySelectorAll('[data-wsl]').forEach(c => c.onclick = () => { SB.setWorkspaceLayout(c.dataset.wsl); renderSettingsUI(); });
