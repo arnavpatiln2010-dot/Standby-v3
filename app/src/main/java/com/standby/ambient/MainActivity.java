@@ -99,12 +99,27 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        StandByNotificationService.setCallback(jsonArray -> runOnUiThread(() -> {
-            if (webView != null) {
-                String escaped = JSONObject.quote(jsonArray);
-                webView.evaluateJavascript("window.onNativeNotificationsUpdated && window.onNativeNotificationsUpdated(" + escaped + ");", null);
+        StandByNotificationService.setCallback(new StandByNotificationService.NotificationCallback() {
+            @Override
+            public void onNotificationsUpdated(String jsonArray) {
+                runOnUiThread(() -> {
+                    if (webView != null) {
+                        String escaped = JSONObject.quote(jsonArray);
+                        webView.evaluateJavascript("window.onNativeNotificationsUpdated && window.onNativeNotificationsUpdated(" + escaped + ");", null);
+                    }
+                });
             }
-        }));
+
+            @Override
+            public void onAlexaCommand(String command) {
+                runOnUiThread(() -> {
+                    if (webView != null) {
+                        String escaped = JSONObject.quote(command);
+                        webView.evaluateJavascript("window.onAlexaCommand && window.onAlexaCommand(" + escaped + ");", null);
+                    }
+                });
+            }
+        });
 
         webView.loadUrl("file:///android_asset/www/index.html");
     }
@@ -187,4 +202,4 @@ public class MainActivity extends AppCompatActivity {
             super.onBackPressed();
         }
     }
-            }
+}
