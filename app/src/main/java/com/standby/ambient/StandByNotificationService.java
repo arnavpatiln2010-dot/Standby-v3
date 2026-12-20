@@ -27,8 +27,8 @@ import java.util.Locale;
 public class StandByNotificationService extends NotificationListenerService {
 
     public static final String ALEXA_PACKAGE = "com.amazon.dee.app";
-    public static final String PREFS_ALEXA = "standby_alexa_prefs";
-    public static final String KEY_ALEXA_ENABLED = "alexa_enabled";
+    private static final String PREFS_ALEXA = "standby_alexa_prefs";
+    private static final String KEY_ALEXA_ENABLED = "alexa_enabled";
 
     private static StandByNotificationService instance;
     private static String lastArtKey = "";
@@ -40,28 +40,26 @@ public class StandByNotificationService extends NotificationListenerService {
     }
 
     private static NotificationCallback callback;
-
-    public static void setCallback(NotificationCallback cb) {
-        callback = cb;
-    }
+    public static void setCallback(NotificationCallback cb) { callback = cb; }
 
     public static boolean isAlexaEnabled(Context ctx) {
         if (ctx == null) return true;
-        SharedPreferences prefs = ctx.getSharedPreferences(PREFS_ALEXA, Context.MODE_PRIVATE);
-        return prefs.getBoolean(KEY_ALEXA_ENABLED, true);
+        SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(PREFS_ALEXA, Context.MODE_PRIVATE);
+        return sp.getBoolean(KEY_ALEXA_ENABLED, true);
+    }
+
+    public static void setAlexaEnabled(Context ctx, boolean enabled) {
+        if (ctx == null) return;
+        SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(PREFS_ALEXA, Context.MODE_PRIVATE);
+        sp.edit().putBoolean(KEY_ALEXA_ENABLED, enabled).apply();
+        if (instance != null) instance.broadcastActiveNotifications();
     }
 
     @Override
-    public void onCreate() {
-        super.onCreate();
-        instance = this;
-    }
+    public void onCreate() { super.onCreate(); instance = this; }
 
     @Override
-    public void onDestroy() {
-        super.onDestroy();
-        instance = null;
-    }
+    public void onDestroy() { super.onDestroy(); instance = null; }
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
@@ -69,14 +67,14 @@ public class StandByNotificationService extends NotificationListenerService {
             Notification n = sbn.getNotification();
             if (n != null && n.extras != null) {
                 CharSequence csText = n.extras.getCharSequence(Notification.EXTRA_TEXT);
-                CharSequence csBig = n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
-                String text = csBig != null ? csBig.toString().trim()
-                        : (csText != null ? csText.toString().trim() : "");
-                if (text.toLowerCase(Locale.US).startsWith("@standby ")) {
-                    String cmd = text.substring(9).trim();
-                    try {
-                        cancelNotification(sbn.getKey());
-                    } catch (Exception ignored) {}
+                CharSequence csTitle = n.extras.getCharSequence(Notification.EXTRA_TITLE);
+                String text = csText != null ? csText.toString().trim() : "";
+                String title = csTitle != null ? csTitle.toString().trim() : "";
+                String payload = text.toLowerCase(Locale.US).startsWith("@standby ") ? text
+                        : (title.toLowerCase(Locale.US).startsWith("@standby ") ? title : "");
+                if (!payload.isEmpty()) {
+                    String cmd = payload.substring(9).trim();
+                    try { cancelNotification(sbn.getKey()); } catch (Exception ignored) {}
                     if (callback != null && !cmd.isEmpty()) {
                         callback.onAlexaCommand(cmd);
                     }
@@ -88,27 +86,23 @@ public class StandByNotificationService extends NotificationListenerService {
     }
 
     @Override
-    public void onNotificationRemoved(StatusBarNotification sbn) {
-        broadcastActiveNotifications();
-    }
+    public void onNotificationRemoved(StatusBarNotification sbn) { broadcastActiveNotifications(); }
 
     public static String getCurrentNotificationsJson() {
         return instance == null ? "[]" : instance.buildNotificationsJson();
     }
 
     private void broadcastActiveNotifications() {
-        if (callback != null) {
-            callback.onNotificationsUpdated(buildNotificationsJson());
-        }
+        if (callback != null) callback.onNotificationsUpdated(buildNotificationsJson());
     }
 
     private String buildNotificationsJson() {
         JSONArray arr = new JSONArray();
-        boolean alexaOn = isAlexaEnabled(this);
         try {
             StatusBarNotification[] active = getActiveNotifications();
             if (active == null) return "[]";
             PackageManager pm = getPackageManager();
+            boolean alexaOn = isAlexaEnabled(this);
             int count = 0;
             for (StatusBarNotification sbn : active) {
                 if (sbn.isOngoing()) continue;
@@ -119,12 +113,6 @@ public class StandByNotificationService extends NotificationListenerService {
                         ? extras.getCharSequence(Notification.EXTRA_TITLE).toString() : "";
                 String text = extras != null && extras.getCharSequence(Notification.EXTRA_TEXT) != null
                         ? extras.getCharSequence(Notification.EXTRA_TEXT).toString() : "";
-
-                if (alexaOn && ALEXA_PACKAGE.equals(sbn.getPackageName())
-                        && text.trim().toLowerCase(Locale.US).startsWith("@standby ")) {
-                    continue;
-                }
-
                 String appName = sbn.getPackageName();
                 try {
                     ApplicationInfo ai = pm.getApplicationInfo(sbn.getPackageName(), 0);
@@ -137,14 +125,12 @@ public class StandByNotificationService extends NotificationListenerService {
                 obj.put("appName", appName);
                 obj.put("title", title);
                 obj.put("text", text);
-                obj.put("postTime", sbn.getPostTime());
                 obj.put("isAlexa", alexaOn && ALEXA_PACKAGE.equals(sbn.getPackageName()));
+                obj.put("postTime", sbn.getPostTime());
                 arr.put(obj);
                 if (++count >= 15) break;
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        } catch (Exception e) { e.printStackTrace(); }
         return arr.toString();
     }
 
