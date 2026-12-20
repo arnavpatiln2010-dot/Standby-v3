@@ -32,6 +32,8 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private StopwatchDatabaseHelper dbHelper;
     private StandByJavascriptBridge jsBridge;
+    private StandBySensorManager sensorManager;
+    private StandByWebRemoteServer webRemoteServer;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -50,6 +52,16 @@ public class MainActivity extends AppCompatActivity {
 
         dbHelper = new StopwatchDatabaseHelper(this);
         jsBridge = new StandByJavascriptBridge(this, dbHelper);
+        sensorManager = new StandBySensorManager(this, (eventType, val) -> runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript("window.onNativeSensorEvent && window.onNativeSensorEvent(" + JSONObject.quote(eventType) + ", " + val + ");", null);
+            }
+        }));
+        webRemoteServer = new StandByWebRemoteServer((action, payload) -> runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript("window.onWebRemoteCommand && window.onWebRemoteCommand(" + JSONObject.quote(action) + ", " + JSONObject.quote(payload) + ");", null);
+            }
+        }));
 
         WebView.setWebContentsDebuggingEnabled(true);
         webView = new WebView(this);
@@ -99,29 +111,38 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        StandByNotificationService.setCallback(new StandByNotificationService.NotificationCallback() {
-            @Override
-            public void onNotificationsUpdated(String jsonArray) {
-                runOnUiThread(() -> {
-                    if (webView != null) {
-                        String escaped = JSONObject.quote(jsonArray);
-                        webView.evaluateJavascript("window.onNativeNotificationsUpdated && window.onNativeNotificationsUpdated(" + escaped + ");", null);
-                    }
-                });
+        StandByNotificationService.setCallback(jsonArray -> runOnUiThread(() -> {
+            if (webView != null) {
+                String escaped = JSONObject.quote(jsonArray);
+                webView.evaluateJavascript("window.onNativeNotificationsUpdated && window.onNativeNotificationsUpdated(" + escaped + ");", null);
             }
-
-            @Override
-            public void onAlexaCommand(String command) {
-                runOnUiThread(() -> {
-                    if (webView != null) {
-                        String escaped = JSONObject.quote(command);
-                        webView.evaluateJavascript("window.onAlexaCommand && window.onAlexaCommand(" + escaped + ", 'notification');", null);
-                    }
-                });
-            }
-        });
+        }));
 
         webView.loadUrl("file:///android_asset/www/index.html");
+    }
+
+    public void configureSensors(boolean airWave, boolean deskTap, boolean autoNight, boolean flipFaceDown) {
+        runOnUiThread(() -> {
+            if (sensorManager != null) {
+                sensorManager.configure(airWave, deskTap, autoNight, flipFaceDown);
+            }
+        });
+    }
+
+    public String startWebRemote() {
+        if (webRemoteServer != null) {
+            webRemoteServer.start();
+            return webRemoteServer.getServerUrl();
+        }
+        return "";
+    }
+
+    public void stopWebRemote() {
+        if (webRemoteServer != null) webRemoteServer.stop();
+    }
+
+    public String getWebRemoteUrl() {
+        return (webRemoteServer != null && webRemoteServer.isRunning()) ? webRemoteServer.getServerUrl() : "";
     }
 
     @Override
@@ -156,14 +177,23 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         applyImmersiveStickyMode();
+        if (sensorManager != null) sensorManager.start();
         if (webView != null) {
             webView.evaluateJavascript("window.onNativeResume && window.onNativeResume();", null);
         }
     }
 
     @Override
+    protected void onPause() {
+        if (sensorManager != null) sensorManager.stop();
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
         StandByNotificationService.setCallback(null);
+        if (sensorManager != null) sensorManager.stop();
+        if (webRemoteServer != null) webRemoteServer.stop();
         if (webView != null) {
             webView.destroy();
             webView = null;
