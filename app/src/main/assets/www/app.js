@@ -124,7 +124,13 @@
 
     SB.DEFAULT_STATE = {
         workspace: { layoutId: 'ORIGINAL', pipPrimary: 'left' },
-        alexa: { enabled: true, wsUrl: '', roomCode: 'standby' },
+        companion: { id: 'dragon' },
+        sensors: { airWave: true, deskTap: false, autoNight: false, flipFaceDown: false },
+        weather: { city: 'Mumbai', lat: 19.076, lon: 72.8777, lastCity: '' },
+        alarm: { enabled: false, time: '07:00' },
+        ambientSounds: { rain: 0, brown: 0, crackle: 0, ocean: 0 },
+        webRemote: { enabled: false },
+        desk: { stickyNote: '', timetable: [], flashcards: [] },
         navigation: { activePanel: 'left', leftSlide: 1, rightSlide: 1, panelWidthPct: 92, gesturesEnabled: true, cornerSensitivity: 'MEDIUM', showCornerIndicators: false, haptics: 'LIGHT', animSpeed: 0.4, layoutLocked: false, forceSinglePanelOnTablet: false },
         music: { layoutIndex: 0, backgroundStyle: 'EXTRACTED_COLOR_BLUR', bgBlur: 'MEDIUM', artworkExpanded: false, hideTemplate: false, hidePhoto: false, showLyrics: false, showVolume: false },
         material: { styleId: 'LIQUID_GLASS', alpha: 0.36, blur: 24, borderAlpha: 0.55, specular: 0.62, shadow: 0.72, accentColor: '#C7A7FF' },
@@ -133,14 +139,19 @@
         stopwatch: { layoutIndex: 8 },
         scenes: { activeSceneId: 'MUSIC_SCENE', autoTimeAtmosphere: true, customScenes: [{ id: 'CUSTOM_1', name: 'Emerald Flip Desk', musicLayout: 0, clockLayout: 12, swLayout: 8, materialId: 'EMERALD_VELVET', bgStyle: 'DARK_GLASS', accent: '#A8E6CF' }] },
         notifications: { enabled: true, privacyMode: 'ICON_ONLY', blockedPackages: [] },
-        display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, chargingGlow: true, hideRightBg: false },
-        overviewToolbar: [{ id: 'settings', label: 'Settings', svg: 'settings' }, { id: 'workspace', label: 'Layouts', svg: 'layout' }, { id: 'alexa', label: 'Alexa', svg: 'vol' }, { id: 'scenes', label: 'Scenes', svg: 'scenes' }, { id: 'clock', label: 'Clock', svg: 'clock' }, { id: 'music', label: 'Music', svg: 'music' }, { id: 'timers', label: 'Timers', svg: 'timers' }, { id: 'material', label: 'Materials', svg: 'materials' }],
+        display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, chargingGlow: true, hideRightBg: false, livingEffect: 'OFF', oledOrbit: true, chargeAlarmPct: 0 },
+        overviewToolbar: [
+            { id: 'workspace', label: 'Layouts', svg: 'layout' }, { id: 'companion', label: 'Companion', svg: 'scenes' },
+            { id: 'pomodoro', label: 'Pomodoro', svg: 'timers' }, { id: 'living_fx', label: 'FX/Sens', svg: 'display' },
+            { id: 'remote_desk', label: 'Remote', svg: 'queue' }, { id: 'clock', label: 'Clock', svg: 'clock' },
+            { id: 'music', label: 'Music', svg: 'music' }, { id: 'settings', label: 'Settings', svg: 'settings' }
+        ],
         spotify: { clientId: '', accessToken: '', refreshToken: '', tokenExpiry: 0, codeVerifier: '' }
     };
     SB.State = JSON.parse(JSON.stringify(SB.DEFAULT_STATE));
     SB.Playback = { connected: false, offlineMode: false, isPlaying: false, trackId: '', trackUri: '', title: 'StandBy Spatial Audio', artist: 'Play Spotify (Online or Offline) · Hold Screen for Settings', album: 'Ambient Edition', artworkUrl: '', progressMs: 0, durationMs: 210000, shuffle: false, repeatMode: 'off', liked: false, deviceName: 'No Active Device', queue: [], dominantColors: ['#1b402d', '#141e30', '#231538'], lyricsTrackKey: '', syncedLyrics: [], plainLyrics: '' };
 
-    let isOverviewOpen = false, activeSettingsId = 'appearance', ActiveNotifications = [];
+    let isOverviewOpen = false, activeSettingsId = 'workspace', ActiveNotifications = [], lastNotifId = '';
     let localSw = { running: false, baseNow: 0, accMs: 0, lastLapMs: 0, laps: [] };
     let lastSwLayout = -1, lastSwLaps = -1, lastSwRun = null, lastSwBgHidden = null;
     let bgArtImg = null, bgPhase = 0;
@@ -148,10 +159,8 @@
     SB.escapeHtml = (s) => (s === null || s === undefined) ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     SB.deepMerge = function (t, s) {
         for (const k of Object.keys(s)) {
-            if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) {
-                if (!t[k]) t[k] = {};
-                SB.deepMerge(t[k], s[k]);
-            } else t[k] = s[k];
+            if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) { if (!t[k]) t[k] = {}; SB.deepMerge(t[k], s[k]); }
+            else t[k] = s[k];
         }
         return t;
     };
@@ -170,22 +179,15 @@
         } catch (e) {}
     };
     SB.saveState = function () {
-        try {
-            const str = JSON.stringify(SB.State);
-            localStorage.setItem('STANDBY_APP_STATE', str);
-            if (window.AndroidBridge && window.AndroidBridge.saveAppState) window.AndroidBridge.saveAppState(str);
-        } catch (e) {}
+        try { const str = JSON.stringify(SB.State); localStorage.setItem('STANDBY_APP_STATE', str); if (window.AndroidBridge && window.AndroidBridge.saveAppState) window.AndroidBridge.saveAppState(str); } catch (e) {}
     };
 
     function getClockParts() {
-        const now = new Date();
-        let hr = now.getHours();
+        const now = new Date(); let hr = now.getHours();
         const ampm = hr >= 12 ? 'PM' : 'AM', is24 = !!SB.State.clock.use24Hour;
         if (!is24) hr = hr % 12 || 12;
-        const hh = String(hr).padStart(2, '0'), hhClean = is24 ? hh : String(hr);
-        const mm = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
-        const days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
-        const months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+        const hh = String(hr).padStart(2, '0'), hhClean = is24 ? hh : String(hr), mm = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
+        const days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'], months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
         const dName = days[now.getDay()], mName = months[now.getMonth()], dNum = now.getDate(), yr = now.getFullYear();
         let dLine = `${dName}, ${mName} ${dNum}, ${yr}`;
         if (SB.State.clock.dateFormat === 'COMPACT') dLine = `${dName.slice(0, 3)} · ${dNum} ${mName.slice(0, 3)}`;
@@ -197,12 +199,8 @@
 
     function getSwStatus() {
         let st = { running: false, elapsedMs: 0, lastLapTotalMs: 0, laps: [] };
-        if (window.AndroidBridge && window.AndroidBridge.getStopwatchStatusJson) {
-            try { st = JSON.parse(window.AndroidBridge.getStopwatchStatusJson()); } catch (e) {}
-        } else {
-            const el = localSw.running ? localSw.accMs + (performance.now() - localSw.baseNow) : localSw.accMs;
-            st = { running: localSw.running, elapsedMs: Math.floor(el), lastLapTotalMs: localSw.lastLapMs, laps: localSw.laps };
-        }
+        if (window.AndroidBridge && window.AndroidBridge.getStopwatchStatusJson) { try { st = JSON.parse(window.AndroidBridge.getStopwatchStatusJson()); } catch (e) {} }
+        else { const el = localSw.running ? localSw.accMs + (performance.now() - localSw.baseNow) : localSw.accMs; st = { running: localSw.running, elapsedMs: Math.floor(el), lastLapTotalMs: localSw.lastLapMs, laps: localSw.laps }; }
         return st;
     }
 
@@ -213,10 +211,7 @@
         if (typeof sc.musicLayout === 'number') st.music.layoutIndex = sc.musicLayout;
         if (typeof sc.clockLayout === 'number') st.clock.layoutIndex = sc.clockLayout;
         if (typeof sc.swLayout === 'number') st.stopwatch.layoutIndex = sc.swLayout;
-        if (sc.materialId) {
-            const mat = SB.MATERIAL_STYLES.find(m => m.id === sc.materialId);
-            if (mat) Object.assign(st.material, { styleId: mat.id, alpha: mat.alpha, blur: mat.blur, borderAlpha: mat.border, specular: mat.spec, shadow: mat.shadow });
-        }
+        if (sc.materialId) { const mat = SB.MATERIAL_STYLES.find(m => m.id === sc.materialId); if (mat) Object.assign(st.material, { styleId: mat.id, alpha: mat.alpha, blur: mat.blur, borderAlpha: mat.border, specular: mat.spec, shadow: mat.shadow }); }
         if (sc.bgStyle) st.music.backgroundStyle = sc.bgStyle;
         if (sc.accent) st.material.accentColor = sc.accent;
         if (typeof sc.reducedMotion === 'boolean') st.display.reducedMotion = sc.reducedMotion;
@@ -224,65 +219,32 @@
         SB.applyVisualStyles(); SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); SB.saveState();
     }
 
-    function initChargingGlowDOM() {
-        if (!document.getElementById('charging-rim')) {
-            const rim = document.createElement('div'); rim.id = 'charging-rim'; rim.className = 'charging-rim-overlay'; document.body.appendChild(rim);
-            const pill = document.createElement('div'); pill.id = 'charging-pill'; pill.className = 'charging-badge-pill hidden'; document.body.appendChild(pill);
-        }
-    }
     function updateChargingGlow() {
-        const rim = document.getElementById('charging-rim'), pill = document.getElementById('charging-pill');
-        if (!rim || !pill) return;
-        let batt = { percentage: 100, isCharging: false };
-        if (window.AndroidBridge && window.AndroidBridge.getDeviceBatteryJson) { try { batt = JSON.parse(window.AndroidBridge.getDeviceBatteryJson()); } catch (e) {} }
+        const rim = document.getElementById('charging-rim'), pill = document.getElementById('charging-pill'); if (!rim || !pill) return;
+        const batt = SB.BatteryInfo || { percentage: 100, isCharging: false };
         const show = !!(batt.isCharging && SB.State.display.chargingGlow);
-        rim.classList.toggle('active', show); pill.classList.toggle('hidden', !show);
-        if (show) pill.innerHTML = `<span>⚡</span><span>${batt.percentage}% · CHARGING</span>`;
+        if (show) document.documentElement.style.setProperty('--edge-color', 'rgba(96,239,160,0.48)');
+        rim.classList.toggle('active', show); pill.classList.add('hidden');
     }
     function toggleRightPanelBg(e) { if (e) e.stopPropagation(); SB.State.display.hideRightBg = !SB.State.display.hideRightBg; SB.haptic(); SB.applyVisualStyles(); renderClockStage(); renderStopwatchStage(true); SB.saveState(); }
     function rightBgBtnHTML() { return `<div class="right-util-bar"><button class="lux-icon-btn ${SB.State.display.hideRightBg ? 'active-state' : ''}" data-rbg="1" title="Hide Card Background">${SB.SVG.bgToggle}</button></div>`; }
 
     SB.applyVisualStyles = function () {
         const r = document.documentElement, m = SB.State.material, f = SB.State.fonts, c = SB.State.clock, n = SB.State.navigation;
-        r.style.setProperty('--mat-bg-alpha', m.alpha);
-        r.style.setProperty('--mat-blur', (SB.State.display.performanceMode ? Math.min(8, m.blur) : m.blur) + 'px');
-        r.style.setProperty('--mat-border-alpha', m.borderAlpha);
-        r.style.setProperty('--mat-specular', m.specular);
-        r.style.setProperty('--mat-shadow', m.shadow);
-        r.style.setProperty('--accent-primary', m.accentColor);
-        r.style.setProperty('--anim-speed', (SB.State.display.reducedMotion ? 0.05 : n.animSpeed) + 's');
-        r.style.setProperty('--panel-width-pct', n.panelWidthPct + '%');
-        r.style.setProperty('--font-clock', `'${f.clock}', sans-serif`);
-        r.style.setProperty('--font-title', `'${f.title}', sans-serif`);
-        r.style.setProperty('--font-artist', `'${f.artist}', sans-serif`);
-        r.style.setProperty('--font-date', `'${f.date}', sans-serif`);
-        r.style.setProperty('--font-secondary', `'${f.secondary}', sans-serif`);
-        r.style.setProperty('--font-controls', `'${f.controls}', sans-serif`);
-        r.style.setProperty('--color-clock', f.colorClock);
-        r.style.setProperty('--color-title', f.colorTitle);
-        r.style.setProperty('--color-artist', f.colorArtist);
-        r.style.setProperty('--color-date', f.colorDate);
-        r.style.setProperty('--color-secondary', f.colorSecondary);
-        r.style.setProperty('--clock-weight', c.fontWeight);
-        r.style.setProperty('--clock-spacing', c.digitSpacingEm + 'em');
-        r.style.setProperty('--clock-opacity', c.opacity);
-
-        SB.MATERIAL_STYLES.forEach(ms => document.body.classList.remove('mat-' + ms.id));
-        document.body.classList.add('mat-' + (m.styleId || 'LIQUID_GLASS'));
-        document.body.classList.toggle('reduced-motion', SB.State.display.reducedMotion);
-        document.body.classList.toggle('force-single-panel', n.forceSinglePanelOnTablet);
-        const rp = document.getElementById('right-panel');
-        if (rp) rp.classList.toggle('frameless-right', !!SB.State.display.hideRightBg);
-
+        r.style.setProperty('--mat-bg-alpha', m.alpha); r.style.setProperty('--mat-blur', (SB.State.display.performanceMode ? Math.min(8, m.blur) : m.blur) + 'px');
+        r.style.setProperty('--mat-border-alpha', m.borderAlpha); r.style.setProperty('--mat-specular', m.specular); r.style.setProperty('--mat-shadow', m.shadow); r.style.setProperty('--accent-primary', m.accentColor);
+        r.style.setProperty('--anim-speed', (SB.State.display.reducedMotion ? 0.05 : n.animSpeed) + 's'); r.style.setProperty('--panel-width-pct', n.panelWidthPct + '%');
+        r.style.setProperty('--font-clock', `'${f.clock}', sans-serif`); r.style.setProperty('--font-title', `'${f.title}', sans-serif`); r.style.setProperty('--font-artist', `'${f.artist}', sans-serif`); r.style.setProperty('--font-date', `'${f.date}', sans-serif`); r.style.setProperty('--font-secondary', `'${f.secondary}', sans-serif`); r.style.setProperty('--font-controls', `'${f.controls}', sans-serif`);
+        r.style.setProperty('--color-clock', f.colorClock); r.style.setProperty('--color-title', f.colorTitle); r.style.setProperty('--color-artist', f.colorArtist); r.style.setProperty('--color-date', f.colorDate); r.style.setProperty('--color-secondary', f.colorSecondary);
+        r.style.setProperty('--clock-weight', c.fontWeight); r.style.setProperty('--clock-spacing', c.digitSpacingEm + 'em'); r.style.setProperty('--clock-opacity', c.opacity);
+        SB.MATERIAL_STYLES.forEach(ms => document.body.classList.remove('mat-' + ms.id)); document.body.classList.add('mat-' + (m.styleId || 'LIQUID_GLASS'));
+        document.body.classList.toggle('reduced-motion', SB.State.display.reducedMotion); document.body.classList.toggle('force-single-panel', n.forceSinglePanelOnTablet);
+        const rp = document.getElementById('right-panel'); if (rp) rp.classList.toggle('frameless-right', !!SB.State.display.hideRightBg);
         const tex = document.getElementById('texture-overlay');
-        if (tex) {
-            tex.className = `bg-${SB.State.music.backgroundStyle}`;
-            tex.classList.toggle('active', ['TEXTURED_WASHI', 'GRID_BLUEPRINT', 'CANVAS_PAINT', 'CRUMPLED_KRAFT', 'VELVET_NOISE', 'NEON_GRID', 'FROSTED_GRAIN', 'SILK_RIPPLE', 'CARBON_MESH', 'OBSIDIAN_SLATE'].includes(SB.State.music.backgroundStyle));
-        }
+        if (tex) { tex.className = `bg-${SB.State.music.backgroundStyle}`; tex.classList.toggle('active', ['TEXTURED_WASHI', 'GRID_BLUEPRINT', 'CANVAS_PAINT', 'CRUMPLED_KRAFT', 'VELVET_NOISE', 'NEON_GRID', 'FROSTED_GRAIN', 'SILK_RIPPLE', 'CARBON_MESH', 'OBSIDIAN_SLATE'].includes(SB.State.music.backgroundStyle)); }
         const sz = ({ LOW: '42px', MEDIUM: '58px', HIGH: '82px' })[n.cornerSensitivity] || '58px';
         document.querySelectorAll('.corner-zone').forEach(el => { el.style.width = sz; el.style.height = sz; el.classList.toggle('show-indicators', n.showCornerIndicators); });
-        const aod = document.getElementById('aod-dim-overlay');
-        if (aod) aod.style.opacity = SB.State.display.aodMode ? '0.68' : (SB.State.display.reducedBrightness ? '0.42' : '0');
+        const aod = document.getElementById('aod-dim-overlay'); if (aod) aod.style.opacity = SB.State.display.aodMode ? '0.68' : (SB.State.display.reducedBrightness ? '0.42' : '0');
         if (window.AndroidBridge) {
             if (window.AndroidBridge.setWindowBrightness) window.AndroidBridge.setWindowBrightness(SB.State.display.brightness);
             if (window.AndroidBridge.setScreenOrientation) window.AndroidBridge.setScreenOrientation(SB.State.display.orientation);
@@ -300,16 +262,13 @@
         img.onload = function () {
             bgArtImg = img;
             try {
-                const sc = document.createElement('canvas'); sc.width = 20; sc.height = 20;
-                const sctx = sc.getContext('2d'); sctx.drawImage(img, 0, 0, 20, 20);
-                const d = sctx.getImageData(0, 0, 20, 20).data;
+                const sc = document.createElement('canvas'); sc.width = 20; sc.height = 20; const sctx = sc.getContext('2d'); sctx.drawImage(img, 0, 0, 20, 20); const d = sctx.getImageData(0, 0, 20, 20).data;
                 const bks = [{ r: 0, g: 0, b: 0, c: 0 }, { r: 0, g: 0, b: 0, c: 0 }, { r: 0, g: 0, b: 0, c: 0 }];
                 for (let i = 0; i < d.length; i += 16) { const idx = (i / 16) % 3; bks[idx].r += d[i]; bks[idx].g += d[i + 1]; bks[idx].b += d[i + 2]; bks[idx].c++; }
                 SB.Playback.dominantColors = bks.map(b => b.c ? `rgb(${Math.floor(b.r / b.c * 0.55)},${Math.floor(b.g / b.c * 0.55)},${Math.floor(b.b / b.c * 0.55)})` : '#1a1230');
                 const b0 = bks[0]; if (b0.c) document.documentElement.style.setProperty('--art-glow', `rgba(${Math.floor(b0.r / b0.c)},${Math.floor(b0.g / b0.c)},${Math.floor(b0.b / b0.c)},0.45)`);
             } catch (e) {}
-        };
-        img.src = url;
+        }; img.src = url;
     };
 
     SB.renderAtmosphereLoop = function () {
@@ -319,22 +278,17 @@
         if (!SB.State.display.aodMode && lid !== 'AMOLED_STEALTH') {
             const st = (lid === 'CINEMA_AMBIENT') ? 'ARTWORK_BLUR' : SB.State.music.backgroundStyle, cols = SB.Playback.dominantColors;
             bgPhase += (SB.Playback.isPlaying && !SB.State.display.reducedMotion) ? 0.009 : 0.0018;
-            if (st === 'ARTWORK_BLUR' && bgArtImg) {
-                ctx.save(); const bmap = { LOW: '12px', MEDIUM: '26px', HIGH: '48px' };
-                ctx.filter = `blur(${bmap[SB.State.music.bgBlur] || '26px'}) brightness(0.38) saturate(150%)`;
-                ctx.drawImage(bgArtImg, -w * 0.1, -h * 0.1, w * 1.2, h * 1.2); ctx.restore();
-            } else if (st === 'DARK_GLASS') {
-                const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#040407'); g.addColorStop(0.5, '#0c0c15'); g.addColorStop(1, '#020204');
-                ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            } else {
+            if (st === 'ARTWORK_BLUR' && bgArtImg) { ctx.save(); const bmap = { LOW: '12px', MEDIUM: '26px', HIGH: '48px' }; ctx.filter = `blur(${bmap[SB.State.music.bgBlur] || '26px'}) brightness(0.38) saturate(150%)`; ctx.drawImage(bgArtImg, -w * 0.1, -h * 0.1, w * 1.2, h * 1.2); ctx.restore(); }
+            else if (st === 'DARK_GLASS') { const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#040407'); g.addColorStop(0.5, '#0c0c15'); g.addColorStop(1, '#020204'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
+            else {
                 const count = st === 'DREAMY_DIFFUSION' ? 3 : 2;
                 for (let i = 0; i < count; i++) {
                     const x = w * (0.5 + Math.sin(bgPhase + i * 2.1) * 0.32), y = h * (0.5 + Math.cos(bgPhase * 0.8 + i * 1.8) * 0.28);
                     const g = ctx.createRadialGradient(x, y, 8, x, y, w * 0.78);
-                    g.addColorStop(0, cols[i % cols.length]); g.addColorStop(1, 'transparent');
-                    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+                    g.addColorStop(0, cols[i % cols.length]); g.addColorStop(1, 'transparent'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
                 }
             }
+            if (SB.drawLivingCanvasEffects) SB.drawLivingCanvasEffects(ctx, w, h);
         }
         if (!SB.State.display.performanceMode) requestAnimationFrame(SB.renderAtmosphereLoop); else setTimeout(SB.renderAtmosphereLoop, 250);
     };
@@ -359,13 +313,14 @@
     SB.switchNavigation = function (panel, slide) {
         if (panel) SB.State.navigation.activePanel = panel;
         if (panel === 'left' && slide) SB.State.navigation.leftSlide = Math.max(1, Math.min(2, slide));
-        if (panel === 'right' && slide) SB.State.navigation.rightSlide = Math.max(1, Math.min(3, slide));
+        if (panel === 'right' && slide) SB.State.navigation.rightSlide = Math.max(1, Math.min(4, slide));
         const lp = document.getElementById('left-panel'), rp = document.getElementById('right-panel');
         if (lp) lp.classList.toggle('active-panel', SB.State.navigation.activePanel === 'left');
         if (rp) rp.classList.toggle('active-panel', SB.State.navigation.activePanel === 'right');
         applyVerticalSlides('left-slide-', 2, SB.State.navigation.leftSlide);
-        applyVerticalSlides('right-slide-', 3, SB.State.navigation.rightSlide);
-        if (SB.State.navigation.rightSlide === 3) renderStopwatchHistory();
+        applyVerticalSlides('right-slide-', 4, SB.State.navigation.rightSlide);
+        if (SB.State.navigation.rightSlide === 3 && SB.renderPomodoroStage) SB.renderPomodoroStage();
+        if (SB.State.navigation.rightSlide === 4) renderStopwatchHistory();
         if (SB.State.navigation.leftSlide === 2 && SB.renderSpotifyBrowser) SB.renderSpotifyBrowser();
         if (SB.applyWorkspaceLayout) SB.applyWorkspaceLayout();
         SB.haptic(); SB.saveState();
@@ -379,21 +334,13 @@
         tb.innerHTML = SB.State.overviewToolbar.map(i => `<button class="toolbar-item" data-ov="${i.id}">${SB.SVG[i.svg] || SB.SVG.settings}<span>${i.label}</span></button>`).join('');
         tb.querySelectorAll('.toolbar-item').forEach(btn => btn.addEventListener('click', (e) => {
             e.stopPropagation(); const act = btn.dataset.ov; closeGlobalOverview();
-            if (act === 'settings') SB.openSettings('appearance');
-            else if (act === 'workspace') SB.openSettings('workspace');
-            else if (act === 'alexa') SB.openSettings('alexa');
-            else if (act === 'scenes') SB.openSettings('scenes');
+            if (act === 'pomodoro') SB.switchNavigation('right', 3);
             else if (act === 'clock') SB.switchNavigation('right', 1);
             else if (act === 'music') SB.switchNavigation('left', 1);
-            else if (act === 'timers') SB.switchNavigation('right', 2);
-            else if (act === 'material') SB.openSettings('material');
+            else SB.openSettings(act === 'settings' ? 'appearance' : act);
         }));
     }
-    function closeGlobalOverview() {
-        isOverviewOpen = false; SB.haptic('LIGHT');
-        document.getElementById('spatial-root').classList.remove('overview-zoomed');
-        document.getElementById('global-overview-hud').classList.add('hidden');
-    }
+    function closeGlobalOverview() { isOverviewOpen = false; SB.haptic('LIGHT'); document.getElementById('spatial-root').classList.remove('overview-zoomed'); document.getElementById('global-overview-hud').classList.add('hidden'); }
 
     function setupNavigation() {
         document.getElementById('corner-tl').addEventListener('click', () => SB.switchNavigation('left', 1));
@@ -413,11 +360,11 @@
             if (t && (t.tagName === 'INPUT' || t.closest('.progress-rail') || t.closest('.vol-capsule'))) return;
             const dy = y - sy, dt = Date.now() - st, inR = !!(t && t.closest('#right-panel')), inL = !!(t && t.closest('#left-panel'));
             if (dt < 500 && Math.abs(dy) > 75 && Math.abs(dy) > Math.abs(x - sx) * 1.4) {
-                const sc = t && t.closest('.browser-content, .lyrics-overlay-panel, .history-stage');
+                const sc = t && t.closest('.browser-content, .lyrics-overlay-panel, .history-stage, .pomodoro-stage');
                 if (sc) { if (dy > 0 && sc.scrollTop > 2) return; if (dy < 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4) return; }
                 const step = dy < 0 ? 1 : -1;
                 if (inL) { const n = SB.State.navigation.leftSlide + step; if (n >= 1 && n <= 2) SB.switchNavigation('left', n); }
-                else if (inR) { const n = SB.State.navigation.rightSlide + step; if (n >= 1 && n <= 3) SB.switchNavigation('right', n); }
+                else if (inR) { const n = SB.State.navigation.rightSlide + step; if (n >= 1 && n <= 4) SB.switchNavigation('right', n); }
             }
         }
         root.addEventListener('touchstart', (e) => { if (e.touches[0]) startPress(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
@@ -429,8 +376,7 @@
     }
 
     SB.fetchSyncedLyrics = async function (title, artist) {
-        const key = `${title}::${artist}`;
-        if (!navigator.onLine || !title || title === 'StandBy Spatial Audio' || SB.Playback.lyricsTrackKey === key) return;
+        const key = `${title}::${artist}`; if (!navigator.onLine || !title || title === 'StandBy Spatial Audio' || SB.Playback.lyricsTrackKey === key) return;
         SB.Playback.lyricsTrackKey = key; SB.Playback.syncedLyrics = []; SB.Playback.plainLyrics = '';
         try {
             const res = await fetch(`https://lrclib.net/api/get?track_name=${encodeURIComponent(title)}&artist_name=${encodeURIComponent((artist || '').split(',')[0].trim())}`);
@@ -470,64 +416,38 @@
     SB.renderMusicPlayer = function () {
         const stage = document.getElementById('music-player-stage'); if (!stage) return;
         if (SB.renderMiniPlayer) SB.renderMiniPlayer();
-        if (SB.refreshDynamicCapsule) SB.refreshDynamicCapsule();
+        if (SB.renderCompanion) SB.renderCompanion();
         if (SB.State.music.hideTemplate) {
             stage.innerHTML = `<div class="pure-art-stage">${artHTML('breathing-art', 'width:min(74vw,310px);height:min(74vw,310px);border-radius:32px;') || `<div class="track-title" style="font-size:30px;text-align:center;">${SB.escapeHtml(SB.Playback.title)}</div>`}<button class="lux-icon-btn pure-art-restore" data-util="hide-tpl">${SB.SVG.eye}</button></div>`;
             stage.querySelector('[data-util="hide-tpl"]').addEventListener('click', (e) => { e.stopPropagation(); SB.State.music.hideTemplate = false; SB.haptic(); SB.renderMusicPlayer(); SB.saveState(); }); return;
         }
         const layout = SB.MUSIC_LAYOUTS[SB.State.music.layoutIndex % SB.MUSIC_LAYOUTS.length] || SB.MUSIC_LAYOUTS[0], p = SB.Playback;
-        const tHtml = `<div class="track-title" data-action="track-info">${SB.escapeHtml(p.title)}</div>`;
-        const aHtml = `<div class="track-artist" data-action="track-info">${SB.escapeHtml(p.artist)}</div>`;
-        const alHtml = p.album ? `<div style="font-size:11px;color:var(--color-secondary);opacity:0.8;">${SB.escapeHtml(p.album)}</div>` : '';
+        const tHtml = `<div class="track-title" data-action="track-info">${SB.escapeHtml(p.title)}</div>`, aHtml = `<div class="track-artist" data-action="track-info">${SB.escapeHtml(p.artist)}</div>`, alHtml = p.album ? `<div style="font-size:11px;color:var(--color-secondary);opacity:0.8;">${SB.escapeHtml(p.album)}</div>` : '';
         const hdr = `${cornerLayoutBtn()}${utilBarHTML()}${lyricsHTML()}`;
         let html = '';
-
-        if (SB.State.music.hidePhoto) {
-            html = `<div class="glass-surface" style="width:100%;height:100%;padding:26px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">${hdr}<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-top:32px;">${eqHTML()}<div style="font-size:clamp(26px,5vw,38px);max-width:92%;">${tHtml}</div><div style="font-size:16px;">${aHtml}</div>${alHtml}</div><div style="display:flex;flex-direction:column;gap:14px;">${progressHTML()}${transportHTML()}</div></div>`;
-        } else {
-            switch (layout.id) {
-                case 'CINEMATIC_IMMERSION':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:20px;flex:1;padding-top:30px;">${artHTML('', 'width:170px;height:170px;flex-shrink:0;border-radius:24px;')}<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">${p.offlineMode ? 'OFFLINE PREMIUM' : 'SPATIAL AUDIO'}</span></div><div style="font-size:24px;margin-bottom:5px;">${tHtml}</div><div style="font-size:15px;margin-bottom:4px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:13px;">${progressHTML()}${transportHTML()}</div></div>`; break;
-                case 'MINIMAL_MONOLITH':
-                    html = `<div class="glass-surface" style="width:330px;max-width:96%;height:96%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:38px;">${artHTML('', 'width:100%;aspect-ratio:1/1;border-radius:20px;')}</div><div><div style="font-size:19px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div>`; break;
-                case 'FLOATING_GLASS':
-                    html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;">${hdr}<div class="glass-surface" style="padding:12px;margin-top:32px;">${artHTML('', 'width:158px;height:158px;')}</div><div class="glass-surface" style="width:94%;padding:14px 20px;text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin:4px 0 10px;">${aHtml}</div>${progressHTML()}</div><div class="glass-surface" style="padding:10px 18px;border-radius:999px;">${transportHTML()}</div></div>`; break;
-                case 'CINEMA_STAGE':
-                    html = `<div class="glass-surface" style="width:100%;height:88%;border-top:2px solid rgba(199,167,255,0.45);border-bottom:2px solid rgba(199,167,255,0.45);padding:20px 24px;display:grid;grid-template-columns:148px 1fr;gap:20px;align-items:center;">${hdr}${artHTML('', 'width:148px;height:148px;margin-top:24px;')}<div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:28px;"><div style="display:flex;align-items:center;gap:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.22em;color:var(--accent-ice);">CINEMA STAGE</span></div><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;">${aHtml}</div>${progressHTML()}${transportHTML()}</div></div>`; break;
-                case 'LIVING_ARTWORK':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;">${hdr}${artHTML('breathing-art', 'width:190px;height:190px;border-radius:28px;margin-top:30px;')}<div style="text-align:center;width:92%;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div><div style="width:92%;">${progressHTML()}</div>${transportHTML()}</div>`; break;
-                case 'LIQUID_ATMOSPHERE':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;border-radius:46px 20px 46px 20px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;justify-content:space-between;align-items:center;padding-top:34px;"><div style="max-width:60%;"><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;margin-top:5px;">${aHtml}</div>${alHtml}</div>${artHTML('', 'width:134px;height:134px;border-radius:38% 62% 55% 45%;')}</div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'SPATIAL_FLOATING':
-                    html = `<div style="width:100%;height:100%;display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:center;position:relative;">${hdr}<div class="glass-surface" style="height:92%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;">${artHTML('', 'width:150px;height:150px;')}<div style="margin-top:10px;">${eqHTML()}</div></div><div class="glass-surface" style="height:92%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;padding-top:48px;"><div><div style="font-size:10px;letter-spacing:0.18em;color:var(--accent-primary);">${SB.escapeHtml(p.deviceName)}</div><div style="font-size:21px;margin-top:6px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
-                case 'VINYL_EXPERIENCE':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:center;">${hdr}<div style="position:relative;width:184px;height:184px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:180px;height:180px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c10 0,#0c0c10 4px,#1f1f2b 5px,#0c0c10 6px);box-shadow:0 18px 40px #000,0 0 28px var(--art-glow);display:flex;align-items:center;justify-content:center;border:2px solid #353544;">${artHTML('', 'width:78px;height:78px;border-radius:50%;')}</div><div style="position:absolute;top:10px;right:4px;width:5px;height:82px;background:linear-gradient(#f0f2f7,#666);transform-origin:top center;transform:rotate(${p.isPlaying ? '22deg' : '4deg'});transition:transform 0.5s ease;border-radius:4px;"></div></div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:30px;"><div style="font-size:10px;letter-spacing:0.2em;color:#E8D3A6;">TURNTABLE</div><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
-                case 'JAPANESE_EDITORIAL':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:36px 1fr 150px;gap:16px;align-items:stretch;">${hdr}<div style="border-right:1px solid rgba(255,255,255,0.16);writing-mode:vertical-rl;font-size:11px;letter-spacing:0.26em;color:var(--accent-primary);display:flex;align-items:center;justify-content:space-between;padding-right:6px;padding-top:34px;"><span>音楽・スタンバイ</span><span>ED-09</span></div><div style="display:flex;flex-direction:column;justify-content:space-between;padding-top:34px;"><div><div style="font-size:22px;font-weight:700;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div>${alHtml}</div>${progressHTML()}${transportHTML(true)}</div><div style="display:flex;align-items:center;justify-content:center;padding-top:26px;">${artHTML('', 'width:142px;height:180px;border-radius:14px;')}</div></div>`; break;
-                case 'PRECISION_HARDWARE':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;font-family:'JetBrains Mono',monospace;">${hdr}<div style="display:flex;gap:16px;align-items:center;padding-top:38px;">${artHTML('', 'width:108px;height:108px;border-radius:12px;')}<div style="flex:1;min-width:0;"><div style="font-size:17px;">${tHtml}</div><div style="font-size:12px;margin-top:4px;">${aHtml}</div><div style="margin-top:10px;display:flex;gap:3px;height:9px;">${Array.from({ length: 16 }).map((_, i) => `<div style="flex:1;background:${p.isPlaying && i < 12 ? (i > 12 ? '#FF9D91' : i > 9 ? '#E8D3A6' : '#A8E6CF') : 'rgba(255,255,255,0.08)'};border-radius:2px;"></div>`).join('')}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'PRISM_VEIL':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;box-shadow:-8px 0 32px rgba(242,181,208,0.22),8px 0 32px rgba(117,230,247,0.22);display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:18px;padding-top:34px;">${artHTML('', 'width:142px;height:142px;box-shadow:-4px -4px 0 rgba(199,167,255,0.45),4px 4px 0 rgba(117,230,247,0.45);')}<div style="flex:1;min-width:0;"><span style="font-size:10px;letter-spacing:0.2em;color:#75E6F7;">PRISM VEIL</span><div style="font-size:21px;margin-top:4px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'KINETIC_TAPE':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;background:rgba(0,0,0,0.52);border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:space-around;"><div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-primary);display:flex;align-items:center;justify-content:center;">●</div>${artHTML('', 'width:70px;height:70px;border-radius:10px;')}<div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-ice);display:flex;align-items:center;justify-content:center;">●</div></div><div style="text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'AMBIENT_ZEN':
-                    html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;">${hdr}<div style="padding:12px;border-radius:50%;border:1px solid rgba(199,167,255,0.42);box-shadow:0 0 36px var(--art-glow);margin-top:26px;">${artHTML('breathing-art', 'width:138px;height:138px;border-radius:50%;')}</div><div style="text-align:center;"><div style="font-size:20px;font-weight:300;">${tHtml}</div><div style="font-size:12.5px;opacity:0.78;margin-top:4px;">${aHtml}</div></div><div style="width:74%;">${progressHTML()}</div>${transportHTML(true)}</div>`; break;
-                case 'NEURAL_GLASS':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:14px;align-items:center;padding-top:34px;">${artHTML('', 'width:108px;height:108px;border-radius:18px;')}<div><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div><div style="margin-top:6px;">${eqHTML()}</div></div></div><svg viewBox="0 0 300 45" style="width:100%;height:40px;stroke:var(--accent-primary);fill:none;stroke-width:1.8;"><path d="M 0 22 Q 35 4, 70 22 T 140 22 T 210 22 T 280 22 L 300 22" /><circle cx="70" cy="22" r="3.5" fill="#75E6F7"/><circle cx="140" cy="22" r="3.5" fill="#C7A7FF"/><circle cx="210" cy="22" r="3.5" fill="#F2B5D0"/></svg>${progressHTML()}${transportHTML()}</div>`; break;
-                case 'QUANTUM_DISC': {
-                    const dash = ((p.durationMs > 0 ? Math.min(1, p.progressMs / p.durationMs) : 0) * 534).toFixed(1);
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:grid;grid-template-columns:188px 1fr;gap:16px;align-items:center;">${hdr}<div style="position:relative;width:182px;height:182px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><svg viewBox="0 0 200 200" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="100" cy="100" r="85" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle cx="100" cy="100" r="85" stroke="var(--accent-primary)" stroke-width="6" fill="none" stroke-dasharray="${dash} 534" stroke-linecap="round"/></svg>${artHTML('', 'width:126px;height:126px;border-radius:50%;')}</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:32px;"><span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">QUANTUM DISC</span><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
-                }
-                case 'ECLIPSE_HORIZON':
-                    html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 34%, var(--art-glow), #030306 70%);">${hdr}<div style="display:flex;justify-content:center;padding-top:28px;"><div style="width:142px;height:142px;border-radius:50%;box-shadow:0 0 46px 10px var(--art-glow);display:flex;align-items:center;justify-content:center;">${artHTML('', 'width:136px;height:136px;border-radius:50%;')}</div></div><div style="text-align:center;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
-            }
+        if (SB.State.music.hidePhoto) html = `<div class="glass-surface" style="width:100%;height:100%;padding:26px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">${hdr}<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-top:32px;">${eqHTML()}<div style="font-size:clamp(26px,5vw,38px);max-width:92%;">${tHtml}</div><div style="font-size:16px;">${aHtml}</div>${alHtml}</div><div style="display:flex;flex-direction:column;gap:14px;">${progressHTML()}${transportHTML()}</div></div>`;
+        else switch (layout.id) {
+            case 'CINEMATIC_IMMERSION': html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:20px;flex:1;padding-top:30px;">${artHTML('', 'width:170px;height:170px;flex-shrink:0;border-radius:24px;')}<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">${p.offlineMode ? 'OFFLINE PREMIUM' : 'SPATIAL AUDIO'}</span></div><div style="font-size:24px;margin-bottom:5px;">${tHtml}</div><div style="font-size:15px;margin-bottom:4px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:13px;">${progressHTML()}${transportHTML()}</div></div>`; break;
+            case 'MINIMAL_MONOLITH': html = `<div class="glass-surface" style="width:330px;max-width:96%;height:96%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:38px;">${artHTML('', 'width:100%;aspect-ratio:1/1;border-radius:20px;')}</div><div><div style="font-size:19px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div>`; break;
+            case 'FLOATING_GLASS': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;">${hdr}<div class="glass-surface" style="padding:12px;margin-top:32px;">${artHTML('', 'width:158px;height:158px;')}</div><div class="glass-surface" style="width:94%;padding:14px 20px;text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin:4px 0 10px;">${aHtml}</div>${progressHTML()}</div><div class="glass-surface" style="padding:10px 18px;border-radius:999px;">${transportHTML()}</div></div>`; break;
+            case 'CINEMA_STAGE': html = `<div class="glass-surface" style="width:100%;height:88%;border-top:2px solid rgba(199,167,255,0.45);border-bottom:2px solid rgba(199,167,255,0.45);padding:20px 24px;display:grid;grid-template-columns:148px 1fr;gap:20px;align-items:center;">${hdr}${artHTML('', 'width:148px;height:148px;margin-top:24px;')}<div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:28px;"><div style="display:flex;align-items:center;gap:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.22em;color:var(--accent-ice);">CINEMA STAGE</span></div><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;">${aHtml}</div>${progressHTML()}${transportHTML()}</div></div>`; break;
+            case 'LIVING_ARTWORK': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;">${hdr}${artHTML('breathing-art', 'width:190px;height:190px;border-radius:28px;margin-top:30px;')}<div style="text-align:center;width:92%;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div><div style="width:92%;">${progressHTML()}</div>${transportHTML()}</div>`; break;
+            case 'LIQUID_ATMOSPHERE': html = `<div class="glass-surface" style="width:100%;height:100%;border-radius:46px 20px 46px 20px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;justify-content:space-between;align-items:center;padding-top:34px;"><div style="max-width:60%;"><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;margin-top:5px;">${aHtml}</div>${alHtml}</div>${artHTML('', 'width:134px;height:134px;border-radius:38% 62% 55% 45%;')}</div>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'SPATIAL_FLOATING': html = `<div style="width:100%;height:100%;display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:center;position:relative;">${hdr}<div class="glass-surface" style="height:92%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;">${artHTML('', 'width:150px;height:150px;')}<div style="margin-top:10px;">${eqHTML()}</div></div><div class="glass-surface" style="height:92%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;padding-top:48px;"><div><div style="font-size:10px;letter-spacing:0.18em;color:var(--accent-primary);">${SB.escapeHtml(p.deviceName)}</div><div style="font-size:21px;margin-top:6px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
+            case 'VINYL_EXPERIENCE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:center;">${hdr}<div style="position:relative;width:184px;height:184px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:180px;height:180px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c10 0,#0c0c10 4px,#1f1f2b 5px,#0c0c10 6px);box-shadow:0 18px 40px #000,0 0 28px var(--art-glow);display:flex;align-items:center;justify-content:center;border:2px solid #353544;">${artHTML('', 'width:78px;height:78px;border-radius:50%;')}</div><div style="position:absolute;top:10px;right:4px;width:5px;height:82px;background:linear-gradient(#f0f2f7,#666);transform-origin:top center;transform:rotate(${p.isPlaying ? '22deg' : '4deg'});transition:transform 0.5s ease;border-radius:4px;"></div></div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:30px;"><div style="font-size:10px;letter-spacing:0.2em;color:#E8D3A6;">TURNTABLE</div><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
+            case 'JAPANESE_EDITORIAL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:36px 1fr 150px;gap:16px;align-items:stretch;">${hdr}<div style="border-right:1px solid rgba(255,255,255,0.16);writing-mode:vertical-rl;font-size:11px;letter-spacing:0.26em;color:var(--accent-primary);display:flex;align-items:center;justify-content:space-between;padding-right:6px;padding-top:34px;"><span>音楽・スタンバイ</span><span>ED-09</span></div><div style="display:flex;flex-direction:column;justify-content:space-between;padding-top:34px;"><div><div style="font-size:22px;font-weight:700;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div>${alHtml}</div>${progressHTML()}${transportHTML(true)}</div><div style="display:flex;align-items:center;justify-content:center;padding-top:26px;">${artHTML('', 'width:142px;height:180px;border-radius:14px;')}</div></div>`; break;
+            case 'PRECISION_HARDWARE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;font-family:'JetBrains Mono',monospace;">${hdr}<div style="display:flex;gap:16px;align-items:center;padding-top:38px;">${artHTML('', 'width:108px;height:108px;border-radius:12px;')}<div style="flex:1;min-width:0;"><div style="font-size:17px;">${tHtml}</div><div style="font-size:12px;margin-top:4px;">${aHtml}</div><div style="margin-top:10px;display:flex;gap:3px;height:9px;">${Array.from({ length: 16 }).map((_, i) => `<div style="flex:1;background:${p.isPlaying && i < 12 ? (i > 12 ? '#FF9D91' : i > 9 ? '#E8D3A6' : '#A8E6CF') : 'rgba(255,255,255,0.08)'};border-radius:2px;"></div>`).join('')}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'PRISM_VEIL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;box-shadow:-8px 0 32px rgba(242,181,208,0.22),8px 0 32px rgba(117,230,247,0.22);display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:18px;padding-top:34px;">${artHTML('', 'width:142px;height:142px;box-shadow:-4px -4px 0 rgba(199,167,255,0.45),4px 4px 0 rgba(117,230,247,0.45);')}<div style="flex:1;min-width:0;"><span style="font-size:10px;letter-spacing:0.2em;color:#75E6F7;">PRISM VEIL</span><div style="font-size:21px;margin-top:4px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'KINETIC_TAPE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;background:rgba(0,0,0,0.52);border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:space-around;"><div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-primary);display:flex;align-items:center;justify-content:center;">●</div>${artHTML('', 'width:70px;height:70px;border-radius:10px;')}<div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-ice);display:flex;align-items:center;justify-content:center;">●</div></div><div style="text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'AMBIENT_ZEN': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;">${hdr}<div style="padding:12px;border-radius:50%;border:1px solid rgba(199,167,255,0.42);box-shadow:0 0 36px var(--art-glow);margin-top:26px;">${artHTML('breathing-art', 'width:138px;height:138px;border-radius:50%;')}</div><div style="text-align:center;"><div style="font-size:20px;font-weight:300;">${tHtml}</div><div style="font-size:12.5px;opacity:0.78;margin-top:4px;">${aHtml}</div></div><div style="width:74%;">${progressHTML()}</div>${transportHTML(true)}</div>`; break;
+            case 'NEURAL_GLASS': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:14px;align-items:center;padding-top:34px;">${artHTML('', 'width:108px;height:108px;border-radius:18px;')}<div><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div><div style="margin-top:6px;">${eqHTML()}</div></div></div><svg viewBox="0 0 300 45" style="width:100%;height:40px;stroke:var(--accent-primary);fill:none;stroke-width:1.8;"><path d="M 0 22 Q 35 4, 70 22 T 140 22 T 210 22 T 280 22 L 300 22" /><circle cx="70" cy="22" r="3.5" fill="#75E6F7"/><circle cx="140" cy="22" r="3.5" fill="#C7A7FF"/><circle cx="210" cy="22" r="3.5" fill="#F2B5D0"/></svg>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'QUANTUM_DISC': { const dash = ((p.durationMs > 0 ? Math.min(1, p.progressMs / p.durationMs) : 0) * 534).toFixed(1); html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:grid;grid-template-columns:188px 1fr;gap:16px;align-items:center;">${hdr}<div style="position:relative;width:182px;height:182px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><svg viewBox="0 0 200 200" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="100" cy="100" r="85" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle cx="100" cy="100" r="85" stroke="var(--accent-primary)" stroke-width="6" fill="none" stroke-dasharray="${dash} 534" stroke-linecap="round"/></svg>${artHTML('', 'width:126px;height:126px;border-radius:50%;')}</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:32px;"><span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">QUANTUM DISC</span><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break; }
+            case 'ECLIPSE_HORIZON': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 34%, var(--art-glow), #030306 70%);">${hdr}<div style="display:flex;justify-content:center;padding-top:28px;"><div style="width:142px;height:142px;border-radius:50%;box-shadow:0 0 46px 10px var(--art-glow);display:flex;align-items:center;justify-content:center;">${artHTML('', 'width:136px;height:136px;border-radius:50%;')}</div></div><div style="text-align:center;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
         }
         stage.innerHTML = html;
-        const ab = stage.querySelector('[data-action="toggle-art"]');
-        if (ab) ab.addEventListener('click', (e) => { e.stopPropagation(); SB.State.music.artworkExpanded = !SB.State.music.artworkExpanded; ab.classList.toggle('expanded', SB.State.music.artworkExpanded); SB.haptic(); });
+        const ab = stage.querySelector('[data-action="toggle-art"]'); if (ab) ab.addEventListener('click', (e) => { e.stopPropagation(); SB.State.music.artworkExpanded = !SB.State.music.artworkExpanded; ab.classList.toggle('expanded', SB.State.music.artworkExpanded); SB.haptic(); });
         stage.querySelectorAll('[data-action="track-info"]').forEach(el => el.addEventListener('click', () => SB.openTrackModal('info')));
-        const rail = stage.querySelector('[data-action="seek"]');
-        if (rail) rail.addEventListener('click', (e) => { const rect = rail.getBoundingClientRect(); const pos = Math.floor(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * SB.Playback.durationMs); SB.Playback.progressMs = pos; SB.spotifySeek(pos); SB.renderMusicPlayer(); SB.haptic(); });
+        const rail = stage.querySelector('[data-action="seek"]'); if (rail) rail.addEventListener('click', (e) => { const rect = rail.getBoundingClientRect(); const pos = Math.floor(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * SB.Playback.durationMs); SB.Playback.progressMs = pos; SB.spotifySeek(pos); SB.renderMusicPlayer(); SB.haptic(); });
         stage.querySelectorAll('[data-mctrl]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); SB.haptic(); SB.handleMusicCommand(btn.dataset.mctrl); }));
         stage.querySelectorAll('[data-util]').forEach(btn => btn.addEventListener('click', (e) => {
             e.stopPropagation(); SB.haptic(); const u = btn.dataset.util;
@@ -538,14 +458,12 @@
             else if (u === 'volume') SB.State.music.showVolume = !SB.State.music.showVolume;
             SB.renderMusicPlayer(); SB.saveState();
         }));
-        const vs = document.getElementById('live-vol-slider');
-        if (vs) vs.addEventListener('input', (e) => { const pct = parseInt(e.target.value, 10); if (window.AndroidBridge && window.AndroidBridge.setMediaVolumePercent) window.AndroidBridge.setMediaVolumePercent(pct); if (navigator.onLine && SB.State.spotify.accessToken) SB.spotifyFetch(`/me/player/volume?volume_percent=${pct}`, { method: 'PUT' }); });
+        const vs = document.getElementById('live-vol-slider'); if (vs) vs.addEventListener('input', (e) => { const pct = parseInt(e.target.value, 10); if (window.AndroidBridge && window.AndroidBridge.setMediaVolumePercent) window.AndroidBridge.setMediaVolumePercent(pct); if (navigator.onLine && SB.State.spotify.accessToken) SB.spotifyFetch(`/me/player/volume?volume_percent=${pct}`, { method: 'PUT' }); });
         if (SB.State.music.showLyrics) SB.syncActiveLyricLine();
     };
 
     SB.openTrackModal = function (mode) {
-        const modal = document.getElementById('track-detail-modal'), title = document.getElementById('modal-title'), body = document.getElementById('modal-body-content');
-        modal.classList.remove('hidden');
+        const modal = document.getElementById('track-detail-modal'), title = document.getElementById('modal-title'), body = document.getElementById('modal-body-content'); modal.classList.remove('hidden');
         if (mode === 'queue') {
             title.textContent = 'Upcoming Queue';
             body.innerHTML = !SB.Playback.queue.length ? `<p style="color:var(--color-secondary);font-size:13px;">No upcoming tracks in queue.</p>` : SB.Playback.queue.map((t, i) => `<div class="track-list-row"><div style="flex:1;"><div style="font-size:14px;font-weight:600;">${i + 1}. ${SB.escapeHtml(t.name)}</div><div style="font-size:12px;color:var(--color-secondary);">${SB.escapeHtml(t.artist)}</div></div><button class="lux-icon-btn" data-rmq="${i}">✕</button></div>`).join('');
@@ -558,61 +476,33 @@
 
     const REDIRECT_URI = 'standby://spotify-callback';
     const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played user-library-read user-library-modify playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private user-top-read user-follow-read';
-
     SB.startSpotifyPKCE = async function () {
         const cid = (SB.State.spotify.clientId || '').trim(); if (!cid) { if (SB.openSettings) SB.openSettings('spotify'); return; }
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-        const verifier = Array.from(crypto.getRandomValues(new Uint8Array(64))).map(x => chars[x % chars.length]).join('');
-        SB.State.spotify.codeVerifier = verifier; SB.saveState();
-        let challenge = '';
-        if (window.AndroidBridge && window.AndroidBridge.sha256Base64Url) challenge = window.AndroidBridge.sha256Base64Url(verifier);
-        else if (window.crypto && window.crypto.subtle) { const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)); challenge = btoa(String.fromCharCode(...new Uint8Array(dig))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', verifier = Array.from(crypto.getRandomValues(new Uint8Array(64))).map(x => chars[x % chars.length]).join(''); SB.State.spotify.codeVerifier = verifier; SB.saveState();
+        let challenge = ''; if (window.AndroidBridge && window.AndroidBridge.sha256Base64Url) challenge = window.AndroidBridge.sha256Base64Url(verifier); else if (window.crypto && window.crypto.subtle) { const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)); challenge = btoa(String.fromCharCode(...new Uint8Array(dig))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
         const url = `https://accounts.spotify.com/authorize?` + new URLSearchParams({ client_id: cid, response_type: 'code', redirect_uri: REDIRECT_URI, code_challenge_method: 'S256', code_challenge: challenge, scope: SCOPES });
         if (window.AndroidBridge && window.AndroidBridge.openExternalAuthUrl) window.AndroidBridge.openExternalAuthUrl(url); else window.location.href = url;
     };
     window.handleSpotifyAuthCode = async function (code) {
-        try {
-            const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: SB.State.spotify.clientId.trim(), grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI, code_verifier: SB.State.spotify.codeVerifier }) });
-            const d = await res.json();
-            if (d.access_token) {
-                SB.State.spotify.accessToken = d.access_token;
-                if (d.refresh_token) SB.State.spotify.refreshToken = d.refresh_token;
-                SB.State.spotify.tokenExpiry = Date.now() + ((d.expires_in || 3600) * 1000);
-                SB.saveState(); SB.Playback.connected = true;
-                await SB.pollSpotify();
-                if (SB.renderSpotifyBrowser) SB.renderSpotifyBrowser();
-            }
-        } catch (e) {}
+        try { const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: SB.State.spotify.clientId.trim(), grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI, code_verifier: SB.State.spotify.codeVerifier }) }); const d = await res.json(); if (d.access_token) { SB.State.spotify.accessToken = d.access_token; if (d.refresh_token) SB.State.spotify.refreshToken = d.refresh_token; SB.State.spotify.tokenExpiry = Date.now() + ((d.expires_in || 3600) * 1000); SB.saveState(); SB.Playback.connected = true; await SB.pollSpotify(); if (SB.renderSpotifyBrowser) SB.renderSpotifyBrowser(); } } catch (e) {}
     };
     window.handleSpotifyAuthError = function () {};
 
     SB.spotifyFetch = async function (ep, opts = {}) {
         if (!navigator.onLine || !SB.State.spotify.accessToken) return null;
         try {
-            if (Date.now() >= SB.State.spotify.tokenExpiry - 60000 && SB.State.spotify.refreshToken) {
-                const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: SB.State.spotify.refreshToken, client_id: SB.State.spotify.clientId }) });
-                const rd = await r.json();
-                if (rd.access_token) { SB.State.spotify.accessToken = rd.access_token; SB.State.spotify.tokenExpiry = Date.now() + ((rd.expires_in || 3600) * 1000); SB.saveState(); }
-            }
+            if (Date.now() >= SB.State.spotify.tokenExpiry - 60000 && SB.State.spotify.refreshToken) { const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: SB.State.spotify.refreshToken, client_id: SB.State.spotify.clientId }) }); const rd = await r.json(); if (rd.access_token) { SB.State.spotify.accessToken = rd.access_token; SB.State.spotify.tokenExpiry = Date.now() + ((rd.expires_in || 3600) * 1000); SB.saveState(); } }
             const res = await fetch(`https://api.spotify.com/v1${ep}`, { ...opts, headers: { Authorization: `Bearer ${SB.State.spotify.accessToken}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
-            if (res.status === 204) return {};
-            return res.ok ? res.json().catch(() => ({})) : null;
+            if (res.status === 204) return {}; return res.ok ? res.json().catch(() => ({})) : null;
         } catch (e) { return null; }
     };
     SB.pollOfflineMedia = function () {
         if (!window.AndroidBridge || !window.AndroidBridge.getOfflineMediaStateJson) return false;
         try {
-            const loc = JSON.parse(window.AndroidBridge.getOfflineMediaStateJson());
-            if (!loc || !loc.available) return false;
-            SB.Playback.offlineMode = true; SB.Playback.isPlaying = !!loc.isPlaying;
-            SB.Playback.progressMs = loc.progressMs || 0; SB.Playback.durationMs = loc.durationMs || 200000;
-            SB.Playback.deviceName = loc.packageName === 'com.spotify.music' ? 'Spotify (Offline Local)' : 'This Device (Offline)';
+            const loc = JSON.parse(window.AndroidBridge.getOfflineMediaStateJson()); if (!loc || !loc.available) return false;
+            SB.Playback.offlineMode = true; SB.Playback.isPlaying = !!loc.isPlaying; SB.Playback.progressMs = loc.progressMs || 0; SB.Playback.durationMs = loc.durationMs || 200000; SB.Playback.deviceName = loc.packageName === 'com.spotify.music' ? 'Spotify (Offline Local)' : 'This Device (Offline)';
             const key = `LOCAL::${loc.title}::${loc.artist}`;
-            if (key !== SB.Playback.trackId) {
-                SB.Playback.trackId = key; SB.Playback.trackUri = ''; SB.Playback.title = loc.title || 'Playing Offline';
-                SB.Playback.artist = loc.artist || ''; SB.Playback.album = loc.album || ''; SB.Playback.artworkUrl = loc.artworkDataUrl || '';
-                SB.extractColors(SB.Playback.artworkUrl); SB.renderMusicPlayer();
-            } else SB.updateLiveProgressDOM();
+            if (key !== SB.Playback.trackId) { SB.Playback.trackId = key; SB.Playback.trackUri = ''; SB.Playback.title = loc.title || 'Playing Offline'; SB.Playback.artist = loc.artist || ''; SB.Playback.album = loc.album || ''; SB.Playback.artworkUrl = loc.artworkDataUrl || ''; SB.extractColors(SB.Playback.artworkUrl); SB.renderMusicPlayer(); if (SB.wakeDynamicIsland) SB.wakeDynamicIsland(4000); } else SB.updateLiveProgressDOM();
             return true;
         } catch (e) { return false; }
     };
@@ -620,60 +510,27 @@
         if (navigator.onLine && SB.State.spotify.accessToken) {
             const d = await SB.spotifyFetch('/me/player');
             if (d && d.item) {
-                SB.Playback.connected = true; SB.Playback.offlineMode = false; SB.Playback.isPlaying = !!d.is_playing;
-                SB.Playback.progressMs = d.progress_ms || 0; SB.Playback.durationMs = d.item.duration_ms || 200000;
-                SB.Playback.shuffle = !!d.shuffle_state; SB.Playback.repeatMode = d.repeat_state || 'off';
-                SB.Playback.deviceName = (d.device && d.device.name) || 'Spotify Connect';
+                SB.Playback.connected = true; SB.Playback.offlineMode = false; SB.Playback.isPlaying = !!d.is_playing; SB.Playback.progressMs = d.progress_ms || 0; SB.Playback.durationMs = d.item.duration_ms || 200000; SB.Playback.shuffle = !!d.shuffle_state; SB.Playback.repeatMode = d.repeat_state || 'off'; SB.Playback.deviceName = (d.device && d.device.name) || 'Spotify Connect';
                 const tid = d.item.id || '', art = ((d.item.album && d.item.album.images && d.item.album.images[0]) || {}).url || '';
                 SB.Playback.trackUri = d.item.uri || '';
-                if (tid !== SB.Playback.trackId) {
-                    SB.Playback.trackId = tid; SB.Playback.title = d.item.name || 'Track';
-                    SB.Playback.artist = (d.item.artists || []).map(a => a.name).join(', ');
-                    SB.Playback.album = (d.item.album && d.item.album.name) || ''; SB.Playback.artworkUrl = art;
-                    SB.extractColors(art);
-                    if (SB.State.music.showLyrics) SB.fetchSyncedLyrics(SB.Playback.title, SB.Playback.artist);
-                    if (tid) { const lk = await SB.spotifyFetch(`/me/tracks/contains?ids=${tid}`); if (Array.isArray(lk)) SB.Playback.liked = !!lk[0]; }
-                    SB.renderMusicPlayer();
-                } else SB.updateLiveProgressDOM();
+                if (tid !== SB.Playback.trackId) { SB.Playback.trackId = tid; SB.Playback.title = d.item.name || 'Track'; SB.Playback.artist = (d.item.artists || []).map(a => a.name).join(', '); SB.Playback.album = (d.item.album && d.item.album.name) || ''; SB.Playback.artworkUrl = art; SB.extractColors(art); if (SB.State.music.showLyrics) SB.fetchSyncedLyrics(SB.Playback.title, SB.Playback.artist); if (tid) { const lk = await SB.spotifyFetch(`/me/tracks/contains?ids=${tid}`); if (Array.isArray(lk)) SB.Playback.liked = !!lk[0]; } SB.renderMusicPlayer(); if (SB.wakeDynamicIsland) SB.wakeDynamicIsland(4000); } else SB.updateLiveProgressDOM();
                 return;
             }
         }
         SB.pollOfflineMedia();
     };
-    SB.spotifySeek = async (ms) => {
-        if (SB.Playback.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken) {
-            if (window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms);
-            return;
-        }
-        const ok = await SB.spotifyFetch(`/me/player/seek?position_ms=${ms}`, { method: 'PUT' });
-        if (!ok && window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms);
-    };
+    SB.spotifySeek = async (ms) => { if (SB.Playback.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken) { if (window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms); return; } const ok = await SB.spotifyFetch(`/me/player/seek?position_ms=${ms}`, { method: 'PUT' }); if (!ok && window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms); };
     SB.handleMusicCommand = async function (cmd) {
-        const p = SB.Playback, useOff = p.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken;
-        const sendLoc = (c) => window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand && window.AndroidBridge.sendOfflineMediaCommand(c, 0);
-        if (cmd === 'playpause') {
-            p.isPlaying = !p.isPlaying; SB.renderMusicPlayer();
-            if (useOff) sendLoc(p.isPlaying ? 'PLAY' : 'PAUSE');
-            else { const r = await SB.spotifyFetch(p.isPlaying ? '/me/player/play' : '/me/player/pause', { method: 'PUT' }); if (!r) sendLoc(p.isPlaying ? 'PLAY' : 'PAUSE'); }
-        } else if (cmd === 'next') {
-            if (useOff) { sendLoc('NEXT'); setTimeout(SB.pollOfflineMedia, 350); }
-            else { const r = await SB.spotifyFetch('/me/player/next', { method: 'POST' }); if (!r) sendLoc('NEXT'); setTimeout(SB.pollSpotify, 350); }
-        } else if (cmd === 'prev') {
-            if (useOff) { sendLoc('PREV'); setTimeout(SB.pollOfflineMedia, 350); }
-            else { const r = await SB.spotifyFetch('/me/player/previous', { method: 'POST' }); if (!r) sendLoc('PREV'); setTimeout(SB.pollSpotify, 350); }
-        } else if (cmd === 'shuffle') {
-            p.shuffle = !p.shuffle; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/shuffle?state=${p.shuffle}`, { method: 'PUT' });
-        } else if (cmd === 'repeat') {
-            const ms = ['off', 'context', 'track']; p.repeatMode = ms[(ms.indexOf(p.repeatMode) + 1) % 3];
-            SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/repeat?state=${p.repeatMode}`, { method: 'PUT' });
-        } else if (cmd === 'like') {
-            p.liked = !p.liked; SB.renderMusicPlayer();
-            if (p.trackId && !p.offlineMode) await SB.spotifyFetch(`/me/tracks?ids=${p.trackId}`, { method: p.liked ? 'PUT' : 'DELETE' });
-        } else if (cmd === 'queue') {
-            const qd = await SB.spotifyFetch('/me/player/queue');
-            if (qd && Array.isArray(qd.queue)) p.queue = qd.queue.map(x => ({ name: x.name, artist: (x.artists || []).map(a => a.name).join(', '), uri: x.uri }));
-            SB.openTrackModal('queue');
-        }
+        const p = SB.Playback, useOff = p.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken, sendLoc = (c) => window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand && window.AndroidBridge.sendOfflineMediaCommand(c, 0);
+        if (cmd === 'playpause' || cmd === 'pause') {
+            p.isPlaying = cmd === 'pause' ? false : !p.isPlaying; SB.renderMusicPlayer();
+            if (useOff) sendLoc(p.isPlaying ? 'PLAY' : 'PAUSE'); else { const r = await SB.spotifyFetch(p.isPlaying ? '/me/player/play' : '/me/player/pause', { method: 'PUT' }); if (!r) sendLoc(p.isPlaying ? 'PLAY' : 'PAUSE'); }
+        } else if (cmd === 'next') { if (useOff) { sendLoc('NEXT'); setTimeout(SB.pollOfflineMedia, 350); } else { const r = await SB.spotifyFetch('/me/player/next', { method: 'POST' }); if (!r) sendLoc('NEXT'); setTimeout(SB.pollSpotify, 350); } }
+        else if (cmd === 'prev') { if (useOff) { sendLoc('PREV'); setTimeout(SB.pollOfflineMedia, 350); } else { const r = await SB.spotifyFetch('/me/player/previous', { method: 'POST' }); if (!r) sendLoc('PREV'); setTimeout(SB.pollSpotify, 350); } }
+        else if (cmd === 'shuffle') { p.shuffle = !p.shuffle; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/shuffle?state=${p.shuffle}`, { method: 'PUT' }); }
+        else if (cmd === 'repeat') { const ms = ['off', 'context', 'track']; p.repeatMode = ms[(ms.indexOf(p.repeatMode) + 1) % 3]; SB.renderMusicPlayer(); await SB.spotifyFetch(`/me/player/repeat?state=${p.repeatMode}`, { method: 'PUT' }); }
+        else if (cmd === 'like') { p.liked = !p.liked; SB.renderMusicPlayer(); if (p.trackId && !p.offlineMode) await SB.spotifyFetch(`/me/tracks?ids=${p.trackId}`, { method: p.liked ? 'PUT' : 'DELETE' }); }
+        else if (cmd === 'queue') { const qd = await SB.spotifyFetch('/me/player/queue'); if (qd && Array.isArray(qd.queue)) p.queue = qd.queue.map(x => ({ name: x.name, artist: (x.artists || []).map(a => a.name).join(', '), uri: x.uri })); SB.openTrackModal('queue'); }
     };
 
     function renderClockStage() {
@@ -718,7 +575,6 @@
         const mainStr = SB.formatChronoMs(st.elapsedMs), lapStr = SB.formatChronoMs(Math.max(0, st.elapsedMs - st.lastLapTotalMs));
         const parts = mainStr.split(':'); let sHH = '', sMM = '', sSS = '', sCS = '';
         if (parts.length === 3) { sHH = parts[0]; sMM = parts[1]; const r = parts[2].split('.'); sSS = r[0]; sCS = r[1]; } else { sMM = parts[0]; const r = parts[1].split('.'); sSS = r[0]; sCS = r[1]; }
-
         if (!force && lastSwLayout === idx && lastSwLaps === st.laps.length && lastSwRun === st.running && lastSwBgHidden === bgH) {
             if (lid !== 'FLIP_CHRONO' && lid !== 'GLASS_CARDS' && lid !== 'DUAL_RING') {
                 const m = document.getElementById('sw-live-main'), s = document.getElementById('sw-live-sub');
@@ -729,7 +585,6 @@
         }
         lastSwLayout = idx; lastSwLaps = st.laps.length; lastSwRun = st.running; lastSwBgHidden = bgH;
         const hdr = (SB.State.navigation.layoutLocked ? '' : `<button class="layout-corner-btn" data-swnext="1" title="Switch Stopwatch Face">${SB.SVG.layout}<span>${idx + 1}/${SB.STOPWATCH_LAYOUTS.length}</span></button>`) + rightBgBtnHTML();
-
         const lapsHTML = (laps) => {
             if (!laps || !laps.length) return `<div style="font-size:12px;color:var(--color-secondary);text-align:center;">No laps recorded yet</div>`;
             let best = Infinity, slow = 0; laps.forEach(l => { if (l.lapMs < best) best = l.lapMs; if (l.lapMs > slow) slow = l.lapMs; });
@@ -737,31 +592,22 @@
         };
         const swCtrlsHTML = (curSt) => {
             const pAct = curSt.running ? 'PAUSE' : (curSt.elapsedMs > 0 ? 'RESUME' : 'START'), pLbl = curSt.running ? 'Pause' : (curSt.elapsedMs > 0 ? 'Resume' : 'Start');
-            return `<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;"><button class="lux-btn lux-btn-accent" data-sw="${pAct}" style="min-width:96px;">${pLbl}</button><button class="lux-btn" data-sw="LAP">Lap</button><button class="lux-btn lux-btn-danger" data-sw="RESET">Reset</button><button class="lux-btn" data-sw="HISTORY">History ↑</button></div>`;
+            return `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;"><button class="lux-btn lux-btn-accent" data-sw="${pAct}" style="min-width:86px;">${pLbl}</button><button class="lux-btn" data-sw="LAP">Lap</button><button class="lux-btn lux-btn-danger" data-sw="RESET">Reset</button><button class="lux-btn" data-sw="POMO">Focus ↓</button><button class="lux-btn" data-sw="HISTORY">History</button></div>`;
         };
-
         let html = '';
-        if (lid === 'ORBITAL_TIMER') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:40px;width:166px;height:166px;border-radius:50%;border:3px solid var(--accent-primary);box-shadow:0 0 28px rgba(199,167,255,0.3);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div id="sw-live-main" class="clock-digits" style="font-size:28px;">${mainStr}</div><div id="sw-live-sub" style="font-size:10px;color:var(--color-secondary);margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'MECHANICAL_DECK') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;font-family:'JetBrains Mono',monospace;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="text-align:center;font-size:11px;color:#E8D3A6;padding-top:42px;">LAPS: ${st.laps.length}</div><div id="sw-live-main" style="font-size:50px;font-weight:700;text-align:center;color:#A8E6CF;">${mainStr}</div><div id="sw-live-sub" style="text-align:center;font-size:11px;color:var(--color-secondary);">Lap: ${lapStr}</div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'LINEAR_TIMELINE') html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:46px;"><div id="sw-live-main" class="clock-digits" style="font-size:52px;">${mainStr}</div><div id="sw-live-sub" style="font-size:12px;color:var(--color-secondary);margin:6px 0 10px;">Lap: ${lapStr}</div><div class="progress-rail"><div id="sw-live-bar" class="progress-fill" style="width:${((st.elapsedMs % 60000) / 600).toFixed(1)}%;"></div></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'SPLIT_PRECISION') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:46px;"><div style="background:rgba(255,255,255,0.04);padding:14px;border-radius:16px;text-align:center;"><div style="font-size:10px;color:var(--color-secondary);">TOTAL</div><div id="sw-live-main" class="clock-digits" style="font-size:28px;margin-top:4px;">${mainStr}</div></div><div style="background:rgba(199,167,255,0.1);padding:14px;border-radius:16px;text-align:center;"><div style="font-size:10px;color:var(--accent-primary);">CURRENT LAP</div><div id="sw-live-sub" class="clock-digits" style="font-size:18px;margin-top:8px;">Lap: ${lapStr}</div></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'FLIP_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:42px;text-align:center;"><div class="flip-row">${sHH ? `<div class="flip-card" style="min-width:66px;padding:14px 10px;"><div class="clock-digits" style="font-size:36px;">${sHH}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">HR</div></div>` : ''}<div class="flip-card" style="min-width:66px;padding:14px 10px;"><div class="clock-digits" style="font-size:36px;">${sMM}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">MIN</div></div><div class="flip-card" style="min-width:66px;padding:14px 10px;"><div class="clock-digits" style="font-size:36px;">${sSS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">SEC</div></div><div class="flip-card" style="min-width:54px;padding:14px 8px;"><div class="clock-digits" style="font-size:30px;color:var(--accent-primary);">${sCS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">CS</div></div></div><div id="sw-live-sub" style="font-size:11px;color:var(--accent-ice);margin-top:10px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        if (lid === 'FLIP_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:42px;text-align:center;"><div class="flip-row">${sHH ? `<div class="flip-card" style="min-width:66px;padding:14px 10px;"><div class="clock-digits" style="font-size:36px;">${sHH}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">HR</div></div>` : ''}<div class="flip-card" style="min-width:66px;padding:14px 10px;"><div class="clock-digits" style="font-size:36px;">${sMM}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">MIN</div></div><div class="flip-card" style="min-width:66px;padding:14px 10px;"><div class="clock-digits" style="font-size:36px;">${sSS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">SEC</div></div><div class="flip-card" style="min-width:54px;padding:14px 8px;"><div class="clock-digits" style="font-size:30px;color:var(--accent-primary);">${sCS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">CS</div></div></div><div id="sw-live-sub" style="font-size:11px;color:var(--accent-ice);margin-top:10px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        else if (lid === 'ORBITAL_TIMER') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:40px;width:166px;height:166px;border-radius:50%;border:3px solid var(--accent-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div id="sw-live-main" class="clock-digits" style="font-size:28px;">${mainStr}</div><div id="sw-live-sub" style="font-size:10px;color:var(--color-secondary);margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
         else if (lid === 'NIXIE_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:44px;text-align:center;"><div id="sw-live-main" class="nixie-tube clock-digits" style="display:inline-block;font-size:42px;padding:14px 24px;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;color:#FFB35C;margin-top:8px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
         else if (lid === 'RADAR_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:38px;width:172px;height:172px;border-radius:50%;border:2px solid rgba(199,167,255,0.45);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;"><div class="radar-sweep-cone" style="${st.running ? '' : 'animation-play-state:paused;'}"></div><div id="sw-live-main" class="clock-digits" style="font-size:26px;z-index:2;">${mainStr}</div><div id="sw-live-sub" style="font-size:10px;color:var(--accent-ice);z-index:2;margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'NEON_TELEMETRY') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;font-family:'JetBrains Mono',monospace;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:42px;"><div style="font-size:10px;letter-spacing:0.2em;color:#75E6F7;">SECTOR TELEMETRY // LIVE</div><div id="sw-live-main" class="clock-digits" style="font-size:48px;color:#75E6F7;text-shadow:0 0 22px rgba(117,230,247,0.45);margin:6px 0;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;color:var(--accent-primary);margin-bottom:8px;">Lap: ${lapStr}</div><div class="progress-rail"><div id="sw-live-bar" class="progress-fill" style="width:${((st.elapsedMs % 60000) / 600).toFixed(1)}%;"></div></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'MINIMAL_VAPOR') html = `<div style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">${hdr}<div style="margin-top:44px;text-align:center;"><div id="sw-live-main" class="clock-digits" style="font-size:clamp(48px,11vw,90px);font-weight:200;">${mainStr}</div><div style="width:50%;height:2px;margin:10px auto;background:linear-gradient(90deg,transparent,var(--accent-primary),transparent);"></div><div id="sw-live-sub" style="font-size:12px;color:var(--color-secondary);">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'MATRIX_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;font-family:'JetBrains Mono',monospace;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:42px;"><div id="sw-live-main" style="font-size:44px;font-weight:700;color:#A8E6CF;text-align:center;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;text-align:center;color:var(--color-secondary);margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'HORIZON_PULSE') html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:44px;text-align:center;"><div id="sw-live-main" class="clock-digits" style="font-size:52px;">${mainStr}</div><div style="width:85%;height:2px;margin:12px auto;background:linear-gradient(90deg,transparent,var(--accent-primary),var(--accent-ice),transparent);box-shadow:0 0 18px var(--accent-primary);"></div><div id="sw-live-sub" style="font-size:13px;color:var(--accent-primary);">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'DUAL_RING') { const d1 = (((st.elapsedMs % 60000) / 60000) * 440).toFixed(1), d2 = (((st.elapsedMs % 1000) / 1000) * 352).toFixed(1); html = `<div class="glass-surface" style="width:100%;height:100%;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:36px;position:relative;width:168px;height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center;"><svg viewBox="0 0 170 170" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="85" cy="85" r="70" stroke="rgba(255,255,255,0.08)" stroke-width="5" fill="none"/><circle cx="85" cy="85" r="70" stroke="var(--accent-primary)" stroke-width="5" fill="none" stroke-dasharray="${d1} 440"/><circle cx="85" cy="85" r="56" stroke="rgba(255,255,255,0.08)" stroke-width="4" fill="none"/><circle cx="85" cy="85" r="56" stroke="var(--accent-ice)" stroke-width="4" fill="none" stroke-dasharray="${d2} 352"/></svg><div class="clock-digits" style="font-size:22px;">${mainStr}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:2px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`; }
-        else if (lid === 'GLASS_CARDS') html = `<div style="width:100%;height:100%;padding:16px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">${hdr}<div style="margin-top:44px;display:grid;grid-template-columns:${sHH ? '1fr ' : ''}1fr 1fr 1fr;gap:10px;text-align:center;">${sHH ? `<div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sHH}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">HR</div></div>` : ''}<div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sMM}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">MIN</div></div><div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sSS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">SEC</div></div><div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;color:var(--accent-primary);">${sCS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">CS</div></div></div><div style="text-align:center;font-size:11px;color:var(--color-secondary);margin-top:10px;">Lap: ${lapStr}</div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'STUDIO_TAPE') { const sp = st.running ? 'spinning' : 'spinning paused-spin'; html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:40px;display:flex;align-items:center;justify-content:space-around;background:rgba(0,0,0,0.48);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:14px;"><div class="${sp}" style="width:48px;height:48px;border-radius:50%;border:2.5px dashed var(--accent-primary);display:flex;align-items:center;justify-content:center;">●</div><div style="text-align:center;"><div class="clock-digits" style="font-size:32px;color:#E8D3A6;">${mainStr}</div><div style="font-size:10px;color:var(--color-secondary);">Lap: ${lapStr}</div></div><div class="${sp}" style="width:48px;height:48px;border-radius:50%;border:2.5px dashed var(--accent-ice);display:flex;align-items:center;justify-content:center;">●</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`; }
-        else { const extra = lid === 'LIQUID_CHRONO' ? 'border-radius:42px 18px 42px 18px;' : (lid === 'ECLIPSE_CHRONO' ? 'background:radial-gradient(circle at 50% 35%,rgba(199,167,255,0.24),#040407 72%);' : ''); html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;${extra}">${hdr}<div style="text-align:center;font-size:11px;color:var(--accent-ice);padding-top:42px;">Lap: ${lapStr}</div><div id="sw-live-main" class="clock-digits" style="font-size:clamp(44px,9vw,80px);text-align:center;">${mainStr}</div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`; }
-
+        else if (lid === 'DUAL_RING') { const d1 = (((st.elapsedMs % 60000) / 60000) * 440).toFixed(1), d2 = (((st.elapsedMs % 1000) / 1000) * 352).toFixed(1); html = `<div class="glass-surface" style="width:100%;height:100%;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:36px;position:relative;width:168px;height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center;"><svg viewBox="0 0 170 170" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="85" cy="85" r="70" stroke="rgba(255,255,255,0.08)" stroke-width="5" fill="none"/><circle cx="85" cy="85" r="70" stroke="var(--accent-primary)" stroke-width="5" fill="none" stroke-dasharray="${d1} 440"/><circle cx="85" cy="85" r="56" stroke="rgba(255,255,255,0.08)" stroke-width="4" fill="none"/><circle cx="85" cy="85" r="56" stroke="var(--accent-ice)" stroke-width="4" fill="none" stroke-dasharray="${d2} 352"/></svg><div class="clock-digits" style="font-size:22px;">${mainStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`; }
+        else if (lid === 'GLASS_CARDS') html = `<div style="width:100%;height:100%;padding:16px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">${hdr}<div style="margin-top:44px;display:grid;grid-template-columns:${sHH ? '1fr ' : ''}1fr 1fr 1fr;gap:10px;text-align:center;">${sHH ? `<div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sHH}</div></div>` : ''}<div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sMM}</div></div><div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sSS}</div></div><div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;color:var(--accent-primary);">${sCS}</div></div></div><div style="text-align:center;font-size:11px;color:var(--color-secondary);">Lap: ${lapStr}</div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+        else html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="text-align:center;font-size:11px;color:var(--accent-ice);padding-top:42px;">Lap: ${lapStr}</div><div id="sw-live-main" class="clock-digits" style="font-size:clamp(42px,9vw,78px);text-align:center;">${mainStr}</div><div class="progress-rail"><div id="sw-live-bar" class="progress-fill" style="width:${((st.elapsedMs % 60000) / 600).toFixed(1)}%;"></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
         stage.innerHTML = html;
         const cb = stage.querySelector('[data-swnext]'); if (cb) cb.addEventListener('click', (e) => { e.stopPropagation(); SB.State.stopwatch.layoutIndex = (SB.State.stopwatch.layoutIndex + 1) % SB.STOPWATCH_LAYOUTS.length; SB.haptic(); renderStopwatchStage(true); SB.saveState(); });
         const rb = stage.querySelector('[data-rbg]'); if (rb) rb.addEventListener('click', toggleRightPanelBg);
         stage.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => {
-            if (b.dataset.sw === 'HISTORY') SB.switchNavigation('right', 3);
+            if (b.dataset.sw === 'HISTORY') SB.switchNavigation('right', 4);
+            else if (b.dataset.sw === 'POMO') SB.switchNavigation('right', 3);
             else if (window.AndroidBridge && window.AndroidBridge.stopwatchAction) { window.AndroidBridge.stopwatchAction(b.dataset.sw); renderStopwatchStage(true); }
             else {
                 const act = b.dataset.sw, now = performance.now();
@@ -778,19 +624,30 @@
     function renderStopwatchHistory() {
         const box = document.getElementById('stopwatch-history-stage'); if (!box) return;
         let hist = []; if (window.AndroidBridge && window.AndroidBridge.getStopwatchHistoryJson) { try { hist = JSON.parse(window.AndroidBridge.getStopwatchHistoryJson()); } catch (e) {} }
-        box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h3 style="font-size:16px;">Saved Sessions (${hist.length})</h3><button class="lux-btn" id="bk-sw">↓ Stopwatch</button></div>` + (!hist.length ? `<p style="font-size:13px;color:var(--color-secondary);">Sessions over 1s are saved automatically when you press Reset.</p>` : hist.map(h => `<div class="control-group"><div style="display:flex;justify-content:space-between;align-items:center;"><div><strong>${SB.formatChronoMs(h.totalMs)}</strong><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(h.date)}</div></div><button class="lux-icon-btn" data-dels="${h.id}">✕</button></div><div style="display:flex;gap:12px;font-size:11px;color:var(--accent-ice);margin-top:6px;"><span>Best: ${SB.formatChronoMs(h.bestLapMs)}</span><span>Avg: ${SB.formatChronoMs(h.avgLapMs)}</span><span>Laps: ${(h.laps || []).length}</span></div></div>`).join(''));
+        box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h3 style="font-size:16px;">Saved Sessions (${hist.length})</h3><button class="lux-btn" id="bk-sw">↑ Stopwatch</button></div>` + (!hist.length ? `<p style="font-size:13px;color:var(--color-secondary);">Sessions over 1s save automatically on Reset.</p>` : hist.map(h => `<div class="control-group"><div style="display:flex;justify-content:space-between;align-items:center;"><div><strong>${SB.formatChronoMs(h.totalMs)}</strong><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(h.date)}</div></div><button class="lux-icon-btn" data-dels="${h.id}">✕</button></div><div style="display:flex;gap:12px;font-size:11px;color:var(--accent-ice);margin-top:6px;"><span>Best: ${SB.formatChronoMs(h.bestLapMs)}</span><span>Avg: ${SB.formatChronoMs(h.avgLapMs)}</span><span>Laps: ${(h.laps || []).length}</span></div></div>`).join(''));
         document.getElementById('bk-sw').addEventListener('click', () => SB.switchNavigation('right', 2));
         box.querySelectorAll('[data-dels]').forEach(b => b.addEventListener('click', () => { if (window.AndroidBridge && window.AndroidBridge.deleteStopwatchSession) window.AndroidBridge.deleteStopwatchSession(parseInt(b.dataset.dels, 10)); renderStopwatchHistory(); }));
     }
 
-    window.onNativeNotificationsUpdated = (j) => { try { ActiveNotifications = JSON.parse(j || '[]'); renderAmbientNotifications(); } catch (e) {} };
+    window.onNativeNotificationsUpdated = (j) => {
+        try {
+            ActiveNotifications = JSON.parse(j || '[]');
+            const top = ActiveNotifications[0];
+            if (top && top.id !== lastNotifId) {
+                lastNotifId = top.id;
+                if (SB.flashEdgeNotification) SB.flashEdgeNotification(top.packageName);
+            }
+            renderAmbientNotifications();
+        } catch (e) {}
+    };
     function refreshNotifications() { if (window.AndroidBridge && window.AndroidBridge.getActiveNotificationsJson) { try { ActiveNotifications = JSON.parse(window.AndroidBridge.getActiveNotificationsJson() || '[]'); } catch (e) {} } renderAmbientNotifications(); }
     function renderAmbientNotifications() {
         const bar = document.getElementById('ambient-notification-bar'); if (!bar || !SB.State.notifications.enabled || !ActiveNotifications.length) { if (bar) bar.innerHTML = ''; return; }
-        const mode = SB.State.notifications.privacyMode, top = ActiveNotifications[0], isAlexa = !!(top.isAlexa && SB.isAlexaEnabled && SB.isAlexaEnabled());
+        const mode = SB.State.notifications.privacyMode, top = ActiveNotifications[0];
         const txt = mode === 'ICON_ONLY' ? `${ActiveNotifications.length} Alerts` : (mode === 'FULL' ? `${SB.escapeHtml(top.title)}: ${SB.escapeHtml(top.text)}` : `${SB.escapeHtml(top.appName)} · ${SB.escapeHtml(top.title)}`);
-        bar.innerHTML = `<div class="notif-pill ${isAlexa ? 'alexa-notif' : ''}" id="n-pill"><span style="color:${isAlexa ? 'var(--alexa-cyan)' : 'var(--accent-primary)'};">◉</span><span style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${txt}</span></div>`;
-        document.getElementById('n-pill').addEventListener('click', () => SB.openSettings(isAlexa ? 'alexa' : 'notifications'));
+        bar.innerHTML = `<div class="notif-pill" id="n-pill"><span style="color:var(--accent-primary);">◉</span><span style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${txt}</span><button id="n-dism" style="background:none;border:none;color:var(--color-secondary);font-size:12px;cursor:pointer;">✕</button></div>`;
+        document.getElementById('n-pill').onclick = () => SB.openSettings('notifications');
+        document.getElementById('n-dism').onclick = (e) => { e.stopPropagation(); if (window.AndroidBridge && window.AndroidBridge.dismissNotification) window.AndroidBridge.dismissNotification(top.id); setTimeout(refreshNotifications, 250); };
     }
 
     SB.renderLiveSettingsPreview = function () {
@@ -803,14 +660,15 @@
     };
 
     const SECTIONS = [
-        { id: 'workspace', t: 'Workspace Layouts (16)' }, { id: 'alexa', t: 'Alexa & Echo Dot' },
-        { id: 'appearance', t: 'Appearance & Backgrounds' }, { id: 'music_studio', t: 'Music Layouts (16)' },
-        { id: 'clock_studio', t: 'Clock Studio (22)' }, { id: 'sw_studio', t: 'Stopwatch Studio (18)' },
-        { id: 'material', t: 'Material Studio (36)' }, { id: 'fonts', t: 'Fonts & Colours (12)' },
-        { id: 'navigation', t: 'Edge Navigation' }, { id: 'scenes', t: 'Scenes Studio' },
-        { id: 'notifications', t: 'Offline Sync & Alerts' }, { id: 'display', t: 'Display & Charging' },
-        { id: 'spotify', t: 'Spotify Connection' }, { id: 'performance', t: 'Performance & Battery' },
-        { id: 'backup', t: 'Backup & Reset' }
+        { id: 'workspace', t: 'Workspace Layouts (16)' }, { id: 'companion', t: 'Desk Companions (8)' },
+        { id: 'living_fx', t: 'Effects, Weather & Sensors' }, { id: 'focus_alarm', t: 'Pomodoro, Alarm & Sleep' },
+        { id: 'remote_desk', t: 'Web Remote & Timetable' }, { id: 'appearance', t: 'Appearance & Backgrounds' },
+        { id: 'music_studio', t: 'Music Layouts (16)' }, { id: 'clock_studio', t: 'Clock Studio (22)' },
+        { id: 'sw_studio', t: 'Stopwatch Studio (18)' }, { id: 'material', t: 'Material Studio (36)' },
+        { id: 'fonts', t: 'Fonts & Colours (12)' }, { id: 'navigation', t: 'Edge Navigation' },
+        { id: 'scenes', t: 'Scenes Studio' }, { id: 'notifications', t: 'Offline Sync & Alerts' },
+        { id: 'display', t: 'Display & Battery' }, { id: 'spotify', t: 'Spotify Connection' },
+        { id: 'performance', t: 'Performance' }, { id: 'backup', t: 'Backup & Reset' }
     ];
     function luxToggle(id, checked) { return `<label class="lux-switch"><input type="checkbox" id="${id}" ${checked ? 'checked' : ''}/><span class="lux-switch-track"></span></label>`; }
     function swatchesHTML(key, cur) { return `<div class="color-swatch-row">${SB.COLOR_PRESETS.map(p => `<div class="color-dot ${cur.toUpperCase() === p.hex ? 'active' : ''}" data-ck="${key}" data-cv="${p.hex}" style="background:${p.hex};color:${p.hex};"></div>`).join('')}<input type="color" class="glass-input" style="width:34px;height:26px;padding:1px;" data-cp="${key}" value="${cur}"/></div>`; }
@@ -835,39 +693,59 @@
             body.innerHTML = `${curWs === 'FULLSCREEN_PIP' ? `<div class="control-group"><div class="control-row"><span>Full-Screen Primary View</span><button class="lux-btn lux-btn-accent" id="ws-pip-swap">Swap Primary ↔ PiP</button></div></div>` : ''}<div class="studio-grid">${(SB.WORKSPACE_LAYOUTS || []).map((l, i) => `<div class="studio-card ${curWs === l.id ? 'selected' : ''}" data-wsl="${l.id}"><small style="color:var(--accent-primary);">#${i}</small><div style="font-weight:600;margin:3px 0;">${l.name}</div><small style="color:var(--color-secondary);">${l.desc}</small></div>`).join('')}</div>`;
             body.querySelectorAll('[data-wsl]').forEach(c => c.onclick = () => { SB.setWorkspaceLayout(c.dataset.wsl); renderSettingsUI(); });
             const swp = document.getElementById('ws-pip-swap'); if (swp) swp.onclick = () => { st.workspace.pipPrimary = st.workspace.pipPrimary === 'left' ? 'right' : 'left'; SB.applyWorkspaceLayout(); SB.saveState(); };
-        } else if (activeSettingsId === 'alexa') {
-            const ax = st.alexa || { enabled: true, wsUrl: '', roomCode: 'standby' }, audio = SB.AudioOutput || {};
+        } else if (activeSettingsId === 'companion') {
+            const curC = (st.companion && st.companion.id) || 'dragon';
+            body.innerHTML = `<div class="studio-grid">${(SB.COMPANIONS || []).map(c => `<div class="studio-card ${curC === c.id ? 'selected' : ''}" data-cid="${c.id}"><div style="font-weight:600;">${c.name}</div></div>`).join('')}</div>`;
+            body.querySelectorAll('[data-cid]').forEach(card => card.onclick = () => { st.companion.id = card.dataset.cid; SB.renderCompanion(); SB.saveState(); renderSettingsUI(); });
+        } else if (activeSettingsId === 'living_fx') {
+            const s = st.sensors || {}, w = st.weather || { city: 'Mumbai' }, fx = st.display.livingEffect || 'OFF';
             body.innerHTML = `
-                <div class="control-group">
-                    <div class="control-row"><div><strong>Enable Alexa &amp; Echo Dot Update</strong><div style="font-size:11px;color:var(--color-secondary);">Turn OFF to disable all Alexa voice commands, WebSocket relay &amp; Echo badges.</div></div>${luxToggle('ax-master', ax.enabled !== false)}</div>
-                    <div class="control-row"><span>Audio Output Status</span><strong>${ax.enabled !== false && audio.isBluetooth ? SB.escapeHtml(audio.deviceName) : (ax.enabled === false ? 'Disabled' : 'Phone Speaker')}</strong></div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button class="lux-btn" id="ax-bt">Bluetooth Settings</button><button class="lux-btn" id="ax-app">Open Alexa App</button><button class="lux-btn lux-btn-accent" id="ax-dev">Spotify Devices</button></div>
-                </div>
-                <div class="control-group">
-                    <strong style="font-size:13px;">Custom Alexa Skill WebSocket Relay</strong>
-                    <p style="font-size:11.5px;color:var(--color-secondary);margin:4px 0 10px;">Paste your Cloudflare Worker WebSocket URL (e.g. <code>wss://standby-alexa-bridge.workers.dev/ws</code>) for dynamic voice commands.</p>
-                    <div class="control-row"><span>Relay URL</span><input id="ax-ws" class="glass-input" style="flex:1;max-width:280px;" placeholder="wss://.../ws" value="${SB.escapeHtml(ax.wsUrl || '')}"/></div>
-                    <div class="control-row"><span>Room Code</span><input id="ax-room" class="glass-input" style="max-width:160px;" value="${SB.escapeHtml(ax.roomCode || 'standby')}"/></div>
-                    <button class="lux-btn lux-btn-accent" id="ax-save-ws">Save &amp; Connect</button>
-                </div>
-                <div class="control-group">
-                    <strong style="font-size:13px;">Test Voice Command</strong>
-                    <p style="font-size:11.5px;color:var(--color-secondary);margin:4px 0 10px;">For Routine-only mode, send notification <code>@standby add this song to nostalgic</code> via Alexa Routines.</p>
-                    <div style="display:flex;gap:8px;"><input id="ax-test-in" class="glass-input" style="flex:1;" placeholder="Try: add this song to nostalgic"/><button class="lux-btn lux-btn-accent" id="ax-test-go">Run</button></div>
-                </div>`;
-            document.getElementById('ax-master').onchange = (e) => { SB.setAlexaEnabled(e.target.checked); renderSettingsUI(); };
-            document.getElementById('ax-bt').onclick = () => window.AndroidBridge && window.AndroidBridge.openBluetoothSettings && window.AndroidBridge.openBluetoothSettings();
-            document.getElementById('ax-app').onclick = () => window.AndroidBridge && window.AndroidBridge.launchAlexaApp && window.AndroidBridge.launchAlexaApp();
-            document.getElementById('ax-dev').onclick = () => { closeSettings(); SB.switchNavigation('left', 2); SB.openDevicesSheet && SB.openDevicesSheet(); };
-            document.getElementById('ax-save-ws').onclick = () => { st.alexa.wsUrl = document.getElementById('ax-ws').value.trim(); st.alexa.roomCode = document.getElementById('ax-room').value.trim() || 'standby'; SB.saveState(); SB.connectAlexaWebSocket(); SB.showToast('Alexa relay saved ✓', true); };
-            document.getElementById('ax-test-go').onclick = () => { const v = document.getElementById('ax-test-in').value.trim(); if (v) SB.executeVoiceCommand(v); };
+                <div class="control-group"><div style="font-size:12px;color:var(--accent-primary);margin-bottom:8px;">LIVING CANVAS EFFECT</div><div class="studio-grid" style="margin-bottom:0;">${(SB.LIVING_EFFECTS || []).map(e => `<div class="studio-card ${fx === e.id ? 'selected' : ''}" data-fx="${e.id}"><strong>${e.name}</strong></div>`).join('')}</div></div>
+                <div class="control-group"><div class="control-row"><span>Weather City (Open-Meteo + AQI)</span><div style="display:flex;gap:8px;"><input id="w-city" class="glass-input" style="width:140px;" value="${SB.escapeHtml(w.city || '')}"/><button class="lux-btn lux-btn-accent" id="w-save">Save</button></div></div></div>
+                <div class="control-group"><div class="control-row"><span>Air-Wave Next Song / Wake</span>${luxToggle('sn-w', !!s.airWave)}</div><div class="control-row"><span>Double-Tap Desk Play/Pause</span>${luxToggle('sn-t', !!s.deskTap)}</div><div class="control-row"><span>Auto Night Dim (Light Sensor)</span>${luxToggle('sn-l', !!s.autoNight)}</div><div class="control-row"><span>Flip Face-Down Pause &amp; Blackout</span>${luxToggle('sn-f', !!s.flipFaceDown)}</div><div class="control-row"><span>OLED Pixel-Orbit Burn-In Guard</span>${luxToggle('sn-o', !!st.display.oledOrbit)}</div></div>`;
+            body.querySelectorAll('[data-fx]').forEach(c => c.onclick = () => { st.display.livingEffect = c.dataset.fx; SB.saveState(); renderSettingsUI(); });
+            document.getElementById('w-save').onclick = () => { st.weather.city = document.getElementById('w-city').value.trim(); st.weather.lastCity = ''; SB.saveState(); SB.refreshWeather(); SB.showToast('Weather updated ✓'); };
+            const syncS = () => { SB.syncSensorsNative(); SB.saveState(); };
+            document.getElementById('sn-w').onchange = e => { st.sensors.airWave = e.target.checked; syncS(); };
+            document.getElementById('sn-t').onchange = e => { st.sensors.deskTap = e.target.checked; syncS(); };
+            document.getElementById('sn-l').onchange = e => { st.sensors.autoNight = e.target.checked; syncS(); };
+            document.getElementById('sn-f').onchange = e => { st.sensors.flipFaceDown = e.target.checked; syncS(); };
+            document.getElementById('sn-o').onchange = e => { st.display.oledOrbit = e.target.checked; SB.saveState(); };
+        } else if (activeSettingsId === 'focus_alarm') {
+            const al = st.alarm || { enabled: false, time: '07:00' };
+            body.innerHTML = `
+                <div class="control-group"><div class="control-row"><span>Open Pomodoro &amp; Ambient Mixer Slide</span><button class="lux-btn lux-btn-accent" id="go-pomo">Open Slide</button></div></div>
+                <div class="control-group"><div class="control-row"><span>Smart Sunrise Wake Alarm</span>${luxToggle('al-en', !!al.enabled)}</div><div class="control-row"><span>Wake-Up Time</span><input type="time" id="al-tm" class="glass-input" value="${SB.escapeHtml(al.time || '07:00')}"/></div></div>
+                <div class="control-group"><div style="font-size:12px;margin-bottom:8px;">Sleep Fade-Out Timer</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${[0, 15, 30, 45, 60].map(m => `<button class="lux-btn" data-slp="${m}">${m === 0 ? 'Off' : m + 'm'}</button>`).join('')}</div></div>`;
+            document.getElementById('go-pomo').onclick = () => { closeSettings(); SB.switchNavigation('right', 3); };
+            document.getElementById('al-en').onchange = e => { st.alarm.enabled = e.target.checked; SB.saveState(); };
+            document.getElementById('al-tm').onchange = e => { st.alarm.time = e.target.value; SB.saveState(); };
+            body.querySelectorAll('[data-slp]').forEach(b => b.onclick = () => SB.setSleepTimer(parseInt(b.dataset.slp, 10)));
+        } else if (activeSettingsId === 'remote_desk') {
+            const wr = st.webRemote || { enabled: false }, dk = st.desk || { stickyNote: '', timetable: [], flashcards: [] };
+            const url = (window.AndroidBridge && window.AndroidBridge.getWebRemoteUrl) ? window.AndroidBridge.getWebRemoteUrl() : '';
+            body.innerHTML = `
+                <div class="control-group"><div class="control-row"><div><strong>Laptop / Wi-Fi Web Remote</strong><div style="font-size:11px;color:var(--accent-ice);">${url || 'Off — turn ON to get URL'}</div></div>${luxToggle('wr-en', !!wr.enabled)}</div></div>
+                <div class="control-group"><div style="font-size:12px;margin-bottom:6px;">Sticky Note (shown in Dynamic Island)</div><div style="display:flex;gap:8px;"><input id="dk-st" class="glass-input" style="flex:1;" value="${SB.escapeHtml(dk.stickyNote || '')}" placeholder="Desk reminder..."/><button class="lux-btn lux-btn-accent" id="dk-st-s">Save</button></div></div>
+                <div class="control-group"><div style="font-size:12px;margin-bottom:6px;">Daily Timetable (${dk.timetable.length})</div><div style="display:flex;gap:8px;margin-bottom:8px;"><input type="time" id="tt-t" class="glass-input" value="18:00"/><input id="tt-n" class="glass-input" style="flex:1;" placeholder="Class / Gym"/><button class="lux-btn lux-btn-accent" id="tt-add">Add</button></div>${dk.timetable.map((x, i) => `<div class="control-row"><span><strong>${SB.escapeHtml(x.time)}</strong> · ${SB.escapeHtml(x.title)}</span><button class="lux-icon-btn" style="width:26px;height:26px;" data-dtt="${i}">✕</button></div>`).join('')}</div>
+                <div class="control-group"><div style="font-size:12px;margin-bottom:6px;">Study Flashcards (${dk.flashcards.length})</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><input id="fc-q" class="glass-input" style="flex:1;" placeholder="Question"/><input id="fc-a" class="glass-input" style="flex:1;" placeholder="Answer"/><button class="lux-btn lux-btn-accent" id="fc-add">Add</button></div>${dk.flashcards.map((x, i) => `<div class="control-row"><span>${SB.escapeHtml(x.q)} → ${SB.escapeHtml(x.a)}</span><button class="lux-icon-btn" style="width:26px;height:26px;" data-dfc="${i}">✕</button></div>`).join('')}</div>`;
+            document.getElementById('wr-en').onchange = e => {
+                st.webRemote.enabled = e.target.checked;
+                if (window.AndroidBridge) { e.target.checked ? window.AndroidBridge.startWebRemote() : window.AndroidBridge.stopWebRemote(); }
+                SB.saveState(); renderSettingsUI();
+            };
+            document.getElementById('dk-st-s').onclick = () => { st.desk.stickyNote = document.getElementById('dk-st').value.trim(); SB.saveState(); SB.wakeDynamicIsland(6000); SB.showToast('Sticky note saved'); };
+            document.getElementById('tt-add').onclick = () => { const n = document.getElementById('tt-n').value.trim(); if (n) { st.desk.timetable.push({ time: document.getElementById('tt-t').value, title: n }); SB.saveState(); renderSettingsUI(); } };
+            body.querySelectorAll('[data-dtt]').forEach(b => b.onclick = () => { st.desk.timetable.splice(parseInt(b.dataset.dtt, 10), 1); SB.saveState(); renderSettingsUI(); });
+            document.getElementById('fc-add').onclick = () => { const q = document.getElementById('fc-q').value.trim(); if (q) { st.desk.flashcards.push({ q, a: document.getElementById('fc-a').value.trim() }); SB.saveState(); renderSettingsUI(); } };
+            body.querySelectorAll('[data-dfc]').forEach(b => b.onclick = () => { st.desk.flashcards.splice(parseInt(b.dataset.dfc, 10), 1); SB.saveState(); renderSettingsUI(); });
         } else if (activeSettingsId === 'appearance') {
             body.innerHTML = `<div class="studio-grid">${SB.BACKGROUND_STYLES.map(b => `<div class="studio-card ${st.music.backgroundStyle === b.id ? 'selected' : ''}" data-bg="${b.id}"><strong>${b.name}</strong></div>`).join('')}</div><div class="control-group"><div class="control-row"><span>Background Blur Intensity</span><select id="m-bgblur" class="glass-select"><option value="LOW" ${st.music.bgBlur === 'LOW' ? 'selected' : ''}>Low</option><option value="MEDIUM" ${st.music.bgBlur === 'MEDIUM' ? 'selected' : ''}>Medium</option><option value="HIGH" ${st.music.bgBlur === 'HIGH' ? 'selected' : ''}>High</option></select></div><div class="control-row"><span>Time-Based Atmosphere</span>${luxToggle('c-atmo', st.scenes.autoTimeAtmosphere)}</div><div style="margin-top:10px;font-size:12px;color:var(--color-secondary);">Accent Colour</div>${swatchesHTML('accentColor', st.material.accentColor)}</div>`;
             body.querySelectorAll('[data-bg]').forEach(x => x.addEventListener('click', () => { st.music.backgroundStyle = x.dataset.bg; SB.applyVisualStyles(); SB.saveState(); renderSettingsUI(); }));
             document.getElementById('m-bgblur').addEventListener('change', e => { st.music.bgBlur = e.target.value; SB.applyVisualStyles(); SB.saveState(); });
             document.getElementById('c-atmo').addEventListener('change', e => { st.scenes.autoTimeAtmosphere = e.target.checked; SB.updateTimeAtmosphere(); SB.saveState(); }); bindSwatches(body);
         } else if (activeSettingsId === 'music_studio') {
-            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Hide Album Photo (Text &amp; Controls Only)</span>${luxToggle('m-hp', st.music.hidePhoto)}</div></div><div class="studio-grid">${SB.MUSIC_LAYOUTS.map((l, i) => `<div class="studio-card ${st.music.layoutIndex === i ? 'selected' : ''}" data-ml="${i}"><small style="color:var(--accent-primary);">#${i + 1}</small><div style="font-weight:600;margin:3px 0;">${l.name}</div></div>`).join('')}</div>`;
+            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Hide Album Photo</span>${luxToggle('m-hp', st.music.hidePhoto)}</div></div><div class="studio-grid">${SB.MUSIC_LAYOUTS.map((l, i) => `<div class="studio-card ${st.music.layoutIndex === i ? 'selected' : ''}" data-ml="${i}"><small style="color:var(--accent-primary);">#${i + 1}</small><div style="font-weight:600;margin:3px 0;">${l.name}</div></div>`).join('')}</div>`;
             document.getElementById('m-hp').addEventListener('change', e => { st.music.hidePhoto = e.target.checked; SB.renderMusicPlayer(); SB.renderLiveSettingsPreview(); SB.saveState(); });
             body.querySelectorAll('[data-ml]').forEach(x => x.addEventListener('click', () => { st.music.layoutIndex = parseInt(x.dataset.ml, 10); SB.renderMusicPlayer(); SB.saveState(); renderSettingsUI(); }));
         } else if (activeSettingsId === 'clock_studio') {
@@ -902,26 +780,25 @@
             document.getElementById('add-sc').addEventListener('click', () => { st.scenes.customScenes.push({ id: 'CUSTOM_' + Date.now(), name: 'Custom ' + (st.scenes.customScenes.length + 1), musicLayout: st.music.layoutIndex, clockLayout: st.clock.layoutIndex, swLayout: st.stopwatch.layoutIndex, materialId: st.material.styleId, bgStyle: st.music.backgroundStyle, accent: st.material.accentColor }); SB.saveState(); renderSettingsUI(); });
         } else if (activeSettingsId === 'notifications') {
             const ok = window.AndroidBridge && window.AndroidBridge.isNotificationAccessGranted && window.AndroidBridge.isNotificationAccessGranted();
-            body.innerHTML = `<div class="control-group"><p style="font-size:12px;color:var(--color-secondary);margin-bottom:12px;">Granting Notification Access enables Offline Spotify Sync, Smart Alerts &amp; Alexa Routine Bridge.</p><div class="control-row"><span>Android Access</span><button class="lux-btn lux-btn-accent" id="n-perm">${ok ? 'Granted ✓' : 'Grant Access'}</button></div><div class="control-row"><span>Show Ambient Alerts</span>${luxToggle('n-en', st.notifications.enabled)}</div><div class="control-row"><span>Privacy Mode</span><select id="n-pr" class="glass-select"><option value="ICON_ONLY" ${st.notifications.privacyMode === 'ICON_ONLY' ? 'selected' : ''}>Icon Only</option><option value="TITLE_ONLY" ${st.notifications.privacyMode === 'TITLE_ONLY' ? 'selected' : ''}>Title Only</option><option value="FULL" ${st.notifications.privacyMode === 'FULL' ? 'selected' : ''}>Full Preview</option></select></div></div>`;
+            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Android Access (Offline Sync + Edge Glow)</span><button class="lux-btn lux-btn-accent" id="n-perm">${ok ? 'Granted ✓' : 'Grant Access'}</button></div><div class="control-row"><span>Show Ambient Alerts</span>${luxToggle('n-en', st.notifications.enabled)}</div><div class="control-row"><span>Privacy Mode</span><select id="n-pr" class="glass-select"><option value="ICON_ONLY" ${st.notifications.privacyMode === 'ICON_ONLY' ? 'selected' : ''}>Icon Only</option><option value="TITLE_ONLY" ${st.notifications.privacyMode === 'TITLE_ONLY' ? 'selected' : ''}>Title Only</option><option value="FULL" ${st.notifications.privacyMode === 'FULL' ? 'selected' : ''}>Full Preview</option></select></div></div>`;
             document.getElementById('n-perm').addEventListener('click', () => window.AndroidBridge && window.AndroidBridge.openNotificationAccessSettings());
             document.getElementById('n-en').addEventListener('change', e => { st.notifications.enabled = e.target.checked; renderAmbientNotifications(); SB.saveState(); });
             document.getElementById('n-pr').addEventListener('change', e => { st.notifications.privacyMode = e.target.value; renderAmbientNotifications(); SB.saveState(); });
         } else if (activeSettingsId === 'display') {
-            const d = st.display;
-            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Hide Right Panel Black Background</span>${luxToggle('d-rbg', d.hideRightBg)}</div><div class="control-row"><span>Charging Glow Aura</span>${luxToggle('d-chg', d.chargingGlow)}</div><div class="control-row"><span>Brightness</span><input type="range" id="d-br" min="-0.05" max="1" step="0.05" value="${d.brightness}"/></div><div class="control-row"><span>Always-On Dim Mode</span>${luxToggle('d-aod', d.aodMode)}</div><div class="control-row"><span>Reduced Brightness</span>${luxToggle('d-dim', d.reducedBrightness)}</div><div class="control-row"><span>Orientation</span><select id="d-or" class="glass-select"><option value="AUTO" ${d.orientation === 'AUTO' ? 'selected' : ''}>Auto</option><option value="LANDSCAPE" ${d.orientation === 'LANDSCAPE' ? 'selected' : ''}>Landscape</option><option value="PORTRAIT" ${d.orientation === 'PORTRAIT' ? 'selected' : ''}>Portrait</option></select></div></div>`;
+            const d = st.display, b = SB.BatteryInfo || { percentage: 100, tempC: 30, currentMa: 0, watts: 0 };
+            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Live Battery</span><strong>${b.percentage}% · ${b.tempC}°C · ${b.currentMa}mA (${b.watts}W)</strong></div><div class="control-row"><span>Charge Alarm Chime</span><select id="d-ca" class="glass-select"><option value="0" ${!d.chargeAlarmPct ? 'selected' : ''}>Off</option><option value="80" ${d.chargeAlarmPct === 80 ? 'selected' : ''}>80%</option><option value="90" ${d.chargeAlarmPct === 90 ? 'selected' : ''}>90%</option><option value="100" ${d.chargeAlarmPct === 100 ? 'selected' : ''}>100%</option></select></div><div class="control-row"><span>Hide Right Panel Black Background</span>${luxToggle('d-rbg', d.hideRightBg)}</div><div class="control-row"><span>Charging Glow Aura</span>${luxToggle('d-chg', d.chargingGlow)}</div><div class="control-row"><span>Brightness</span><input type="range" id="d-br" min="-0.05" max="1" step="0.05" value="${d.brightness}"/></div><div class="control-row"><span>Always-On Dim Mode</span>${luxToggle('d-aod', d.aodMode)}</div><div class="control-row"><span>Orientation</span><select id="d-or" class="glass-select"><option value="AUTO" ${d.orientation === 'AUTO' ? 'selected' : ''}>Auto</option><option value="LANDSCAPE" ${d.orientation === 'LANDSCAPE' ? 'selected' : ''}>Landscape</option><option value="PORTRAIT" ${d.orientation === 'PORTRAIT' ? 'selected' : ''}>Portrait</option></select></div></div>`;
+            document.getElementById('d-ca').onchange = e => { d.chargeAlarmPct = parseInt(e.target.value, 10); SB.saveState(); };
             document.getElementById('d-rbg').addEventListener('change', e => { d.hideRightBg = e.target.checked; SB.applyVisualStyles(); renderClockStage(); renderStopwatchStage(true); SB.saveState(); });
             document.getElementById('d-chg').addEventListener('change', e => { d.chargingGlow = e.target.checked; updateChargingGlow(); SB.saveState(); });
             document.getElementById('d-br').addEventListener('input', e => { d.brightness = parseFloat(e.target.value); SB.applyVisualStyles(); });
             document.getElementById('d-aod').addEventListener('change', e => { d.aodMode = e.target.checked; SB.applyVisualStyles(); SB.saveState(); });
-            document.getElementById('d-dim').addEventListener('change', e => { d.reducedBrightness = e.target.checked; SB.applyVisualStyles(); SB.saveState(); });
             document.getElementById('d-or').addEventListener('change', e => { d.orientation = e.target.value; SB.applyVisualStyles(); SB.saveState(); });
         } else if (activeSettingsId === 'spotify') {
-            body.innerHTML = `<div class="control-group"><p style="font-size:12px;color:var(--color-secondary);margin-bottom:10px;">Add Redirect URI <code>standby://spotify-callback</code> in developer.spotify.com. Re-authorize once to enable playlist editing &amp; Echo Dot voice adds.</p><div class="control-row"><span>Client ID</span><input id="sp-cid" class="glass-input" style="min-width:220px;" value="${SB.escapeHtml(st.spotify.clientId)}"/></div><div style="display:flex;gap:10px;margin-top:12px;"><button class="lux-btn lux-btn-accent" id="sp-go">Authorize Spotify</button><button class="lux-btn lux-btn-danger" id="sp-out">Disconnect</button></div></div>`;
+            body.innerHTML = `<div class="control-group"><p style="font-size:12px;color:var(--color-secondary);margin-bottom:10px;">Redirect URI: <code>standby://spotify-callback</code>. Re-authorize once to enable playlist creation &amp; editing.</p><div class="control-row"><span>Client ID</span><input id="sp-cid" class="glass-input" style="min-width:220px;" value="${SB.escapeHtml(st.spotify.clientId)}"/></div><div style="display:flex;gap:10px;margin-top:12px;"><button class="lux-btn lux-btn-accent" id="sp-go">Authorize Spotify</button><button class="lux-btn lux-btn-danger" id="sp-out">Disconnect</button></div></div>`;
             document.getElementById('sp-go').addEventListener('click', () => { st.spotify.clientId = document.getElementById('sp-cid').value.trim(); SB.saveState(); SB.startSpotifyPKCE(); });
             document.getElementById('sp-out').addEventListener('click', () => { st.spotify.accessToken = ''; st.spotify.refreshToken = ''; SB.Playback.connected = false; SB.saveState(); renderSettingsUI(); });
         } else if (activeSettingsId === 'performance') {
-            let batt = { percentage: 100, isCharging: false }; if (window.AndroidBridge && window.AndroidBridge.getDeviceBatteryJson) { try { batt = JSON.parse(window.AndroidBridge.getDeviceBatteryJson()); } catch (e) {} }
-            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Battery</span><strong>${batt.percentage}% ${batt.isCharging ? '⚡ Charging' : ''}</strong></div><div class="control-row"><span>Reduced Motion</span>${luxToggle('p-rm', st.display.reducedMotion)}</div><div class="control-row"><span>Performance Mode</span>${luxToggle('p-pm', st.display.performanceMode)}</div></div>`;
+            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Reduced Motion</span>${luxToggle('p-rm', st.display.reducedMotion)}</div><div class="control-row"><span>Performance Mode</span>${luxToggle('p-pm', st.display.performanceMode)}</div></div>`;
             document.getElementById('p-rm').addEventListener('change', e => { st.display.reducedMotion = e.target.checked; SB.applyVisualStyles(); SB.saveState(); });
             document.getElementById('p-pm').addEventListener('change', e => { st.display.performanceMode = e.target.checked; SB.applyVisualStyles(); SB.saveState(); });
         } else if (activeSettingsId === 'backup') {
@@ -939,17 +816,16 @@
         if (isOverviewOpen) { closeGlobalOverview(); return true; }
         return false;
     };
-    window.onNativeResume = function () { refreshNotifications(); renderStopwatchStage(true); updateChargingGlow(); if (SB.pollAudioOutput) SB.pollAudioOutput(); SB.pollSpotify(); };
+    window.onNativeResume = function () { refreshNotifications(); renderStopwatchStage(true); if (SB.updateBatteryTelemetry) SB.updateBatteryTelemetry(); updateChargingGlow(); SB.pollSpotify(); };
 
     function bootStandBy() {
         SB.loadState();
-        initChargingGlowDOM();
         SB.applyVisualStyles();
         SB.updateTimeAtmosphere();
         if (SB.initBrowserTabs) SB.initBrowserTabs();
         setupNavigation();
         if (SB.initWorkspaceLayouts) SB.initWorkspaceLayouts();
-        if (SB.initAlexaSuite) SB.initAlexaSuite();
+        if (SB.initDeskFeatures) SB.initDeskFeatures();
         SB.switchNavigation(SB.State.navigation.activePanel, SB.State.navigation.activePanel === 'left' ? SB.State.navigation.leftSlide : SB.State.navigation.rightSlide);
         SB.renderMusicPlayer();
         renderClockStage();
@@ -965,7 +841,7 @@
         }, 1000);
         setInterval(() => { if (getSwStatus().running) renderStopwatchStage(false); }, 50);
         setInterval(() => { SB.pollSpotify(); }, 2000);
-        setInterval(() => { updateChargingGlow(); if (SB.pollAudioOutput) SB.pollAudioOutput(); }, 4000);
+        setInterval(() => { if (SB.updateBatteryTelemetry) SB.updateBatteryTelemetry(); updateChargingGlow(); }, 4000);
         setInterval(SB.updateTimeAtmosphere, 60000);
 
         setTimeout(() => {
@@ -976,4 +852,4 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootStandBy);
     else bootStandBy();
-})(window.SB = window.SB || {})
+})(window.SB = window.SB || {});
