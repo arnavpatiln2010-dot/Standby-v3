@@ -3,7 +3,6 @@ package com.standby.ambient;
 import android.app.Notification;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -22,13 +21,8 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.util.List;
-import java.util.Locale;
 
 public class StandByNotificationService extends NotificationListenerService {
-
-    public static final String ALEXA_PACKAGE = "com.amazon.dee.app";
-    private static final String PREFS_ALEXA = "standby_alexa_prefs";
-    private static final String KEY_ALEXA_ENABLED = "alexa_enabled";
 
     private static StandByNotificationService instance;
     private static String lastArtKey = "";
@@ -36,24 +30,10 @@ public class StandByNotificationService extends NotificationListenerService {
 
     public interface NotificationCallback {
         void onNotificationsUpdated(String jsonArray);
-        void onAlexaCommand(String command);
     }
 
     private static NotificationCallback callback;
     public static void setCallback(NotificationCallback cb) { callback = cb; }
-
-    public static boolean isAlexaEnabled(Context ctx) {
-        if (ctx == null) return true;
-        SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(PREFS_ALEXA, Context.MODE_PRIVATE);
-        return sp.getBoolean(KEY_ALEXA_ENABLED, true);
-    }
-
-    public static void setAlexaEnabled(Context ctx, boolean enabled) {
-        if (ctx == null) return;
-        SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(PREFS_ALEXA, Context.MODE_PRIVATE);
-        sp.edit().putBoolean(KEY_ALEXA_ENABLED, enabled).apply();
-        if (instance != null) instance.broadcastActiveNotifications();
-    }
 
     @Override
     public void onCreate() { super.onCreate(); instance = this; }
@@ -62,34 +42,23 @@ public class StandByNotificationService extends NotificationListenerService {
     public void onDestroy() { super.onDestroy(); instance = null; }
 
     @Override
-    public void onNotificationPosted(StatusBarNotification sbn) {
-        if (sbn != null && ALEXA_PACKAGE.equals(sbn.getPackageName()) && isAlexaEnabled(this)) {
-            Notification n = sbn.getNotification();
-            if (n != null && n.extras != null) {
-                CharSequence csText = n.extras.getCharSequence(Notification.EXTRA_TEXT);
-                CharSequence csTitle = n.extras.getCharSequence(Notification.EXTRA_TITLE);
-                String text = csText != null ? csText.toString().trim() : "";
-                String title = csTitle != null ? csTitle.toString().trim() : "";
-                String payload = text.toLowerCase(Locale.US).startsWith("@standby ") ? text
-                        : (title.toLowerCase(Locale.US).startsWith("@standby ") ? title : "");
-                if (!payload.isEmpty()) {
-                    String cmd = payload.substring(9).trim();
-                    try { cancelNotification(sbn.getKey()); } catch (Exception ignored) {}
-                    if (callback != null && !cmd.isEmpty()) {
-                        callback.onAlexaCommand(cmd);
-                    }
-                    return;
-                }
-            }
-        }
-        broadcastActiveNotifications();
-    }
+    public void onNotificationPosted(StatusBarNotification sbn) { broadcastActiveNotifications(); }
 
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn) { broadcastActiveNotifications(); }
 
     public static String getCurrentNotificationsJson() {
         return instance == null ? "[]" : instance.buildNotificationsJson();
+    }
+
+    public static boolean dismissNotificationByKey(String key) {
+        if (instance == null || key == null || key.isEmpty()) return false;
+        try {
+            instance.cancelNotification(key);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private void broadcastActiveNotifications() {
@@ -102,7 +71,6 @@ public class StandByNotificationService extends NotificationListenerService {
             StatusBarNotification[] active = getActiveNotifications();
             if (active == null) return "[]";
             PackageManager pm = getPackageManager();
-            boolean alexaOn = isAlexaEnabled(this);
             int count = 0;
             for (StatusBarNotification sbn : active) {
                 if (sbn.isOngoing()) continue;
@@ -125,7 +93,6 @@ public class StandByNotificationService extends NotificationListenerService {
                 obj.put("appName", appName);
                 obj.put("title", title);
                 obj.put("text", text);
-                obj.put("isAlexa", alexaOn && ALEXA_PACKAGE.equals(sbn.getPackageName()));
                 obj.put("postTime", sbn.getPostTime());
                 arr.put(obj);
                 if (++count >= 15) break;
