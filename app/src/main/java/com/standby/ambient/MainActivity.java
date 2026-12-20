@@ -115,7 +115,7 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     if (webView != null) {
                         String escaped = JSONObject.quote(command);
-                        webView.evaluateJavascript("window.onAlexaCommand && window.onAlexaCommand(" + escaped + ");", null);
+                        webView.evaluateJavascript("window.onAlexaCommand && window.onAlexaCommand(" + escaped + ", 'notification');", null);
                     }
                 });
             }
