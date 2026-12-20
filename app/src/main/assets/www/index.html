@@ -19,17 +19,19 @@
         <div class="splash-wordmark">STANDBY</div>
     </div>
 
-    <!-- Background Engine -->
+    <!-- Background & Living Canvas Engine -->
     <canvas id="atmosphere-canvas"></canvas>
     <div id="texture-overlay"></div>
     <div id="time-atmosphere-overlay"></div>
+    <div id="sunrise-overlay"></div>
     <div id="aod-dim-overlay"></div>
 
-    <!-- Charging & Alexa Rim Overlays -->
+    <!-- Edge Rim & Matte Dynamic Island -->
     <div id="charging-rim" class="charging-rim-overlay"></div>
-    <div id="alexa-rim" class="alexa-rim-overlay"></div>
     <div id="charging-pill" class="charging-badge-pill hidden"></div>
-    <div id="dynamic-capsule" class="dynamic-capsule hidden"></div>
+    <div id="camera-wake-zone" title="Touch near camera for Dynamic Island"></div>
+    <div id="dynamic-island" class="dynamic-island island-hidden"></div>
+    <div id="bottom-wake-zone"></div>
     <div id="standby-toast" class="standby-toast hidden"></div>
 
     <!-- 4 Corner Zones -->
@@ -38,7 +40,7 @@
     <div id="corner-tr" class="corner-zone top-right"></div>
     <div id="corner-br" class="corner-zone bottom-right"></div>
 
-    <!-- Adaptive Whole-App Layout Chrome -->
+    <!-- Adaptive Whole-App Chrome -->
     <header id="layout-top-bar" class="layout-top-bar glass-surface hidden"></header>
     <aside id="layout-left-rail" class="layout-left-rail glass-surface hidden"></aside>
     <aside id="layout-right-rail" class="layout-right-rail glass-surface hidden"></aside>
@@ -73,12 +75,16 @@
                 <div class="vertical-slide-viewport">
                     <div id="right-slide-1" class="panel-slide slide-current">
                         <div id="clock-stage" class="clock-stage"></div>
+                        <div id="desk-companion-mount" class="desk-companion-mount hidden"></div>
                         <div id="ambient-notification-bar" class="ambient-notif-bar"></div>
                     </div>
                     <div id="right-slide-2" class="panel-slide slide-below">
                         <div id="stopwatch-stage" class="stopwatch-stage"></div>
                     </div>
                     <div id="right-slide-3" class="panel-slide slide-below">
+                        <div id="pomodoro-stage" class="pomodoro-stage glass-surface"></div>
+                    </div>
+                    <div id="right-slide-4" class="panel-slide slide-below">
                         <div id="stopwatch-history-stage" class="history-stage glass-surface"></div>
                     </div>
                 </div>
@@ -97,7 +103,7 @@
         </div>
     </div>
 
-    <!-- Spotify 3-Dot Action Sheet / Devices / Playlist Picker -->
+    <!-- Spotify Clean Action Sheet / Add to Playlist / Devices -->
     <div id="sp-sheet-backdrop" class="modal-backdrop hidden">
         <div id="sp-sheet-card" class="sp-sheet-card glass-surface"></div>
     </div>
@@ -162,9 +168,9 @@
             }, 3000);
         })();
     </script>
+    <script src="desk-features.js"></script>
     <script src="workspace-layouts.js"></script>
     <script src="spotify-ui.js"></script>
-    <script src="alexa-voice.js"></script>
     <script src="app.js" onerror="window.__appJsMissing = true;"></script>
 </body>
 </html>
