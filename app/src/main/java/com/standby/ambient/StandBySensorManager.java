@@ -123,4 +123,33 @@ public class StandBySensorManager implements SensorEventListener {
                 float spike = Math.abs(mag - gravityMag);
                 if (spike > 3.6f && now - lastTapTriggerTime > 1000) {
                     if (firstTapTime == 0L || (now - firstTapTime) > 600) {
-                        firstTapTime
+                        firstTapTime = now;
+                    } else if ((now - firstTapTime) > 85) {
+                        firstTapTime = 0L;
+                        lastTapTriggerTime = now;
+                        callback.onSensorEvent("DESK_TAP", spike);
+                    }
+                }
+            }
+
+            if (flipFaceDownEnabled) {
+                if (z < -7.8f) {
+                    if (faceDownCandidateStart == 0L) faceDownCandidateStart = now;
+                    if (!isFaceDown && (now - faceDownCandidateStart) > 950) {
+                        isFaceDown = true;
+                        callback.onSensorEvent("FLIP_DOWN", z);
+                    }
+                } else {
+                    faceDownCandidateStart = 0L;
+                    if (isFaceDown && z > -4.5f) {
+                        isFaceDown = false;
+                        callback.onSensorEvent("FLIP_UP", z);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+}
