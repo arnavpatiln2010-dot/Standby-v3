@@ -32,118 +32,151 @@
     };
 
     SB.MUSIC_LAYOUTS = [
-        {id:'CINEMATIC_IMMERSION',name:'Cinematic Immersion'},{id:'MINIMAL_MONOLITH',name:'Minimal Monolith'},
-        {id:'FLOATING_GLASS',name:'Floating Glass'},{id:'CINEMA_STAGE',name:'Cinema Stage'},
-        {id:'LIVING_ARTWORK',name:'Living Artwork'},{id:'LIQUID_ATMOSPHERE',name:'Liquid Atmosphere'},
-        {id:'SPATIAL_FLOATING',name:'Spatial Floating'},{id:'VINYL_EXPERIENCE',name:'Vinyl Experience'},
-        {id:'JAPANESE_EDITORIAL',name:'Japanese Editorial'},{id:'PRECISION_HARDWARE',name:'Precision Hardware Deck'},
-        {id:'PRISM_VEIL',name:'Prism Veil'},{id:'KINETIC_TAPE',name:'Kinetic Tape'},
-        {id:'AMBIENT_ZEN',name:'Ambient Zen'},{id:'NEURAL_GLASS',name:'Neural Glass'},
-        {id:'QUANTUM_DISC',name:'Quantum Disc'},{id:'ECLIPSE_HORIZON',name:'Eclipse Horizon'}
+        { id: 'CINEMATIC_IMMERSION', name: 'Cinematic Immersion' }, { id: 'MINIMAL_MONOLITH', name: 'Minimal Monolith' },
+        { id: 'FLOATING_GLASS', name: 'Floating Glass' }, { id: 'CINEMA_STAGE', name: 'Cinema Stage' },
+        { id: 'LIVING_ARTWORK', name: 'Living Artwork' }, { id: 'LIQUID_ATMOSPHERE', name: 'Liquid Atmosphere' },
+        { id: 'SPATIAL_FLOATING', name: 'Spatial Floating' }, { id: 'VINYL_EXPERIENCE', name: 'Vinyl Experience' },
+        { id: 'JAPANESE_EDITORIAL', name: 'Japanese Editorial' }, { id: 'PRECISION_HARDWARE', name: 'Precision Hardware Deck' },
+        { id: 'PRISM_VEIL', name: 'Prism Veil' }, { id: 'KINETIC_TAPE', name: 'Kinetic Tape' },
+        { id: 'AMBIENT_ZEN', name: 'Ambient Zen' }, { id: 'NEURAL_GLASS', name: 'Neural Glass' },
+        { id: 'QUANTUM_DISC', name: 'Quantum Disc' }, { id: 'ECLIPSE_HORIZON', name: 'Eclipse Horizon' }
     ];
     SB.CLOCK_LAYOUTS = [
-        {id:'MINIMAL_FLOW',name:'Minimal Flow'},{id:'DIGITAL_GRID',name:'Digital Grid'},
-        {id:'ORBITAL_CLOCK',name:'Orbital Clock'},{id:'GLASS_CLOCK',name:'Glass Clock'},
-        {id:'TYPOGRAPHIC',name:'Typographic'},{id:'ANALOG_MINIMAL',name:'Analog Minimal'},
-        {id:'LIQUID_PILL',name:'Liquid Pill'},{id:'DUAL_INFO',name:'Dual Info'},
-        {id:'NEON_RING',name:'Neon Ring'},{id:'FUTURISTIC_BARS',name:'Futuristic Bars'},
-        {id:'SUBTLE_BEAM',name:'Subtle Beam'},{id:'CORNER_STYLE',name:'Corner Style'},
-        {id:'FLIP_CLOCK',name:'Flip Clock'},{id:'NIXIE_GLOW',name:'Nixie Tube Glow'},
-        {id:'WORD_EDITORIAL',name:'Editorial Vogue'},{id:'SOLAR_ARC',name:'Solar Horizon Arc'},
-        {id:'STACKED_BRUTALIST',name:'Stacked Monument'},{id:'MATRIX_PULSE',name:'Matrix Telemetry'},
-        {id:'RADAR_SWEEP',name:'Radar Sweep'},{id:'GLASS_MONOLITH',name:'Glass Monolith'},
-        {id:'HORIZON_SPLIT',name:'Horizon Split'},{id:'CHRONO_LUXURY',name:'Swiss Watch Dial'}
+        { id: 'MINIMAL_FLOW', name: 'Minimal Flow' }, { id: 'DIGITAL_GRID', name: 'Digital Grid' },
+        { id: 'ORBITAL_CLOCK', name: 'Orbital Clock' }, { id: 'GLASS_CLOCK', name: 'Glass Clock' },
+        { id: 'TYPOGRAPHIC', name: 'Typographic' }, { id: 'ANALOG_MINIMAL', name: 'Analog Minimal' },
+        { id: 'LIQUID_PILL', name: 'Liquid Pill' }, { id: 'DUAL_INFO', name: 'Dual Info' },
+        { id: 'NEON_RING', name: 'Neon Ring' }, { id: 'FUTURISTIC_BARS', name: 'Futuristic Bars' },
+        { id: 'SUBTLE_BEAM', name: 'Subtle Beam' }, { id: 'CORNER_STYLE', name: 'Corner Style' },
+        { id: 'FLIP_CLOCK', name: 'Flip Clock' }, { id: 'NIXIE_GLOW', name: 'Nixie Tube Glow' },
+        { id: 'WORD_EDITORIAL', name: 'Editorial Vogue' }, { id: 'SOLAR_ARC', name: 'Solar Horizon Arc' },
+        { id: 'STACKED_BRUTALIST', name: 'Stacked Monument' }, { id: 'MATRIX_PULSE', name: 'Matrix Telemetry' },
+        { id: 'RADAR_SWEEP', name: 'Radar Sweep' }, { id: 'GLASS_MONOLITH', name: 'Glass Monolith' },
+        { id: 'HORIZON_SPLIT', name: 'Horizon Split' }, { id: 'CHRONO_LUXURY', name: 'Swiss Watch Dial' }
     ];
     SB.STOPWATCH_LAYOUTS = [
-        {id:'CHRONOGRAPH_PRO',name:'Chronograph Pro'},{id:'ORBITAL_TIMER',name:'Orbital Timer'},
-        {id:'DIGITAL_MONOLITH',name:'Digital Monolith'},{id:'LIQUID_CHRONO',name:'Liquid Chrono'},
-        {id:'MECHANICAL_DECK',name:'Mechanical Deck'},{id:'LINEAR_TIMELINE',name:'Linear Timeline'},
-        {id:'ECLIPSE_CHRONO',name:'Eclipse Chrono'},{id:'SPLIT_PRECISION',name:'Split Precision'},
-        {id:'FLIP_CHRONO',name:'Flip Chrono'},{id:'NIXIE_CHRONO',name:'Nixie Tube Chrono'},
-        {id:'RADAR_CHRONO',name:'Radar Sweep Chrono'},{id:'NEON_TELEMETRY',name:'F1 Telemetry'},
-        {id:'MINIMAL_VAPOR',name:'Minimal Vapor'},{id:'MATRIX_CHRONO',name:'Matrix Terminal'},
-        {id:'HORIZON_PULSE',name:'Horizon Beam'},{id:'DUAL_RING',name:'Dual Orbital Ring'},
-        {id:'GLASS_CARDS',name:'Glass Digit Cards'},{id:'STUDIO_TAPE',name:'Studio Tape Counter'}
+        { id: 'CHRONOGRAPH_PRO', name: 'Chronograph Pro' }, { id: 'ORBITAL_TIMER', name: 'Orbital Timer' },
+        { id: 'DIGITAL_MONOLITH', name: 'Digital Monolith' }, { id: 'LIQUID_CHRONO', name: 'Liquid Chrono' },
+        { id: 'MECHANICAL_DECK', name: 'Mechanical Deck' }, { id: 'LINEAR_TIMELINE', name: 'Linear Timeline' },
+        { id: 'ECLIPSE_CHRONO', name: 'Eclipse Chrono' }, { id: 'SPLIT_PRECISION', name: 'Split Precision' },
+        { id: 'FLIP_CHRONO', name: 'Flip Chrono' }, { id: 'NIXIE_CHRONO', name: 'Nixie Tube Chrono' },
+        { id: 'RADAR_CHRONO', name: 'Radar Sweep Chrono' }, { id: 'NEON_TELEMETRY', name: 'F1 Telemetry' },
+        { id: 'MINIMAL_VAPOR', name: 'Minimal Vapor' }, { id: 'MATRIX_CHRONO', name: 'Matrix Terminal' },
+        { id: 'HORIZON_PULSE', name: 'Horizon Beam' }, { id: 'DUAL_RING', name: 'Dual Orbital Ring' },
+        { id: 'GLASS_CARDS', name: 'Glass Digit Cards' }, { id: 'STUDIO_TAPE', name: 'Studio Tape Counter' }
     ];
     SB.MATERIAL_STYLES = [
-        {id:'LIQUID_GLASS',name:'Liquid Glass',alpha:0.36,blur:24,border:0.55,spec:0.62,shadow:0.72},
-        {id:'FROSTED_GLASS',name:'Frosted Glass',alpha:0.52,blur:36,border:0.45,spec:0.30,shadow:0.65},
-        {id:'MATTE_GLASS',name:'Matte Glass',alpha:0.65,blur:18,border:0.18,spec:0.08,shadow:0.80},
-        {id:'CRYSTAL',name:'Crystal',alpha:0.16,blur:10,border:0.88,spec:0.95,shadow:0.65},
-        {id:'SATIN',name:'Satin',alpha:0.70,blur:18,border:0.38,spec:0.42,shadow:0.75},
-        {id:'CERAMIC',name:'Ceramic',alpha:0.88,blur:8,border:0.35,spec:0.50,shadow:0.88},
-        {id:'OBSIDIAN',name:'Obsidian',alpha:0.94,blur:8,border:0.30,spec:0.72,shadow:0.92},
-        {id:'TITANIUM',name:'Titanium',alpha:0.82,blur:10,border:0.65,spec:0.50,shadow:0.82},
-        {id:'SOFT_ACRYLIC',name:'Soft Acrylic',alpha:0.48,blur:30,border:0.32,spec:0.25,shadow:0.62},
-        {id:'HOLOGRAPHIC',name:'Holographic',alpha:0.34,blur:20,border:0.85,spec:0.94,shadow:0.72},
-        {id:'WASHI_PAPER',name:'Washi Paper',alpha:0.86,blur:6,border:0.40,spec:0.15,shadow:0.82},
-        {id:'LINEN_PARCHMENT',name:'Linen Parchment',alpha:0.88,blur:6,border:0.42,spec:0.18,shadow:0.84},
-        {id:'CARBON_WEAVE',name:'Carbon Weave',alpha:0.90,blur:6,border:0.48,spec:0.40,shadow:0.88},
-        {id:'BRUSHED_BRASS',name:'Brushed Brass',alpha:0.85,blur:8,border:0.68,spec:0.65,shadow:0.85},
-        {id:'ROSE_COPPER',name:'Rose Copper',alpha:0.85,blur:8,border:0.62,spec:0.60,shadow:0.84},
-        {id:'MIDNIGHT_MARBLE',name:'Midnight Marble',alpha:0.92,blur:8,border:0.42,spec:0.55,shadow:0.90},
-        {id:'LIQUID_MERCURY',name:'Liquid Mercury',alpha:0.86,blur:10,border:0.80,spec:0.92,shadow:0.84},
-        {id:'AURORA_VELVET',name:'Aurora Velvet',alpha:0.78,blur:20,border:0.45,spec:0.35,shadow:0.82},
-        {id:'SMOKED_AMBER',name:'Smoked Amber',alpha:0.58,blur:22,border:0.56,spec:0.58,shadow:0.80},
-        {id:'ARCTIC_ICE',name:'Arctic Ice',alpha:0.44,blur:28,border:0.74,spec:0.76,shadow:0.70},
-        {id:'NEUMORPHIC_SLATE',name:'Neumorphic Slate',alpha:0.92,blur:6,border:0.16,spec:0.22,shadow:0.90},
-        {id:'CRT_SCANLINE',name:'CRT Scanline',alpha:0.84,blur:12,border:0.62,spec:0.50,shadow:0.88},
-        {id:'RAW_CONCRETE',name:'Raw Concrete',alpha:0.90,blur:4,border:0.36,spec:0.12,shadow:0.86},
-        {id:'LEATHER_GRAIN',name:'Leather Grain',alpha:0.92,blur:4,border:0.44,spec:0.20,shadow:0.90},
-        {id:'PRISMATIC_OPAL',name:'Prismatic Opal',alpha:0.76,blur:18,border:0.64,spec:0.72,shadow:0.78},
-        {id:'STARFIELD_NEBULA',name:'Starfield Nebula',alpha:0.90,blur:12,border:0.46,spec:0.48,shadow:0.92},
-        {id:'SMOKED_GLASS',name:'Smoked Glass',alpha:0.56,blur:26,border:0.26,spec:0.28,shadow:0.88},
-        {id:'IRIDESCENT_PEARL',name:'Iridescent Pearl',alpha:0.48,blur:22,border:0.65,spec:0.72,shadow:0.76},
-        {id:'DEEP_SAPPHIRE',name:'Deep Sapphire',alpha:0.76,blur:18,border:0.58,spec:0.56,shadow:0.86},
-        {id:'EMERALD_VELVET',name:'Emerald Velvet',alpha:0.78,blur:18,border:0.54,spec:0.50,shadow:0.86},
-        {id:'FROSTED_ROSE',name:'Frosted Rose',alpha:0.54,blur:34,border:0.52,spec:0.36,shadow:0.76},
-        {id:'BRUSHED_STEEL',name:'Brushed Steel',alpha:0.86,blur:8,border:0.68,spec:0.62,shadow:0.86},
-        {id:'MATTE_ONYX',name:'Matte Onyx',alpha:0.98,blur:0,border:0.12,spec:0.05,shadow:0.94},
-        {id:'PRISM_QUARTZ',name:'Prism Quartz',alpha:0.44,blur:14,border:0.68,spec:0.76,shadow:0.76},
-        {id:'DARK_WALNUT',name:'Dark Walnut',alpha:0.90,blur:4,border:0.40,spec:0.24,shadow:0.90},
-        {id:'VOID_GLASS',name:'Void Glass',alpha:0.26,blur:12,border:0.44,spec:0.20,shadow:0.72}
+        { id: 'LIQUID_GLASS', name: 'Liquid Glass', alpha: 0.36, blur: 24, border: 0.55, spec: 0.62, shadow: 0.72 },
+        { id: 'FROSTED_GLASS', name: 'Frosted Glass', alpha: 0.52, blur: 36, border: 0.45, spec: 0.30, shadow: 0.65 },
+        { id: 'MATTE_GLASS', name: 'Matte Glass', alpha: 0.65, blur: 18, border: 0.18, spec: 0.08, shadow: 0.80 },
+        { id: 'CRYSTAL', name: 'Crystal', alpha: 0.16, blur: 10, border: 0.88, spec: 0.95, shadow: 0.65 },
+        { id: 'SATIN', name: 'Satin', alpha: 0.70, blur: 18, border: 0.38, spec: 0.42, shadow: 0.75 },
+        { id: 'CERAMIC', name: 'Ceramic', alpha: 0.88, blur: 8, border: 0.35, spec: 0.50, shadow: 0.88 },
+        { id: 'OBSIDIAN', name: 'Obsidian', alpha: 0.94, blur: 8, border: 0.30, spec: 0.72, shadow: 0.92 },
+        { id: 'TITANIUM', name: 'Titanium', alpha: 0.82, blur: 10, border: 0.65, spec: 0.50, shadow: 0.82 },
+        { id: 'SOFT_ACRYLIC', name: 'Soft Acrylic', alpha: 0.48, blur: 30, border: 0.32, spec: 0.25, shadow: 0.62 },
+        { id: 'HOLOGRAPHIC', name: 'Holographic', alpha: 0.34, blur: 20, border: 0.85, spec: 0.94, shadow: 0.72 },
+        { id: 'WASHI_PAPER', name: 'Washi Paper', alpha: 0.86, blur: 6, border: 0.40, spec: 0.15, shadow: 0.82 },
+        { id: 'LINEN_PARCHMENT', name: 'Linen Parchment', alpha: 0.88, blur: 6, border: 0.42, spec: 0.18, shadow: 0.84 },
+        { id: 'CARBON_WEAVE', name: 'Carbon Weave', alpha: 0.90, blur: 6, border: 0.48, spec: 0.40, shadow: 0.88 },
+        { id: 'BRUSHED_BRASS', name: 'Brushed Brass', alpha: 0.85, blur: 8, border: 0.68, spec: 0.65, shadow: 0.85 },
+        { id: 'ROSE_COPPER', name: 'Rose Copper', alpha: 0.85, blur: 8, border: 0.62, spec: 0.60, shadow: 0.84 },
+        { id: 'MIDNIGHT_MARBLE', name: 'Midnight Marble', alpha: 0.92, blur: 8, border: 0.42, spec: 0.55, shadow: 0.90 },
+        { id: 'LIQUID_MERCURY', name: 'Liquid Mercury', alpha: 0.86, blur: 10, border: 0.80, spec: 0.92, shadow: 0.84 },
+        { id: 'AURORA_VELVET', name: 'Aurora Velvet', alpha: 0.78, blur: 20, border: 0.45, spec: 0.35, shadow: 0.82 },
+        { id: 'SMOKED_AMBER', name: 'Smoked Amber', alpha: 0.58, blur: 22, border: 0.56, spec: 0.58, shadow: 0.80 },
+        { id: 'ARCTIC_ICE', name: 'Arctic Ice', alpha: 0.44, blur: 28, border: 0.74, spec: 0.76, shadow: 0.70 },
+        { id: 'NEUMORPHIC_SLATE', name: 'Neumorphic Slate', alpha: 0.92, blur: 6, border: 0.16, spec: 0.22, shadow: 0.90 },
+        { id: 'CRT_SCANLINE', name: 'CRT Scanline', alpha: 0.84, blur: 12, border: 0.62, spec: 0.50, shadow: 0.88 },
+        { id: 'RAW_CONCRETE', name: 'Raw Concrete', alpha: 0.90, blur: 4, border: 0.36, spec: 0.12, shadow: 0.86 },
+        { id: 'LEATHER_GRAIN', name: 'Leather Grain', alpha: 0.92, blur: 4, border: 0.44, spec: 0.20, shadow: 0.90 },
+        { id: 'PRISMATIC_OPAL', name: 'Prismatic Opal', alpha: 0.76, blur: 18, border: 0.64, spec: 0.72, shadow: 0.78 },
+        { id: 'STARFIELD_NEBULA', name: 'Starfield Nebula', alpha: 0.90, blur: 12, border: 0.46, spec: 0.48, shadow: 0.92 },
+        { id: 'SMOKED_GLASS', name: 'Smoked Glass', alpha: 0.56, blur: 26, border: 0.26, spec: 0.28, shadow: 0.88 },
+        { id: 'IRIDESCENT_PEARL', name: 'Iridescent Pearl', alpha: 0.48, blur: 22, border: 0.65, spec: 0.72, shadow: 0.76 },
+        { id: 'DEEP_SAPPHIRE', name: 'Deep Sapphire', alpha: 0.76, blur: 18, border: 0.58, spec: 0.56, shadow: 0.86 },
+        { id: 'EMERALD_VELVET', name: 'Emerald Velvet', alpha: 0.78, blur: 18, border: 0.54, spec: 0.50, shadow: 0.86 },
+        { id: 'FROSTED_ROSE', name: 'Frosted Rose', alpha: 0.54, blur: 34, border: 0.52, spec: 0.36, shadow: 0.76 },
+        { id: 'BRUSHED_STEEL', name: 'Brushed Steel', alpha: 0.86, blur: 8, border: 0.68, spec: 0.62, shadow: 0.86 },
+        { id: 'MATTE_ONYX', name: 'Matte Onyx', alpha: 0.98, blur: 0, border: 0.12, spec: 0.05, shadow: 0.94 },
+        { id: 'PRISM_QUARTZ', name: 'Prism Quartz', alpha: 0.44, blur: 14, border: 0.68, spec: 0.76, shadow: 0.76 },
+        { id: 'DARK_WALNUT', name: 'Dark Walnut', alpha: 0.90, blur: 4, border: 0.40, spec: 0.24, shadow: 0.90 },
+        { id: 'VOID_GLASS', name: 'Void Glass', alpha: 0.26, blur: 12, border: 0.44, spec: 0.20, shadow: 0.72 }
     ];
     SB.BACKGROUND_STYLES = [
-        {id:'ARTWORK_BLUR',name:'Artwork Blur'},{id:'EXTRACTED_COLOR_BLUR',name:'Extracted Colour Blur'},
-        {id:'DREAMY_DIFFUSION',name:'Dreamy Diffusion'},{id:'DARK_GLASS',name:'Dark Glass'},
-        {id:'LIVING_GRADIENT',name:'Living Gradient'},{id:'TEXTURED_WASHI',name:'Textured Washi Paper'},
-        {id:'GRID_BLUEPRINT',name:'Grid Blueprint'},{id:'CANVAS_PAINT',name:'Canvas Paint'},
-        {id:'CRUMPLED_KRAFT',name:'Crumpled Kraft'},{id:'VELVET_NOISE',name:'Velvet Noise'},
-        {id:'NEON_GRID',name:'Neon Grid'},{id:'FROSTED_GRAIN',name:'Frosted Grain'},
-        {id:'SILK_RIPPLE',name:'Silk Ripple'},{id:'CARBON_MESH',name:'Carbon Mesh'},
-        {id:'OBSIDIAN_SLATE',name:'Obsidian Slate'}
+        { id: 'ARTWORK_BLUR', name: 'Artwork Blur' }, { id: 'EXTRACTED_COLOR_BLUR', name: 'Extracted Colour Blur' },
+        { id: 'DREAMY_DIFFUSION', name: 'Dreamy Diffusion' }, { id: 'DARK_GLASS', name: 'Dark Glass' },
+        { id: 'LIVING_GRADIENT', name: 'Living Gradient' }, { id: 'TEXTURED_WASHI', name: 'Textured Washi Paper' },
+        { id: 'GRID_BLUEPRINT', name: 'Grid Blueprint' }, { id: 'CANVAS_PAINT', name: 'Canvas Paint' },
+        { id: 'CRUMPLED_KRAFT', name: 'Crumpled Kraft' }, { id: 'VELVET_NOISE', name: 'Velvet Noise' },
+        { id: 'NEON_GRID', name: 'Neon Grid' }, { id: 'FROSTED_GRAIN', name: 'Frosted Grain' },
+        { id: 'SILK_RIPPLE', name: 'Silk Ripple' }, { id: 'CARBON_MESH', name: 'Carbon Mesh' },
+        { id: 'OBSIDIAN_SLATE', name: 'Obsidian Slate' }
     ];
-    SB.FONT_CHOICES = ['Inter','Manrope','Space Grotesk','Sora','Outfit','Plus Jakarta Sans','DM Sans','Urbanist','IBM Plex Mono','Space Mono','JetBrains Mono','Playfair Display'];
-    SB.COLOR_PRESETS = [{name:'Pure White',hex:'#FFFFFF'},{name:'Soft White',hex:'#E8E6ED'},{name:'Silver',hex:'#BFC2CC'},{name:'Platinum',hex:'#D9DCE5'},{name:'Lavender',hex:'#C7A7FF'},{name:'Ice Blue',hex:'#A8D8FF'},{name:'Electric Cyan',hex:'#75E6F7'},{name:'Rose',hex:'#F2B5D0'},{name:'Champagne',hex:'#E8D3A6'},{name:'Soft Gold',hex:'#D6B76C'},{name:'Mint',hex:'#A8E6CF'},{name:'Coral',hex:'#FF9D91'}];
+    SB.FONT_CHOICES = [
+        { id: 'Space Grotesk', label: 'Space Grotesk (Geometric)', stack: "'Space Grotesk', sans-serif" },
+        { id: 'Inter', label: 'Inter (Clean Modern)', stack: "'Inter', sans-serif" },
+        { id: 'Outfit', label: 'Outfit (Soft Rounded)', stack: "'Outfit', sans-serif" },
+        { id: 'Sora', label: 'Sora (Futuristic)', stack: "'Sora', sans-serif" },
+        { id: 'Manrope', label: 'Manrope (Minimal)', stack: "'Manrope', sans-serif" },
+        { id: 'Plus Jakarta Sans', label: 'Jakarta Sans (Crisp)', stack: "'Plus Jakarta Sans', sans-serif" },
+        { id: 'DM Sans', label: 'DM Sans (Friendly)', stack: "'DM Sans', sans-serif" },
+        { id: 'Urbanist', label: 'Urbanist (Sleek Tall)', stack: "'Urbanist', sans-serif" },
+        { id: 'JetBrains Mono', label: 'JetBrains Mono (Tech)', stack: "'JetBrains Mono', monospace" },
+        { id: 'Space Mono', label: 'Space Mono (Retro Sci-Fi)', stack: "'Space Mono', monospace" },
+        { id: 'IBM Plex Mono', label: 'IBM Plex Mono (Console)', stack: "'IBM Plex Mono', monospace" },
+        { id: 'Playfair Display', label: 'Playfair (Editorial Serif)', stack: "'Playfair Display', Georgia, serif" },
+        { id: 'system-ui', label: 'Device System Default', stack: "system-ui, -apple-system, Roboto, sans-serif" },
+        { id: 'serif', label: 'Classic Serif (Offline)', stack: "Georgia, 'Times New Roman', serif" },
+        { id: 'monospace', label: 'Pure Monospace (Offline)', stack: "'Courier New', monospace" }
+    ];
+    SB.COLOR_PRESETS = [
+        { name: 'Pure White', hex: '#FFFFFF' }, { name: 'Soft White', hex: '#E8E6ED' }, { name: 'Silver', hex: '#BFC2CC' },
+        { name: 'Platinum', hex: '#D9DCE5' }, { name: 'Lavender', hex: '#C7A7FF' }, { name: 'Ice Blue', hex: '#A8D8FF' },
+        { name: 'Electric Cyan', hex: '#75E6F7' }, { name: 'Rose', hex: '#F2B5D0' }, { name: 'Champagne', hex: '#E8D3A6' },
+        { name: 'Soft Gold', hex: '#D6B76C' }, { name: 'Mint', hex: '#A8E6CF' }, { name: 'Coral', hex: '#FF9D91' }
+    ];
     SB.BUILTIN_SCENES = [
-        {id:'MUSIC_SCENE',name:'Music Scene',desc:'Immersive music player & artwork',musicLayout:0,clockLayout:3,swLayout:0,materialId:'LIQUID_GLASS',bgStyle:'EXTRACTED_COLOR_BLUR',reducedMotion:false,reducedBrightness:false},
-        {id:'NIGHT_SCENE',name:'Night Scene',desc:'Dim AMOLED appearance & Flip Clock',musicLayout:12,clockLayout:12,swLayout:8,materialId:'OBSIDIAN',bgStyle:'DARK_GLASS',reducedMotion:true,reducedBrightness:true},
-        {id:'FOCUS_SCENE',name:'Focus Scene',desc:'Precision clock & Washi calm',musicLayout:1,clockLayout:7,swLayout:0,materialId:'WASHI_PAPER',bgStyle:'TEXTURED_WASHI',reducedMotion:false,reducedBrightness:false},
-        {id:'MINIMAL_SCENE',name:'Minimal Scene',desc:'Clean ceramic & calm surfaces',musicLayout:1,clockLayout:4,swLayout:2,materialId:'CERAMIC',bgStyle:'DARK_GLASS',reducedMotion:true,reducedBrightness:false}
+        { id: 'MUSIC_SCENE', name: 'Music Scene', desc: 'Immersive music player & artwork', musicLayout: 0, clockLayout: 3, swLayout: 0, materialId: 'LIQUID_GLASS', bgStyle: 'EXTRACTED_COLOR_BLUR', reducedMotion: false, reducedBrightness: false },
+        { id: 'NIGHT_SCENE', name: 'Night Scene', desc: 'Dim AMOLED appearance & Flip Clock', musicLayout: 12, clockLayout: 12, swLayout: 8, materialId: 'OBSIDIAN', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: true },
+        { id: 'FOCUS_SCENE', name: 'Focus Scene', desc: 'Precision clock & Washi calm', musicLayout: 1, clockLayout: 7, swLayout: 0, materialId: 'WASHI_PAPER', bgStyle: 'TEXTURED_WASHI', reducedMotion: false, reducedBrightness: false },
+        { id: 'MINIMAL_SCENE', name: 'Minimal Scene', desc: 'Clean ceramic & calm surfaces', musicLayout: 1, clockLayout: 4, swLayout: 2, materialId: 'CERAMIC', bgStyle: 'DARK_GLASS', reducedMotion: true, reducedBrightness: false }
     ];
 
     SB.DEFAULT_STATE = {
         workspace: { layoutId: 'ORIGINAL', pipPrimary: 'left' },
-        companion: { id: 'dragon' },
-        sensors: { airWave: true, deskTap: false, autoNight: false, flipFaceDown: false },
+        sensors: { airWave: true, deskTap: true, gyroParallax: true, flipFaceDown: false },
         weather: { city: 'Mumbai', lat: 19.076, lon: 72.8777, lastCity: '' },
         alarm: { enabled: false, time: '07:00' },
         ambientSounds: { rain: 0, brown: 0, crackle: 0, ocean: 0 },
         webRemote: { enabled: false },
-        desk: { stickyNote: '', timetable: [], flashcards: [] },
-        navigation: { activePanel: 'left', leftSlide: 1, rightSlide: 1, panelWidthPct: 92, gesturesEnabled: true, cornerSensitivity: 'MEDIUM', showCornerIndicators: false, haptics: 'LIGHT', animSpeed: 0.4, layoutLocked: false, forceSinglePanelOnTablet: false },
+        desk: { stickyNote: '', timetable: [] },
+        island: { finish: 'satin', size: 'standard', align: 'center', visibility: 'camera', autoHideSec: 6, focusShield: false },
+        navigation: {
+            activePanel: 'left', leftSlide: 1, rightSlide: 1, panelWidthPct: 92,
+            gesturesEnabled: true, cornerSensitivity: 'MEDIUM', cornerAnim: 'SONAR',
+            showCornerIndicators: false, haptics: 'LIGHT', animSpeed: 0.4,
+            layoutLocked: false, forceSinglePanelOnTablet: false
+        },
         music: { layoutIndex: 0, backgroundStyle: 'EXTRACTED_COLOR_BLUR', bgBlur: 'MEDIUM', artworkExpanded: false, hideTemplate: false, hidePhoto: false, showLyrics: false, showVolume: false },
         material: { styleId: 'LIQUID_GLASS', alpha: 0.36, blur: 24, borderAlpha: 0.55, specular: 0.62, shadow: 0.72, accentColor: '#C7A7FF' },
         clock: { layoutIndex: 12, use24Hour: false, showSeconds: false, fontWeight: 600, digitSpacingEm: 0.02, opacity: 1.0, dateFormat: 'FULL' },
-        fonts: { clock: 'Space Grotesk', title: 'Space Grotesk', artist: 'Inter', date: 'Inter', secondary: 'Inter', controls: 'Inter', colorClock: '#FFFFFF', colorTitle: '#FFFFFF', colorArtist: '#BFC2CC', colorDate: '#C7A7FF', colorSecondary: '#9EA3B2' },
+        pomodoro: { layoutIndex: 0 },
+        fonts: {
+            appFont: 'Space Grotesk', unifyAll: true,
+            clock: 'Space Grotesk', title: 'Space Grotesk', artist: 'Space Grotesk',
+            date: 'Space Grotesk', secondary: 'Space Grotesk', controls: 'Space Grotesk',
+            colorClock: '#FFFFFF', colorTitle: '#FFFFFF', colorArtist: '#BFC2CC',
+            colorDate: '#C7A7FF', colorSecondary: '#9EA3B2'
+        },
         stopwatch: { layoutIndex: 8 },
         scenes: { activeSceneId: 'MUSIC_SCENE', autoTimeAtmosphere: true, customScenes: [{ id: 'CUSTOM_1', name: 'Emerald Flip Desk', musicLayout: 0, clockLayout: 12, swLayout: 8, materialId: 'EMERALD_VELVET', bgStyle: 'DARK_GLASS', accent: '#A8E6CF' }] },
         notifications: { enabled: true, privacyMode: 'ICON_ONLY', blockedPackages: [] },
         display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, chargingGlow: true, hideRightBg: false, livingEffect: 'OFF', oledOrbit: true, chargeAlarmPct: 0 },
         overviewToolbar: [
             { id: 'guide', label: 'Guide', svg: 'alerts' }, { id: 'workspace', label: 'Layouts', svg: 'layout' },
-            { id: 'companion', label: 'Companion', svg: 'scenes' }, { id: 'pomodoro', label: 'Pomodoro', svg: 'timers' },
-            { id: 'living_fx', label: 'FX/Sens', svg: 'display' }, { id: 'clock', label: 'Clock', svg: 'clock' },
+            { id: 'scenes', label: 'Moods', svg: 'scenes' }, { id: 'pomodoro', label: 'Focus', svg: 'timers' },
+            { id: 'living_fx', label: 'Sensors', svg: 'display' }, { id: 'clock', label: 'Clock', svg: 'clock' },
             { id: 'music', label: 'Music', svg: 'music' }, { id: 'settings', label: 'Settings', svg: 'settings' }
         ],
         spotify: { clientId: '', accessToken: '', refreshToken: '', tokenExpiry: 0, codeVerifier: '' }
@@ -151,7 +184,7 @@
     SB.State = JSON.parse(JSON.stringify(SB.DEFAULT_STATE));
     SB.Playback = { connected: false, offlineMode: false, isPlaying: false, trackId: '', trackUri: '', title: 'StandBy Spatial Audio', artist: 'Play Spotify (Online or Offline) · Hold Screen for Settings', album: 'Ambient Edition', artworkUrl: '', progressMs: 0, durationMs: 210000, shuffle: false, repeatMode: 'off', liked: false, deviceName: 'No Active Device', queue: [], dominantColors: ['#1b402d', '#141e30', '#231538'], lyricsTrackKey: '', syncedLyrics: [], plainLyrics: '' };
 
-    let isOverviewOpen = false, activeSettingsId = 'guide', ActiveNotifications = [], lastNotifId = '';
+    let isOverviewOpen = false, isSettingsOpen = false, activeSettingsId = 'guide', ActiveNotifications = [], lastNotifId = '';
     let localSw = { running: false, baseNow: 0, accMs: 0, lastLapMs: 0, laps: [] };
     let lastSwLayout = -1, lastSwLaps = -1, lastSwRun = null, lastSwBgHidden = null;
     let bgArtImg = null, bgPhase = 0;
@@ -175,7 +208,13 @@
         try {
             let raw = (window.AndroidBridge && window.AndroidBridge.loadAppState) ? window.AndroidBridge.loadAppState() : '';
             if (!raw) raw = localStorage.getItem('STANDBY_APP_STATE') || '';
-            if (raw) { const p = JSON.parse(raw); delete p.overviewToolbar; SB.State = SB.deepMerge(JSON.parse(JSON.stringify(SB.DEFAULT_STATE)), p); }
+            if (raw) {
+                const p = JSON.parse(raw);
+                delete p.overviewToolbar;
+                delete p.companion;
+                if (p.desk) delete p.desk.flashcards;
+                SB.State = SB.deepMerge(JSON.parse(JSON.stringify(SB.DEFAULT_STATE)), p);
+            }
         } catch (e) {}
     };
     SB.saveState = function () {
@@ -220,33 +259,73 @@
     }
 
     function updateChargingGlow() {
-        const rim = document.getElementById('charging-rim'), pill = document.getElementById('charging-pill'); if (!rim || !pill) return;
+        const rim = document.getElementById('charging-rim'); if (!rim) return;
         const batt = SB.BatteryInfo || { percentage: 100, isCharging: false };
         const show = !!(batt.isCharging && SB.State.display.chargingGlow);
         if (show) document.documentElement.style.setProperty('--edge-color', 'rgba(96,239,160,0.48)');
-        rim.classList.toggle('active', show); pill.classList.add('hidden');
+        rim.classList.toggle('active', show);
     }
     function toggleRightPanelBg(e) { if (e) e.stopPropagation(); SB.State.display.hideRightBg = !SB.State.display.hideRightBg; SB.haptic(); SB.applyVisualStyles(); renderClockStage(); renderStopwatchStage(true); SB.saveState(); }
     function rightBgBtnHTML() { return `<div class="right-util-bar"><button class="lux-icon-btn ${SB.State.display.hideRightBg ? 'active-state' : ''}" data-rbg="1" title="Hide Card Background">${SB.SVG.bgToggle}</button></div>`; }
 
+    function resolveFontStack(fontId) {
+        const found = SB.FONT_CHOICES.find(x => x.id === fontId);
+        return found ? found.stack : `'${fontId || 'Space Grotesk'}', system-ui, sans-serif`;
+    }
+
     SB.applyVisualStyles = function () {
         const r = document.documentElement, m = SB.State.material, f = SB.State.fonts, c = SB.State.clock, n = SB.State.navigation;
-        r.style.setProperty('--mat-bg-alpha', m.alpha); r.style.setProperty('--mat-blur', (SB.State.display.performanceMode ? Math.min(8, m.blur) : m.blur) + 'px');
-        r.style.setProperty('--mat-border-alpha', m.borderAlpha); r.style.setProperty('--mat-specular', m.specular); r.style.setProperty('--mat-shadow', m.shadow); r.style.setProperty('--accent-primary', m.accentColor);
-        r.style.setProperty('--anim-speed', (SB.State.display.reducedMotion ? 0.05 : n.animSpeed) + 's'); r.style.setProperty('--panel-width-pct', n.panelWidthPct + '%');
-        r.style.setProperty('--font-clock', `'${f.clock}', sans-serif`); r.style.setProperty('--font-title', `'${f.title}', sans-serif`); r.style.setProperty('--font-artist', `'${f.artist}', sans-serif`); r.style.setProperty('--font-date', `'${f.date}', sans-serif`); r.style.setProperty('--font-secondary', `'${f.secondary}', sans-serif`); r.style.setProperty('--font-controls', `'${f.controls}', sans-serif`);
+        r.style.setProperty('--mat-bg-alpha', m.alpha);
+        r.style.setProperty('--mat-blur', (SB.State.display.performanceMode ? Math.min(8, m.blur) : m.blur) + 'px');
+        r.style.setProperty('--mat-border-alpha', m.borderAlpha);
+        r.style.setProperty('--mat-specular', m.specular);
+        r.style.setProperty('--mat-shadow', m.shadow);
+        r.style.setProperty('--accent-primary', m.accentColor);
+        r.style.setProperty('--anim-speed', (SB.State.display.reducedMotion ? 0.05 : n.animSpeed) + 's');
+        r.style.setProperty('--panel-width-pct', n.panelWidthPct + '%');
+
+        const masterId = f.appFont || f.clock || 'Space Grotesk';
+        const masterStack = resolveFontStack(masterId);
+        r.style.setProperty('--font-app', masterStack);
+        if (f.unifyAll !== false) {
+            r.style.setProperty('--font-clock', masterStack);
+            r.style.setProperty('--font-title', masterStack);
+            r.style.setProperty('--font-artist', masterStack);
+            r.style.setProperty('--font-date', masterStack);
+            r.style.setProperty('--font-secondary', masterStack);
+            r.style.setProperty('--font-controls', masterStack);
+        } else {
+            r.style.setProperty('--font-clock', resolveFontStack(f.clock));
+            r.style.setProperty('--font-title', resolveFontStack(f.title));
+            r.style.setProperty('--font-artist', resolveFontStack(f.artist));
+            r.style.setProperty('--font-date', resolveFontStack(f.date));
+            r.style.setProperty('--font-secondary', resolveFontStack(f.secondary));
+            r.style.setProperty('--font-controls', resolveFontStack(f.controls));
+        }
+
+        let fontStyleTag = document.getElementById('sb-unified-font-style');
+        if (!fontStyleTag) {
+            fontStyleTag = document.createElement('style');
+            fontStyleTag.id = 'sb-unified-font-style';
+            document.head.appendChild(fontStyleTag);
+        }
+        fontStyleTag.textContent = f.unifyAll !== false
+            ? `html, body, button, input, select, textarea, .track-title, .track-artist, .clock-digits, .clock-date-line, .lux-btn, .s-nav-item, .toolbar-item, .sp-chip, .b-nav-btn { font-family: ${masterStack} !important; }`
+            : `button, input, select, textarea { font-family: ${resolveFontStack(f.controls || masterId)}; }`;
+
         r.style.setProperty('--color-clock', f.colorClock); r.style.setProperty('--color-title', f.colorTitle); r.style.setProperty('--color-artist', f.colorArtist); r.style.setProperty('--color-date', f.colorDate); r.style.setProperty('--color-secondary', f.colorSecondary);
         r.style.setProperty('--clock-weight', c.fontWeight); r.style.setProperty('--clock-spacing', c.digitSpacingEm + 'em'); r.style.setProperty('--clock-opacity', c.opacity);
         SB.MATERIAL_STYLES.forEach(ms => document.body.classList.remove('mat-' + ms.id)); document.body.classList.add('mat-' + (m.styleId || 'LIQUID_GLASS'));
-        document.body.classList.toggle('reduced-motion', SB.State.display.reducedMotion); document.body.classList.toggle('force-single-panel', n.forceSinglePanelOnTablet);
+        document.body.classList.toggle('reduced-motion', !!SB.State.display.reducedMotion);
+        document.body.classList.toggle('force-single-panel', !!n.forceSinglePanelOnTablet);
+        document.body.classList.toggle('aod-dim-mode', !!SB.State.display.aodMode);
         const rp = document.getElementById('right-panel'); if (rp) rp.classList.toggle('frameless-right', !!SB.State.display.hideRightBg);
         const tex = document.getElementById('texture-overlay');
         if (tex) { tex.className = `bg-${SB.State.music.backgroundStyle}`; tex.classList.toggle('active', ['TEXTURED_WASHI', 'GRID_BLUEPRINT', 'CANVAS_PAINT', 'CRUMPLED_KRAFT', 'VELVET_NOISE', 'NEON_GRID', 'FROSTED_GRAIN', 'SILK_RIPPLE', 'CARBON_MESH', 'OBSIDIAN_SLATE'].includes(SB.State.music.backgroundStyle)); }
         const sz = ({ LOW: '42px', MEDIUM: '58px', HIGH: '82px' })[n.cornerSensitivity] || '58px';
         document.querySelectorAll('.corner-zone').forEach(el => { el.style.width = sz; el.style.height = sz; el.classList.toggle('show-indicators', n.showCornerIndicators); });
-        const aod = document.getElementById('aod-dim-overlay'); if (aod) aod.style.opacity = SB.State.display.aodMode ? '0.68' : (SB.State.display.reducedBrightness ? '0.42' : '0');
         if (window.AndroidBridge) {
-            if (window.AndroidBridge.setWindowBrightness) window.AndroidBridge.setWindowBrightness(SB.State.display.brightness);
+            if (window.AndroidBridge.setWindowBrightness) window.AndroidBridge.setWindowBrightness(SB.State.display.aodMode ? 0.04 : SB.State.display.brightness);
             if (window.AndroidBridge.setScreenOrientation) window.AndroidBridge.setScreenOrientation(SB.State.display.orientation);
         }
         if (SB.renderLiveSettingsPreview) SB.renderLiveSettingsPreview();
@@ -295,6 +374,7 @@
 
     SB.updateTimeAtmosphere = function () {
         const ov = document.getElementById('time-atmosphere-overlay'); if (!ov) return;
+        if (SB.State.display.aodMode) { ov.style.background = 'rgba(0,0,0,0.68)'; return; }
         if (!SB.State.scenes.autoTimeAtmosphere) { ov.style.background = 'transparent'; return; }
         const hr = new Date().getHours();
         if (hr >= 6 && hr < 11) ov.style.background = 'radial-gradient(circle at 85% 15%, rgba(232,211,166,0.07), transparent 65%)';
@@ -326,8 +406,26 @@
         SB.haptic(); SB.saveState();
     };
 
+    function syncCornerVisibility() {
+        document.body.classList.toggle('corners-hidden', isOverviewOpen || isSettingsOpen);
+    }
+
+    function triggerCornerAnimation(zoneEl, cornerKey) {
+        if (!zoneEl || (SB.State.display && SB.State.display.reducedMotion)) return;
+        const anim = (SB.State.navigation && SB.State.navigation.cornerAnim) || 'SONAR';
+        const fx = document.createElement('span');
+        fx.className = `corner-fx fx-${anim} fx-${cornerKey}`;
+        if (anim === 'SPARK') {
+            fx.innerHTML = '<i></i><i></i><i></i><i></i>';
+        } else if (anim === 'EDGE_TRACE') {
+            fx.innerHTML = '<b class="edge-h"></b><b class="edge-v"></b>';
+        }
+        zoneEl.appendChild(fx);
+        setTimeout(() => { if (fx.parentNode) fx.remove(); }, 650);
+    }
+
     function openGlobalOverview() {
-        isOverviewOpen = true; SB.haptic('STRONG');
+        isOverviewOpen = true; syncCornerVisibility(); SB.haptic('STRONG');
         document.getElementById('spatial-root').classList.add('overview-zoomed');
         document.getElementById('global-overview-hud').classList.remove('hidden');
         const tb = document.getElementById('overview-toolbar');
@@ -340,13 +438,26 @@
             else SB.openSettings(act === 'settings' ? 'appearance' : act);
         }));
     }
-    function closeGlobalOverview() { isOverviewOpen = false; SB.haptic('LIGHT'); document.getElementById('spatial-root').classList.remove('overview-zoomed'); document.getElementById('global-overview-hud').classList.add('hidden'); }
+    function closeGlobalOverview() {
+        isOverviewOpen = false; syncCornerVisibility(); SB.haptic('LIGHT');
+        document.getElementById('spatial-root').classList.remove('overview-zoomed');
+        document.getElementById('global-overview-hud').classList.add('hidden');
+    }
 
     function setupNavigation() {
-        document.getElementById('corner-tl').addEventListener('click', () => SB.switchNavigation('left', 1));
-        document.getElementById('corner-bl').addEventListener('click', () => SB.switchNavigation('left', 2));
-        document.getElementById('corner-tr').addEventListener('click', () => SB.switchNavigation('right', 1));
-        document.getElementById('corner-br').addEventListener('click', () => SB.switchNavigation('right', 2));
+        const bindCorner = (id, key, panel, slide) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('click', () => {
+                triggerCornerAnimation(el, key);
+                SB.switchNavigation(panel, slide);
+            });
+        };
+        bindCorner('corner-tl', 'tl', 'left', 1);
+        bindCorner('corner-bl', 'bl', 'left', 2);
+        bindCorner('corner-tr', 'tr', 'right', 1);
+        bindCorner('corner-br', 'br', 'right', 2);
+
         document.getElementById('exit-overview-btn').addEventListener('click', (e) => { e.stopPropagation(); closeGlobalOverview(); });
         document.getElementById('close-track-modal').addEventListener('click', () => document.getElementById('track-detail-modal').classList.add('hidden'));
         document.getElementById('close-settings-btn').addEventListener('click', closeSettings);
@@ -408,6 +519,12 @@
     SB.updateLiveProgressDOM = function () {
         const fill = document.getElementById('live-progress-fill'), el = document.getElementById('live-elapsed'), rem = document.getElementById('live-remaining');
         if (fill && el && rem) { const p = SB.Playback; fill.style.width = (p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0).toFixed(1) + '%'; el.textContent = SB.formatTimeMs(p.progressMs); rem.textContent = '-' + SB.formatTimeMs(Math.max(0, p.durationMs - p.progressMs)); }
+        const ratio = SB.Playback.durationMs > 0 ? Math.max(0, Math.min(1, SB.Playback.progressMs / SB.Playback.durationMs)) : 0;
+        const lReel = document.getElementById('tape-reel-l'), rReel = document.getElementById('tape-reel-r');
+        if (lReel && rReel) {
+            lReel.style.setProperty('--spool-size', (68 - ratio * 22).toFixed(1) + '%');
+            rReel.style.setProperty('--spool-size', (46 + ratio * 22).toFixed(1) + '%');
+        }
         if (SB.State.music.showLyrics) SB.syncActiveLyricLine();
         if (SB.renderMiniPlayer) SB.renderMiniPlayer();
     };
@@ -416,7 +533,6 @@
     SB.renderMusicPlayer = function () {
         const stage = document.getElementById('music-player-stage'); if (!stage) return;
         if (SB.renderMiniPlayer) SB.renderMiniPlayer();
-        if (SB.renderCompanion) SB.renderCompanion();
         if (SB.State.music.hideTemplate) {
             stage.innerHTML = `<div class="pure-art-stage">${artHTML('breathing-art', 'width:min(74vw,310px);height:min(74vw,310px);border-radius:32px;') || `<div class="track-title" style="font-size:30px;text-align:center;">${SB.escapeHtml(SB.Playback.title)}</div>`}<button class="lux-icon-btn pure-art-restore" data-util="hide-tpl">${SB.SVG.eye}</button></div>`;
             stage.querySelector('[data-util="hide-tpl"]').addEventListener('click', (e) => { e.stopPropagation(); SB.State.music.hideTemplate = false; SB.haptic(); SB.renderMusicPlayer(); SB.saveState(); }); return;
@@ -424,24 +540,59 @@
         const layout = SB.MUSIC_LAYOUTS[SB.State.music.layoutIndex % SB.MUSIC_LAYOUTS.length] || SB.MUSIC_LAYOUTS[0], p = SB.Playback;
         const tHtml = `<div class="track-title" data-action="track-info">${SB.escapeHtml(p.title)}</div>`, aHtml = `<div class="track-artist" data-action="track-info">${SB.escapeHtml(p.artist)}</div>`, alHtml = p.album ? `<div style="font-size:11px;color:var(--color-secondary);opacity:0.8;">${SB.escapeHtml(p.album)}</div>` : '';
         const hdr = `${cornerLayoutBtn()}${utilBarHTML()}${lyricsHTML()}`;
+        const ratio = p.durationMs > 0 ? Math.max(0, Math.min(1, p.progressMs / p.durationMs)) : 0;
         let html = '';
         if (SB.State.music.hidePhoto) html = `<div class="glass-surface" style="width:100%;height:100%;padding:26px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">${hdr}<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-top:32px;">${eqHTML()}<div style="font-size:clamp(26px,5vw,38px);max-width:92%;">${tHtml}</div><div style="font-size:16px;">${aHtml}</div>${alHtml}</div><div style="display:flex;flex-direction:column;gap:14px;">${progressHTML()}${transportHTML()}</div></div>`;
         else switch (layout.id) {
             case 'CINEMATIC_IMMERSION': html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:20px;flex:1;padding-top:30px;">${artHTML('', 'width:170px;height:170px;flex-shrink:0;border-radius:24px;')}<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">${p.offlineMode ? 'OFFLINE PREMIUM' : 'SPATIAL AUDIO'}</span></div><div style="font-size:24px;margin-bottom:5px;">${tHtml}</div><div style="font-size:15px;margin-bottom:4px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:13px;">${progressHTML()}${transportHTML()}</div></div>`; break;
             case 'MINIMAL_MONOLITH': html = `<div class="glass-surface" style="width:330px;max-width:96%;height:96%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:38px;">${artHTML('', 'width:100%;aspect-ratio:1/1;border-radius:20px;')}</div><div><div style="font-size:19px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div>`; break;
             case 'FLOATING_GLASS': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;">${hdr}<div class="glass-surface" style="padding:12px;margin-top:32px;">${artHTML('', 'width:158px;height:158px;')}</div><div class="glass-surface" style="width:94%;padding:14px 20px;text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin:4px 0 10px;">${aHtml}</div>${progressHTML()}</div><div class="glass-surface" style="padding:10px 18px;border-radius:999px;">${transportHTML()}</div></div>`; break;
-            case 'CINEMA_STAGE': html = `<div class="glass-surface" style="width:100%;height:88%;border-top:2px solid rgba(199,167,255,0.45);border-bottom:2px solid rgba(199,167,255,0.45);padding:20px 24px;display:grid;grid-template-columns:148px 1fr;gap:20px;align-items:center;">${hdr}${artHTML('', 'width:148px;height:148px;margin-top:24px;')}<div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:28px;"><div style="display:flex;align-items:center;gap:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.22em;color:var(--accent-ice);">CINEMA STAGE</span></div><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;">${aHtml}</div>${progressHTML()}${transportHTML()}</div></div>`; break;
+            case 'CINEMA_STAGE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:grid;grid-template-columns:156px 1fr;gap:22px;align-items:center;flex:1;padding-top:32px;">${artHTML('', 'width:156px;height:156px;border-radius:22px;')}<div style="display:flex;flex-direction:column;gap:10px;min-width:0;"><div style="display:flex;align-items:center;gap:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.22em;color:var(--accent-ice);">CINEMA STAGE</span></div><div style="font-size:23px;">${tHtml}</div><div style="font-size:14px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:12px;padding-top:8px;border-top:1px solid rgba(199,167,255,0.22);">${progressHTML()}${transportHTML()}</div></div>`; break;
             case 'LIVING_ARTWORK': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;">${hdr}${artHTML('breathing-art', 'width:190px;height:190px;border-radius:28px;margin-top:30px;')}<div style="text-align:center;width:92%;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div><div style="width:92%;">${progressHTML()}</div>${transportHTML()}</div>`; break;
             case 'LIQUID_ATMOSPHERE': html = `<div class="glass-surface" style="width:100%;height:100%;border-radius:46px 20px 46px 20px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;justify-content:space-between;align-items:center;padding-top:34px;"><div style="max-width:60%;"><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;margin-top:5px;">${aHtml}</div>${alHtml}</div>${artHTML('', 'width:134px;height:134px;border-radius:38% 62% 55% 45%;')}</div>${progressHTML()}${transportHTML()}</div>`; break;
             case 'SPATIAL_FLOATING': html = `<div style="width:100%;height:100%;display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:center;position:relative;">${hdr}<div class="glass-surface" style="height:92%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;">${artHTML('', 'width:150px;height:150px;')}<div style="margin-top:10px;">${eqHTML()}</div></div><div class="glass-surface" style="height:92%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;padding-top:48px;"><div><div style="font-size:10px;letter-spacing:0.18em;color:var(--accent-primary);">${SB.escapeHtml(p.deviceName)}</div><div style="font-size:21px;margin-top:6px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
             case 'VINYL_EXPERIENCE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:center;">${hdr}<div style="position:relative;width:184px;height:184px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:180px;height:180px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c10 0,#0c0c10 4px,#1f1f2b 5px,#0c0c10 6px);box-shadow:0 18px 40px #000,0 0 28px var(--art-glow);display:flex;align-items:center;justify-content:center;border:2px solid #353544;">${artHTML('', 'width:78px;height:78px;border-radius:50%;')}</div><div style="position:absolute;top:10px;right:4px;width:5px;height:82px;background:linear-gradient(#f0f2f7,#666);transform-origin:top center;transform:rotate(${p.isPlaying ? '22deg' : '4deg'});transition:transform 0.5s ease;border-radius:4px;"></div></div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:30px;"><div style="font-size:10px;letter-spacing:0.2em;color:#E8D3A6;">TURNTABLE</div><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
             case 'JAPANESE_EDITORIAL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:36px 1fr 150px;gap:16px;align-items:stretch;">${hdr}<div style="border-right:1px solid rgba(255,255,255,0.16);writing-mode:vertical-rl;font-size:11px;letter-spacing:0.26em;color:var(--accent-primary);display:flex;align-items:center;justify-content:space-between;padding-right:6px;padding-top:34px;"><span>音楽・スタンバイ</span><span>ED-09</span></div><div style="display:flex;flex-direction:column;justify-content:space-between;padding-top:34px;"><div><div style="font-size:22px;font-weight:700;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div>${alHtml}</div>${progressHTML()}${transportHTML(true)}</div><div style="display:flex;align-items:center;justify-content:center;padding-top:26px;">${artHTML('', 'width:142px;height:180px;border-radius:14px;')}</div></div>`; break;
-            case 'PRECISION_HARDWARE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;font-family:'JetBrains Mono',monospace;">${hdr}<div style="display:flex;gap:16px;align-items:center;padding-top:38px;">${artHTML('', 'width:108px;height:108px;border-radius:12px;')}<div style="flex:1;min-width:0;"><div style="font-size:17px;">${tHtml}</div><div style="font-size:12px;margin-top:4px;">${aHtml}</div><div style="margin-top:10px;display:flex;gap:3px;height:9px;">${Array.from({ length: 16 }).map((_, i) => `<div style="flex:1;background:${p.isPlaying && i < 12 ? (i > 12 ? '#FF9D91' : i > 9 ? '#E8D3A6' : '#A8E6CF') : 'rgba(255,255,255,0.08)'};border-radius:2px;"></div>`).join('')}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'PRECISION_HARDWARE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:16px;align-items:center;padding-top:38px;">${artHTML('', 'width:108px;height:108px;border-radius:12px;')}<div style="flex:1;min-width:0;"><div style="font-size:17px;">${tHtml}</div><div style="font-size:12px;margin-top:4px;">${aHtml}</div><div style="margin-top:10px;display:flex;gap:3px;height:9px;">${Array.from({ length: 16 }).map((_, i) => `<div style="flex:1;background:${p.isPlaying && i < 12 ? (i > 12 ? '#FF9D91' : i > 9 ? '#E8D3A6' : '#A8E6CF') : 'rgba(255,255,255,0.08)'};border-radius:2px;"></div>`).join('')}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
             case 'PRISM_VEIL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;box-shadow:-8px 0 32px rgba(242,181,208,0.22),8px 0 32px rgba(117,230,247,0.22);display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:18px;padding-top:34px;">${artHTML('', 'width:142px;height:142px;box-shadow:-4px -4px 0 rgba(199,167,255,0.45),4px 4px 0 rgba(117,230,247,0.45);')}<div style="flex:1;min-width:0;"><span style="font-size:10px;letter-spacing:0.2em;color:#75E6F7;">PRISM VEIL</span><div style="font-size:21px;margin-top:4px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
-            case 'KINETIC_TAPE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;background:rgba(0,0,0,0.52);border:1px solid rgba(255,255,255,0.14);border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:space-around;"><div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-primary);display:flex;align-items:center;justify-content:center;">●</div>${artHTML('', 'width:70px;height:70px;border-radius:10px;')}<div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:66px;height:66px;border-radius:50%;border:3px dashed var(--accent-ice);display:flex;align-items:center;justify-content:center;">●</div></div><div style="text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'KINETIC_TAPE': {
+                const lSpool = (68 - ratio * 22).toFixed(1), rSpool = (46 + ratio * 22).toFixed(1);
+                const spinCls = p.isPlaying ? 'spinning' : 'spinning paused-spin';
+                html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">${hdr}
+                    <div class="cassette-shell">
+                        <span class="cassette-screw tl"></span><span class="cassette-screw tr"></span><span class="cassette-screw bl"></span><span class="cassette-screw br"></span>
+                        <div class="cassette-label">
+                            <div class="cassette-label-top"><span>SIDE A · TYPE II CHROME</span><span>${SB.formatTimeMs(p.durationMs)}</span></div>
+                            <div class="cassette-window">
+                                <div id="tape-reel-l" class="tape-reel" style="--spool-size:${lSpool}%;">
+                                    <div class="tape-wound"></div>
+                                    <div class="tape-hub ${spinCls}"><span></span><span></span><span></span></div>
+                                </div>
+                                <div class="cassette-center-art">${artHTML('', 'width:58px;height:58px;border-radius:8px;')}</div>
+                                <div id="tape-reel-r" class="tape-reel" style="--spool-size:${rSpool}%;">
+                                    <div class="tape-wound"></div>
+                                    <div class="tape-hub ${spinCls}"><span></span><span></span><span></span></div>
+                                </div>
+                            </div>
+                            <div class="cassette-label-meta">
+                                <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tHtml}</div>
+                                <div style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aHtml}</div>
+                            </div>
+                        </div>
+                        <div class="cassette-bridge">
+                            <span class="tape-pin"></span>
+                            <span class="tape-ribbon ${p.isPlaying ? 'moving' : ''}"></span>
+                            <span class="tape-head"></span>
+                            <span class="tape-pin"></span>
+                        </div>
+                    </div>
+                    ${progressHTML()}${transportHTML()}
+                </div>`;
+                break;
+            }
             case 'AMBIENT_ZEN': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;">${hdr}<div style="padding:12px;border-radius:50%;border:1px solid rgba(199,167,255,0.42);box-shadow:0 0 36px var(--art-glow);margin-top:26px;">${artHTML('breathing-art', 'width:138px;height:138px;border-radius:50%;')}</div><div style="text-align:center;"><div style="font-size:20px;font-weight:300;">${tHtml}</div><div style="font-size:12.5px;opacity:0.78;margin-top:4px;">${aHtml}</div></div><div style="width:74%;">${progressHTML()}</div>${transportHTML(true)}</div>`; break;
             case 'NEURAL_GLASS': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:14px;align-items:center;padding-top:34px;">${artHTML('', 'width:108px;height:108px;border-radius:18px;')}<div><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div><div style="margin-top:6px;">${eqHTML()}</div></div></div><svg viewBox="0 0 300 45" style="width:100%;height:40px;stroke:var(--accent-primary);fill:none;stroke-width:1.8;"><path d="M 0 22 Q 35 4, 70 22 T 140 22 T 210 22 T 280 22 L 300 22" /><circle cx="70" cy="22" r="3.5" fill="#75E6F7"/><circle cx="140" cy="22" r="3.5" fill="#C7A7FF"/><circle cx="210" cy="22" r="3.5" fill="#F2B5D0"/></svg>${progressHTML()}${transportHTML()}</div>`; break;
-            case 'QUANTUM_DISC': { const dash = ((p.durationMs > 0 ? Math.min(1, p.progressMs / p.durationMs) : 0) * 534).toFixed(1); html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:grid;grid-template-columns:188px 1fr;gap:16px;align-items:center;">${hdr}<div style="position:relative;width:182px;height:182px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><svg viewBox="0 0 200 200" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="100" cy="100" r="85" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle cx="100" cy="100" r="85" stroke="var(--accent-primary)" stroke-width="6" fill="none" stroke-dasharray="${dash} 534" stroke-linecap="round"/></svg>${artHTML('', 'width:126px;height:126px;border-radius:50%;')}</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:32px;"><span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">QUANTUM DISC</span><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break; }
+            case 'QUANTUM_DISC': { const dash = (ratio * 534).toFixed(1); html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:grid;grid-template-columns:188px 1fr;gap:16px;align-items:center;">${hdr}<div style="position:relative;width:182px;height:182px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><svg viewBox="0 0 200 200" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="100" cy="100" r="85" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle cx="100" cy="100" r="85" stroke="var(--accent-primary)" stroke-width="6" fill="none" stroke-dasharray="${dash} 534" stroke-linecap="round"/></svg>${artHTML('', 'width:126px;height:126px;border-radius:50%;')}</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:32px;"><span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">QUANTUM DISC</span><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break; }
             case 'ECLIPSE_HORIZON': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 34%, var(--art-glow), #030306 70%);">${hdr}<div style="display:flex;justify-content:center;padding-top:28px;"><div style="width:142px;height:142px;border-radius:50%;box-shadow:0 0 46px 10px var(--art-glow);display:flex;align-items:center;justify-content:center;">${artHTML('', 'width:136px;height:136px;border-radius:50%;')}</div></div><div style="text-align:center;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
         }
         stage.innerHTML = html;
@@ -522,8 +673,8 @@
     SB.spotifySeek = async (ms) => { if (SB.Playback.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken) { if (window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms); return; } const ok = await SB.spotifyFetch(`/me/player/seek?position_ms=${ms}`, { method: 'PUT' }); if (!ok && window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand) window.AndroidBridge.sendOfflineMediaCommand('SEEK', ms); };
     SB.handleMusicCommand = async function (cmd) {
         const p = SB.Playback, useOff = p.offlineMode || !navigator.onLine || !SB.State.spotify.accessToken, sendLoc = (c) => window.AndroidBridge && window.AndroidBridge.sendOfflineMediaCommand && window.AndroidBridge.sendOfflineMediaCommand(c, 0);
-        if (cmd === 'playpause' || cmd === 'pause') {
-            p.isPlaying = cmd === 'pause' ? false : !p.isPlaying; SB.renderMusicPlayer();
+        if (cmd === 'playpause' || cmd === 'pause' || cmd === 'play') {
+            p.isPlaying = cmd === 'pause' ? false : (cmd === 'play' ? true : !p.isPlaying); SB.renderMusicPlayer();
             if (useOff) sendLoc(p.isPlaying ? 'PLAY' : 'PAUSE'); else { const r = await SB.spotifyFetch(p.isPlaying ? '/me/player/play' : '/me/player/pause', { method: 'PUT' }); if (!r) sendLoc(p.isPlaying ? 'PLAY' : 'PAUSE'); }
         } else if (cmd === 'next') { if (useOff) { sendLoc('NEXT'); setTimeout(SB.pollOfflineMedia, 350); } else { const r = await SB.spotifyFetch('/me/player/next', { method: 'POST' }); if (!r) sendLoc('NEXT'); setTimeout(SB.pollSpotify, 350); } }
         else if (cmd === 'prev') { if (useOff) { sendLoc('PREV'); setTimeout(SB.pollOfflineMedia, 350); } else { const r = await SB.spotifyFetch('/me/player/previous', { method: 'POST' }); if (!r) sendLoc('PREV'); setTimeout(SB.pollSpotify, 350); } }
@@ -554,10 +705,10 @@
             case 'CORNER_STYLE': html = `<div style="width:100%;height:100%;padding:58px 22px 22px;display:flex;flex-direction:column;justify-content:space-between;"><div style="display:flex;justify-content:space-between;"><div class="clock-date-line" style="font-size:12px;">${dName}<br/><span style="color:var(--color-secondary);">${mName} ${dNum}, ${yr}</span></div><div style="font-size:11px;color:var(--accent-primary);border:1px solid rgba(199,167,255,0.4);padding:4px 12px;border-radius:999px;align-self:flex-start;">${is24 ? '24H' : ampm}</div></div><div style="align-self:flex-end;text-align:right;"><div class="clock-digits" style="font-size:clamp(56px,12vw,108px);">${main}${ampmBadge}</div></div></div>`; break;
             case 'FLIP_CLOCK': html = `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;"><div class="flip-row"><div class="flip-card">${is24 ? '' : `<span class="flip-ampm">${ampm}</span>`}<div class="clock-digits" style="font-size:clamp(46px,9vw,78px);">${hh}</div></div><div class="flip-card"><div class="clock-digits" style="font-size:clamp(46px,9vw,78px);">${mm}</div></div>${sec ? `<div class="flip-card" style="min-width:60px;"><div class="clock-digits" style="font-size:clamp(34px,6vw,54px);color:var(--accent-primary);">${ss}</div></div>` : ''}</div><div class="clock-date-line" style="font-size:12px;">${dLine}</div></div>`; break;
             case 'NIXIE_GLOW': html = `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;"><div class="flip-row"><div class="nixie-tube clock-digits" style="font-size:54px;">${hh}</div><span style="font-size:32px;color:#FF9E44;">:</span><div class="nixie-tube clock-digits" style="font-size:54px;">${mm}</div>${sec ? `<div class="nixie-tube clock-digits" style="font-size:34px;">${ss}</div>` : ''}</div><div class="clock-date-line" style="font-size:11px;color:#FFB35C;">${dLine} ${is24 ? '' : '· ' + ampm}</div></div>`; break;
-            case 'WORD_EDITORIAL': html = `<div class="glass-surface" style="width:92%;padding:28px;display:flex;flex-direction:column;gap:8px;"><div style="font-size:11px;letter-spacing:0.3em;color:var(--accent-primary);">STANDBY EDITION · ${dName}</div><div class="clock-digits" style="font-family:'Playfair Display',serif;font-size:clamp(54px,11vw,104px);font-style:italic;">${main}${ampmBadge}</div><div style="height:1px;background:linear-gradient(90deg,var(--accent-primary),transparent);margin:6px 0;"></div><div class="clock-date-line" style="font-size:12px;">${mName} ${dNum}, ${yr}</div></div>`; break;
+            case 'WORD_EDITORIAL': html = `<div class="glass-surface" style="width:92%;padding:28px;display:flex;flex-direction:column;gap:8px;"><div style="font-size:11px;letter-spacing:0.3em;color:var(--accent-primary);">STANDBY EDITION · ${dName}</div><div class="clock-digits" style="font-size:clamp(54px,11vw,104px);font-style:italic;">${main}${ampmBadge}</div><div style="height:1px;background:linear-gradient(90deg,var(--accent-primary),transparent);margin:6px 0;"></div><div class="clock-date-line" style="font-size:12px;">${mName} ${dNum}, ${yr}</div></div>`; break;
             case 'SOLAR_ARC': { const dayPct = (now.getHours() * 60 + now.getMinutes()) / 1440, ang = Math.PI - (dayPct * Math.PI); html = `<div style="text-align:center;width:90%;"><svg viewBox="0 0 240 120" style="width:240px;height:110px;overflow:visible;"><path d="M 25 110 A 95 85 0 0 1 215 110" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${(120 + Math.cos(ang) * 95).toFixed(1)}" cy="${(110 - Math.sin(ang) * 85).toFixed(1)}" r="8" fill="var(--accent-primary)" style="filter:drop-shadow(0 0 10px var(--accent-primary));"/></svg><div class="clock-digits" style="font-size:clamp(52px,10vw,94px);margin-top:-18px;">${main}${ampmBadge}</div><div class="clock-date-line" style="font-size:12px;margin-top:8px;">${dLine}</div></div>`; break; }
             case 'STACKED_BRUTALIST': html = `<div style="display:flex;align-items:center;gap:18px;"><div style="display:flex;flex-direction:column;line-height:0.86;text-align:right;"><div class="clock-digits" style="font-size:clamp(68px,14vw,124px);">${hh}</div><div class="clock-digits" style="font-size:clamp(68px,14vw,124px);color:var(--accent-primary);">${mm}</div></div><div style="writing-mode:vertical-rl;font-size:12px;letter-spacing:0.24em;color:var(--color-secondary);">${dName} · ${mName.slice(0, 3)} ${dNum} ${is24 ? '' : '· ' + ampm}</div></div>`; break;
-            case 'MATRIX_PULSE': html = `<div class="glass-surface" style="width:92%;padding:22px;font-family:'JetBrains Mono',monospace;"><div style="font-size:10px;color:#75E6F7;letter-spacing:0.16em;">SYS.CLOCK // ${is24 ? '24H' : ampm} // SYNC OK</div><div class="clock-digits" style="font-family:'JetBrains Mono',monospace;font-size:clamp(46px,9vw,84px);margin:12px 0;color:#A8E6CF;">${main}</div><div style="display:flex;gap:3px;height:6px;margin-bottom:10px;">${Array.from({ length: 20 }).map((_, i) => `<div style="flex:1;background:${i < Math.floor(now.getSeconds() / 3) ? '#75E6F7' : 'rgba(255,255,255,0.1)'};border-radius:2px;"></div>`).join('')}</div><div style="font-size:11px;color:var(--color-secondary);">${dLine}</div></div>`; break;
+            case 'MATRIX_PULSE': html = `<div class="glass-surface" style="width:92%;padding:22px;"><div style="font-size:10px;color:#75E6F7;letter-spacing:0.16em;">SYS.CLOCK // ${is24 ? '24H' : ampm} // SYNC OK</div><div class="clock-digits" style="font-size:clamp(46px,9vw,84px);margin:12px 0;color:#A8E6CF;">${main}</div><div style="display:flex;gap:3px;height:6px;margin-bottom:10px;">${Array.from({ length: 20 }).map((_, i) => `<div style="flex:1;background:${i < Math.floor(now.getSeconds() / 3) ? '#75E6F7' : 'rgba(255,255,255,0.1)'};border-radius:2px;"></div>`).join('')}</div><div style="font-size:11px;color:var(--color-secondary);">${dLine}</div></div>`; break;
             case 'RADAR_SWEEP': html = `<div class="glass-surface" style="width:248px;height:248px;border-radius:50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;"><div class="radar-sweep-cone"></div><div style="position:absolute;inset:24px;border-radius:50%;border:1px solid rgba(255,255,255,0.12);"></div><div class="clock-digits" style="font-size:46px;z-index:2;">${hhClean}:${mm}${ampmBadge}</div><div class="clock-date-line" style="font-size:10px;margin-top:6px;z-index:2;">${dName.slice(0, 3)} ${dNum}</div></div>`; break;
             case 'GLASS_MONOLITH': html = `<div class="glass-surface" style="width:230px;padding:30px 22px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;"><span style="font-size:10px;padding:4px 12px;border-radius:999px;border:1px solid rgba(199,167,255,0.45);color:var(--accent-primary);">${dName}</span><div class="clock-digits" style="font-size:66px;line-height:0.95;">${hh}<br/>${mm}</div><div style="width:44px;height:2px;background:var(--accent-primary);"></div><div class="clock-date-line" style="font-size:11px;">${mName.slice(0, 3)} ${dNum}, ${yr} ${is24 ? '' : '· ' + ampm}</div></div>`; break;
             case 'HORIZON_SPLIT': html = `<div style="width:94%;height:84%;display:flex;flex-direction:column;justify-content:center;gap:14px;"><div style="text-align:center;"><div class="clock-digits" style="font-size:clamp(60px,13vw,118px);">${main}${ampmBadge}</div></div><div class="glass-surface" style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;"><span class="clock-date-line" style="font-size:12px;">${dLine}</span><span style="font-size:11px;color:var(--accent-ice);">${SB.Playback.isPlaying ? '♫ Playing' : 'StandBy'}</span></div></div>`; break;
@@ -567,6 +718,7 @@
         const cb = stage.querySelector('[data-cnext]'); if (cb) cb.addEventListener('click', (e) => { e.stopPropagation(); SB.State.clock.layoutIndex = (SB.State.clock.layoutIndex + 1) % SB.CLOCK_LAYOUTS.length; SB.haptic(); renderClockStage(); SB.saveState(); });
         const rb = stage.querySelector('[data-rbg]'); if (rb) rb.addEventListener('click', toggleRightPanelBg);
     }
+    SB.renderClockStage = renderClockStage;
 
     function renderStopwatchStage(force = false) {
         const stage = document.getElementById('stopwatch-stage'); if (!stage) return;
@@ -575,33 +727,88 @@
         const mainStr = SB.formatChronoMs(st.elapsedMs), lapStr = SB.formatChronoMs(Math.max(0, st.elapsedMs - st.lastLapTotalMs));
         const parts = mainStr.split(':'); let sHH = '', sMM = '', sSS = '', sCS = '';
         if (parts.length === 3) { sHH = parts[0]; sMM = parts[1]; const r = parts[2].split('.'); sSS = r[0]; sCS = r[1]; } else { sMM = parts[0]; const r = parts[1].split('.'); sSS = r[0]; sCS = r[1]; }
-        if (!force && lastSwLayout === idx && lastSwLaps === st.laps.length && lastSwRun === st.running && lastSwBgHidden === bgH) {
-            if (lid !== 'FLIP_CHRONO' && lid !== 'GLASS_CARDS' && lid !== 'DUAL_RING') {
-                const m = document.getElementById('sw-live-main'), s = document.getElementById('sw-live-sub');
-                if (m) m.textContent = mainStr; if (s) s.textContent = 'Lap: ' + lapStr;
-                const bar = document.getElementById('sw-live-bar'); if (bar) bar.style.width = `${((st.elapsedMs % 60000) / 600).toFixed(1)}%`;
-                return;
-            }
+
+        const noFastPatch = ['FLIP_CHRONO', 'GLASS_CARDS', 'DUAL_RING', 'DIGITAL_MONOLITH', 'CHRONOGRAPH_PRO', 'ECLIPSE_CHRONO', 'ORBITAL_TIMER'];
+        if (!force && lastSwLayout === idx && lastSwLaps === st.laps.length && lastSwRun === st.running && lastSwBgHidden === bgH && !noFastPatch.includes(lid)) {
+            const m = document.getElementById('sw-live-main'), s = document.getElementById('sw-live-sub');
+            if (m) m.textContent = mainStr; if (s) s.textContent = 'Lap: ' + lapStr;
+            const bar = document.getElementById('sw-live-bar'); if (bar) bar.style.width = `${((st.elapsedMs % 60000) / 600).toFixed(1)}%`;
+            return;
         }
         lastSwLayout = idx; lastSwLaps = st.laps.length; lastSwRun = st.running; lastSwBgHidden = bgH;
         const hdr = (SB.State.navigation.layoutLocked ? '' : `<button class="layout-corner-btn" data-swnext="1" title="Switch Stopwatch Face">${SB.SVG.layout}<span>${idx + 1}/${SB.STOPWATCH_LAYOUTS.length}</span></button>`) + rightBgBtnHTML();
         const lapsHTML = (laps) => {
-            if (!laps || !laps.length) return `<div style="font-size:12px;color:var(--color-secondary);text-align:center;">No laps recorded yet</div>`;
+            if (!laps || !laps.length) return `<div class="sw-laps-empty" style="font-size:12px;color:var(--color-secondary);text-align:center;">No laps recorded yet</div>`;
             let best = Infinity, slow = 0; laps.forEach(l => { if (l.lapMs < best) best = l.lapMs; if (l.lapMs > slow) slow = l.lapMs; });
-            return `<div style="max-height:105px;overflow-y:auto;width:100%;">${laps.slice().reverse().map(l => `<div style="display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12px;font-variant-numeric:tabular-nums;"><span>#${l.index} ${laps.length > 1 && l.lapMs === best ? '<span class="lap-badge-best">BEST</span>' : ''} ${laps.length > 1 && l.lapMs === slow ? '<span class="lap-badge-slow">SLOW</span>' : ''}</span><span>+${SB.formatChronoMs(l.lapMs)}</span><span style="color:var(--color-secondary);">${SB.formatChronoMs(l.splitMs)}</span></div>`).join('')}</div>`;
+            return `<div class="sw-laps-list" style="max-height:100px;overflow-y:auto;width:100%;">${laps.slice().reverse().map(l => `<div style="display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12px;font-variant-numeric:tabular-nums;"><span>#${l.index} ${laps.length > 1 && l.lapMs === best ? '<span class="lap-badge-best">BEST</span>' : ''} ${laps.length > 1 && l.lapMs === slow ? '<span class="lap-badge-slow">SLOW</span>' : ''}</span><span>+${SB.formatChronoMs(l.lapMs)}</span><span style="color:var(--color-secondary);">${SB.formatChronoMs(l.splitMs)}</span></div>`).join('')}</div>`;
         };
         const swCtrlsHTML = (curSt) => {
             const pAct = curSt.running ? 'PAUSE' : (curSt.elapsedMs > 0 ? 'RESUME' : 'START'), pLbl = curSt.running ? 'Pause' : (curSt.elapsedMs > 0 ? 'Resume' : 'Start');
-            return `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;"><button class="lux-btn lux-btn-accent" data-sw="${pAct}" style="min-width:86px;">${pLbl}</button><button class="lux-btn" data-sw="LAP">Lap</button><button class="lux-btn lux-btn-danger" data-sw="RESET">Reset</button><button class="lux-btn" data-sw="POMO">Focus ↓</button><button class="lux-btn" data-sw="HISTORY">History</button></div>`;
+            return `<div class="sw-ctrl-row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;"><button class="lux-btn lux-btn-accent" data-sw="${pAct}" style="min-width:86px;">${pLbl}</button><button class="lux-btn" data-sw="LAP">Lap</button><button class="lux-btn lux-btn-danger" data-sw="RESET">Reset</button><button class="lux-btn" data-sw="POMO">Focus ↓</button><button class="lux-btn" data-sw="HISTORY">History</button></div>`;
         };
+        const secAngle = ((st.elapsedMs % 60000) / 60000) * 360;
+        let bestLapMs = st.laps.length ? Math.min(...st.laps.map(l => l.lapMs)) : 0;
         let html = '';
-        if (lid === 'FLIP_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:42px;text-align:center;"><div class="flip-row">${sHH ? `<div class="flip-card" style="min-width:66px;padding:14px 10px;"><div class="clock-digits" style="font-size:36px;">${sHH}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">HR</div></div>` : ''}<div class="flip-card" style="min-width:66px;padding:14px 10px;"><div class="clock-digits" style="font-size:36px;">${sMM}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">MIN</div></div><div class="flip-card" style="min-width:66px;padding:14px 10px;"><div class="clock-digits" style="font-size:36px;">${sSS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">SEC</div></div><div class="flip-card" style="min-width:54px;padding:14px 8px;"><div class="clock-digits" style="font-size:30px;color:var(--accent-primary);">${sCS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">CS</div></div></div><div id="sw-live-sub" style="font-size:11px;color:var(--accent-ice);margin-top:10px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'ORBITAL_TIMER') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:40px;width:166px;height:166px;border-radius:50%;border:3px solid var(--accent-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div id="sw-live-main" class="clock-digits" style="font-size:28px;">${mainStr}</div><div id="sw-live-sub" style="font-size:10px;color:var(--color-secondary);margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'NIXIE_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:44px;text-align:center;"><div id="sw-live-main" class="nixie-tube clock-digits" style="display:inline-block;font-size:42px;padding:14px 24px;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;color:#FFB35C;margin-top:8px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'RADAR_CHRONO') html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:38px;width:172px;height:172px;border-radius:50%;border:2px solid rgba(199,167,255,0.45);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;"><div class="radar-sweep-cone" style="${st.running ? '' : 'animation-play-state:paused;'}"></div><div id="sw-live-main" class="clock-digits" style="font-size:26px;z-index:2;">${mainStr}</div><div id="sw-live-sub" style="font-size:10px;color:var(--accent-ice);z-index:2;margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else if (lid === 'DUAL_RING') { const d1 = (((st.elapsedMs % 60000) / 60000) * 440).toFixed(1), d2 = (((st.elapsedMs % 1000) / 1000) * 352).toFixed(1); html = `<div class="glass-surface" style="width:100%;height:100%;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:36px;position:relative;width:168px;height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center;"><svg viewBox="0 0 170 170" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="85" cy="85" r="70" stroke="rgba(255,255,255,0.08)" stroke-width="5" fill="none"/><circle cx="85" cy="85" r="70" stroke="var(--accent-primary)" stroke-width="5" fill="none" stroke-dasharray="${d1} 440"/><circle cx="85" cy="85" r="56" stroke="rgba(255,255,255,0.08)" stroke-width="4" fill="none"/><circle cx="85" cy="85" r="56" stroke="var(--accent-ice)" stroke-width="4" fill="none" stroke-dasharray="${d2} 352"/></svg><div class="clock-digits" style="font-size:22px;">${mainStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`; }
-        else if (lid === 'GLASS_CARDS') html = `<div style="width:100%;height:100%;padding:16px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">${hdr}<div style="margin-top:44px;display:grid;grid-template-columns:${sHH ? '1fr ' : ''}1fr 1fr 1fr;gap:10px;text-align:center;">${sHH ? `<div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sHH}</div></div>` : ''}<div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sMM}</div></div><div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sSS}</div></div><div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;color:var(--accent-primary);">${sCS}</div></div></div><div style="text-align:center;font-size:11px;color:var(--color-secondary);">Lap: ${lapStr}</div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
-        else html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="text-align:center;font-size:11px;color:var(--accent-ice);padding-top:42px;">Lap: ${lapStr}</div><div id="sw-live-main" class="clock-digits" style="font-size:clamp(42px,9vw,78px);text-align:center;">${mainStr}</div><div class="progress-rail"><div id="sw-live-bar" class="progress-fill" style="width:${((st.elapsedMs % 60000) / 600).toFixed(1)}%;"></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+
+        switch (lid) {
+            case 'CHRONOGRAPH_PRO':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:34px;position:relative;width:176px;height:176px;border-radius:50%;border:2px solid rgba(255,255,255,0.16);display:flex;flex-direction:column;align-items:center;justify-content:center;">${Array.from({ length: 12 }).map((_, i) => `<div style="position:absolute;inset:5px;transform:rotate(${i * 30}deg);"><div style="width:2px;height:7px;background:rgba(199,167,255,0.6);margin:0 auto;"></div></div>`).join('')}<div style="position:absolute;inset:10px;transform:rotate(${secAngle}deg);"><div style="width:2px;height:12px;background:#75E6F7;margin:0 auto;border-radius:2px;box-shadow:0 0 8px #75E6F7;"></div></div><div class="clock-digits" style="font-size:26px;">${mainStr}</div><div style="font-size:10px;color:var(--accent-ice);margin-top:4px;">LAP ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'ORBITAL_TIMER':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:36px;position:relative;width:166px;height:166px;border-radius:50%;border:1px dashed rgba(199,167,255,0.45);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="position:absolute;inset:0;transform:rotate(${secAngle}deg);"><div style="width:12px;height:12px;border-radius:50%;background:var(--accent-primary);margin:-6px auto 0;box-shadow:0 0 14px var(--accent-primary);"></div></div><div class="clock-digits" style="font-size:27px;">${mainStr}</div><div style="font-size:10px;color:var(--color-secondary);margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'DIGITAL_MONOLITH':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;">${hdr}<div style="margin-top:38px;text-align:center;line-height:0.92;"><div class="clock-digits" style="font-size:52px;">${sMM}</div><div class="clock-digits" style="font-size:52px;color:var(--accent-primary);">${sSS}</div><div class="clock-digits" style="font-size:24px;color:var(--accent-ice);">.${sCS}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'LIQUID_CHRONO':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;border-radius:46px 18px 46px 18px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;padding:18px;border-radius:999px;background:rgba(199,167,255,0.08);border:1px solid rgba(199,167,255,0.28);text-align:center;"><div id="sw-live-main" class="clock-digits" style="font-size:44px;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;color:var(--accent-ice);margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'MECHANICAL_DECK':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:16px;"><div style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:0.16em;color:${st.running ? '#4ADE80' : '#E8D3A6'};margin-bottom:6px;"><span>● DECK ${st.running ? 'RUNNING' : 'STANDBY'}</span><span>CH-01</span></div><div id="sw-live-main" class="clock-digits" style="font-size:44px;text-align:center;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;color:var(--color-secondary);text-align:center;margin-top:6px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'LINEAR_TIMELINE':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:40px;"><div id="sw-live-main" class="clock-digits" style="font-size:clamp(42px,8vw,68px);text-align:center;">${mainStr}</div><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--color-secondary);margin:10px 0 4px;"><span>00s</span><span id="sw-live-sub">Lap: ${lapStr}</span><span>60s</span></div><div class="progress-rail" style="height:10px;"><div id="sw-live-bar" class="progress-fill" style="width:${((st.elapsedMs % 60000) / 600).toFixed(1)}%;"></div></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'ECLIPSE_CHRONO':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:radial-gradient(circle at 50% 38%, rgba(199,167,255,0.2), #030306 72%);">${hdr}<div style="margin-top:36px;width:168px;height:168px;border-radius:50%;box-shadow:0 0 38px 6px var(--art-glow),inset 0 0 24px rgba(0,0,0,0.9);border:1.5px solid rgba(255,255,255,0.28);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div class="clock-digits" style="font-size:28px;">${mainStr}</div><div style="font-size:10px;color:var(--accent-primary);margin-top:4px;">LAP ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'SPLIT_PRECISION':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:40px;display:grid;grid-template-columns:1.25fr 0.75fr;gap:12px;align-items:center;"><div style="padding:14px;border-radius:16px;background:rgba(255,255,255,0.04);"><div style="font-size:10px;color:var(--accent-primary);letter-spacing:0.14em;">TOTAL TIME</div><div id="sw-live-main" class="clock-digits" style="font-size:38px;margin-top:4px;">${mainStr}</div></div><div style="padding:14px;border-radius:16px;background:rgba(255,255,255,0.04);"><div style="font-size:10px;color:var(--accent-ice);">CURRENT LAP</div><div id="sw-live-sub" style="font-size:18px;font-weight:700;margin-top:4px;">${lapStr}</div><div style="font-size:10px;color:#A8E6CF;margin-top:4px;">Best: ${bestLapMs ? SB.formatChronoMs(bestLapMs) : '--'}</div></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'FLIP_CHRONO':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:42px;text-align:center;"><div class="flip-row">${sHH ? `<div class="flip-card" style="min-width:62px;padding:12px 8px;"><div class="clock-digits" style="font-size:34px;">${sHH}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">HR</div></div>` : ''}<div class="flip-card" style="min-width:62px;padding:12px 8px;"><div class="clock-digits" style="font-size:34px;">${sMM}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">MIN</div></div><div class="flip-card" style="min-width:62px;padding:12px 8px;"><div class="clock-digits" style="font-size:34px;">${sSS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">SEC</div></div><div class="flip-card" style="min-width:52px;padding:12px 8px;"><div class="clock-digits" style="font-size:28px;color:var(--accent-primary);">${sCS}</div><div style="font-size:9px;color:var(--color-secondary);margin-top:4px;">CS</div></div></div><div id="sw-live-sub" style="font-size:11px;color:var(--accent-ice);margin-top:10px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'NIXIE_CHRONO':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:44px;text-align:center;"><div id="sw-live-main" class="nixie-tube clock-digits" style="display:inline-block;font-size:40px;padding:14px 22px;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;color:#FFB35C;margin-top:8px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'RADAR_CHRONO':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:38px;width:170px;height:170px;border-radius:50%;border:2px solid rgba(199,167,255,0.45);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;"><div class="radar-sweep-cone" style="${st.running ? '' : 'animation-play-state:paused;'}"></div><div id="sw-live-main" class="clock-digits" style="font-size:26px;z-index:2;">${mainStr}</div><div id="sw-live-sub" style="font-size:10px;color:var(--accent-ice);z-index:2;margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'NEON_TELEMETRY':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;"><div style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:0.16em;color:#75E6F7;margin-bottom:6px;"><span>F1 PIT TELEMETRY</span><span>LAPS: ${st.laps.length}</span></div><div id="sw-live-main" class="clock-digits" style="font-size:48px;color:#FFFFFF;text-shadow:0 0 18px rgba(117,230,247,0.45);">${mainStr}</div><div style="display:flex;gap:10px;margin-top:8px;font-size:11px;"><span class="lap-badge-best">BEST ${bestLapMs ? SB.formatChronoMs(bestLapMs) : '--:--'}</span><span id="sw-live-sub" style="color:var(--accent-ice);">CUR ${lapStr}</span></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'MINIMAL_VAPOR':
+                html = `<div style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">${hdr}<div style="margin-top:44px;text-align:center;"><div id="sw-live-main" class="clock-digits" style="font-size:clamp(46px,9vw,78px);font-weight:200;">${mainStr}</div><div style="width:60%;height:1px;background:linear-gradient(90deg,transparent,var(--accent-primary),transparent);margin:10px auto;"></div><div id="sw-live-sub" style="font-size:11px;color:var(--color-secondary);">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'MATRIX_CHRONO':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;"><div style="font-size:10px;color:#A8E6CF;letter-spacing:0.16em;">SYS.CHRONO // ${st.running ? 'ACTIVE' : 'IDLE'}</div><div id="sw-live-main" class="clock-digits" style="font-size:44px;color:#A8E6CF;margin:6px 0;">${mainStr}</div><div id="sw-live-sub" style="font-size:11px;color:#75E6F7;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'HORIZON_PULSE':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:40px;text-align:center;"><div id="sw-live-main" class="clock-digits" style="font-size:48px;">${mainStr}</div><div class="progress-rail" style="height:4px;margin:10px 0;"><div id="sw-live-bar" class="progress-fill" style="width:${((st.elapsedMs % 60000) / 600).toFixed(1)}%;"></div></div><div id="sw-live-sub" style="font-size:12px;color:var(--accent-primary);">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'DUAL_RING': {
+                const d1 = (((st.elapsedMs % 60000) / 60000) * 440).toFixed(1), d2 = (((st.elapsedMs % 1000) / 1000) * 352).toFixed(1);
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:36px;position:relative;width:168px;height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center;"><svg viewBox="0 0 170 170" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="85" cy="85" r="70" stroke="rgba(255,255,255,0.08)" stroke-width="5" fill="none"/><circle cx="85" cy="85" r="70" stroke="var(--accent-primary)" stroke-width="5" fill="none" stroke-dasharray="${d1} 440"/><circle cx="85" cy="85" r="56" stroke="rgba(255,255,255,0.08)" stroke-width="4" fill="none"/><circle cx="85" cy="85" r="56" stroke="var(--accent-ice)" stroke-width="4" fill="none" stroke-dasharray="${d2} 352"/></svg><div class="clock-digits" style="font-size:22px;">${mainStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            }
+            case 'GLASS_CARDS':
+                html = `<div style="width:100%;height:100%;padding:16px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">${hdr}<div style="margin-top:44px;display:grid;grid-template-columns:${sHH ? '1fr ' : ''}1fr 1fr 1fr;gap:10px;text-align:center;">${sHH ? `<div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sHH}</div></div>` : ''}<div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sMM}</div></div><div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;">${sSS}</div></div><div class="glass-surface" style="padding:16px 8px;"><div class="clock-digits" style="font-size:34px;color:var(--accent-primary);">${sCS}</div></div></div><div style="text-align:center;font-size:11px;color:var(--color-secondary);">Lap: ${lapStr}</div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+            case 'STUDIO_TAPE':
+                html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="margin-top:38px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;"><div class="tape-hub ${st.running ? 'spinning' : 'spinning paused-spin'}" style="width:36px;height:36px;"><span></span><span></span><span></span></div><div style="text-align:center;"><div id="sw-live-main" class="clock-digits" style="font-size:32px;letter-spacing:0.06em;">${mainStr}</div><div id="sw-live-sub" style="font-size:10px;color:#E8D3A6;">TIMECODE · ${lapStr}</div></div><div class="tape-hub ${st.running ? 'spinning' : 'spinning paused-spin'}" style="width:36px;height:36px;"><span></span><span></span><span></span></div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`;
+                break;
+        }
+
         stage.innerHTML = html;
         const cb = stage.querySelector('[data-swnext]'); if (cb) cb.addEventListener('click', (e) => { e.stopPropagation(); SB.State.stopwatch.layoutIndex = (SB.State.stopwatch.layoutIndex + 1) % SB.STOPWATCH_LAYOUTS.length; SB.haptic(); renderStopwatchStage(true); SB.saveState(); });
         const rb = stage.querySelector('[data-rbg]'); if (rb) rb.addEventListener('click', toggleRightPanelBg);
@@ -656,21 +863,29 @@
         const matName = (SB.MATERIAL_STYLES.find(m => m.id === st.material.styleId) || SB.MATERIAL_STYLES[0]).name;
         const mName = (SB.MUSIC_LAYOUTS[st.music.layoutIndex % SB.MUSIC_LAYOUTS.length] || SB.MUSIC_LAYOUTS[0]).name;
         const cName = (SB.CLOCK_LAYOUTS[st.clock.layoutIndex % SB.CLOCK_LAYOUTS.length] || SB.CLOCK_LAYOUTS[0]).name;
-        box.innerHTML = `<div class="glass-surface mini-preview-card">${st.music.hidePhoto ? '' : `<img src="${p.artworkUrl || 'standby_logo.png'}" style="width:44px;height:44px;border-radius:11px;object-fit:cover;box-shadow:0 6px 16px var(--art-glow);"/>`}<div style="min-width:0;flex:1;"><div class="track-title" style="font-size:13px;white-space:nowrap;">${SB.escapeHtml(p.title)}</div><div class="track-artist" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${mName} · ${matName}</div><div class="progress-rail" style="height:3px;margin-top:6px;"><div class="progress-fill" style="width:58%;"></div></div></div></div><div class="glass-surface mini-preview-card" style="flex-direction:column;justify-content:center;gap:2px;text-align:center;"><div class="clock-digits" style="font-size:22px;">${t.main}${t.ampmBadge}</div><div class="clock-date-line" style="font-size:8.5px;">${cName}</div></div>`;
+        box.innerHTML = `<div class="glass-surface mini-preview-card">${st.music.hidePhoto ? '' : `<img src="${p.artworkUrl || 'standby_logo.png'}" style="width:42px;height:42px;border-radius:11px;object-fit:cover;"/>`}<div style="min-width:0;flex:1;"><div class="track-title" style="font-size:13px;white-space:nowrap;">${SB.escapeHtml(p.title)}</div><div class="track-artist" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${mName} · ${matName}</div><div class="progress-rail" style="height:3px;margin-top:5px;"><div class="progress-fill" style="width:58%;"></div></div></div></div><div class="glass-surface mini-preview-card" style="flex-direction:column;justify-content:center;gap:2px;text-align:center;"><div class="clock-digits" style="font-size:21px;">${t.main}${t.ampmBadge}</div><div class="clock-date-line" style="font-size:8.5px;">${cName}</div></div>`;
     };
 
     const SECTIONS = [
-        { id: 'guide', t: 'Quick Guide' },
-        { id: 'workspace', t: 'Workspace Layouts (16)' }, { id: 'companion', t: 'Desk Companions (8)' },
-        { id: 'living_fx', t: 'Effects, Weather & Sensors' }, { id: 'focus_alarm', t: 'Pomodoro, Alarm & Sleep' },
-        { id: 'remote_desk', t: 'Web Remote & Timetable' }, { id: 'appearance', t: 'Appearance & Backgrounds' },
-        { id: 'music_studio', t: 'Music Layouts (16)' }, { id: 'clock_studio', t: 'Clock Studio (22)' },
-        { id: 'sw_studio', t: 'Stopwatch Studio (18)' }, { id: 'material', t: 'Material Studio (36)' },
-        { id: 'fonts', t: 'Fonts & Colours (12)' }, { id: 'navigation', t: 'Edge Navigation' },
-        { id: 'scenes', t: 'Scenes Studio' }, { id: 'notifications', t: 'Offline Sync & Alerts' },
-        { id: 'display', t: 'Display & Battery' }, { id: 'spotify', t: 'Spotify Connection' },
-        { id: 'performance', t: 'Performance' }, { id: 'backup', t: 'Backup & Reset' }
+        { id: 'guide', group: 'Start', t: 'Quick Guide', icon: 'alerts', desc: 'Easy walkthrough of gestures, screens & controls.' },
+        { id: 'appearance', group: 'Style', t: 'Theme & Fonts', icon: 'display', desc: 'App-wide font, background look & accent color.' },
+        { id: 'workspace', group: 'Style', t: 'Screen Layouts', icon: 'layout', desc: 'Choose how panels are arranged across your screen.' },
+        { id: 'material', group: 'Style', t: 'Glass & Surfaces', icon: 'materials', desc: 'Card material, blur depth & border glow.' },
+        { id: 'music_studio', group: 'Widgets', t: 'Music Styles', icon: 'music', desc: 'Pick from 16 player faces including Cassette Tape.' },
+        { id: 'clock_studio', group: 'Widgets', t: 'Clock Faces', icon: 'clock', desc: '22 clock designs, 12/24h time & seconds.' },
+        { id: 'sw_studio', group: 'Widgets', t: 'Timer & Focus', icon: 'timers', desc: '18 unique stopwatch faces & 4 Pomodoro focus styles.' },
+        { id: 'scenes', group: 'Widgets', t: 'Saved Moods', icon: 'scenes', desc: 'One-tap room presets or save your own setup.' },
+        { id: 'living_fx', group: 'Smart', t: 'Sensors & FX', icon: 'display', desc: 'Double-wave, desk tap, 3D tilt & weather.' },
+        { id: 'navigation', group: 'Smart', t: 'Corners & Touch', icon: 'layout', desc: 'Corner tap animations, size & layout lock.' },
+        { id: 'focus_alarm', group: 'Smart', t: 'Alarm & Sleep', icon: 'clock', desc: 'Sunrise wake alarm & gentle sleep fade-out.' },
+        { id: 'remote_desk', group: 'Smart', t: 'Phone Remote & Notes', icon: 'alerts', desc: 'Control from your phone via QR code & pin sticky notes.' },
+        { id: 'notifications', group: 'System', t: 'Alerts & Sync', icon: 'alerts', desc: 'Allow offline music mirroring & edge alerts.' },
+        { id: 'display', group: 'System', t: 'Screen & Battery', icon: 'display', desc: 'Brightness, dim mode, rotation & live battery.' },
+        { id: 'spotify', group: 'System', t: 'Spotify Account', icon: 'music', desc: 'Connect your Spotify account for full browsing.' },
+        { id: 'backup', group: 'System', t: 'Backup & Reset', icon: 'settings', desc: 'Save/restore your settings or reset defaults.' }
     ];
+    const PREVIEW_SECTIONS = new Set(['appearance', 'music_studio', 'clock_studio', 'material', 'scenes']);
+
     function luxToggle(id, checked) { return `<label class="lux-switch"><input type="checkbox" id="${id}" ${checked ? 'checked' : ''}/><span class="lux-switch-track"></span></label>`; }
     function swatchesHTML(key, cur) { return `<div class="color-swatch-row">${SB.COLOR_PRESETS.map(p => `<div class="color-dot ${cur.toUpperCase() === p.hex ? 'active' : ''}" data-ck="${key}" data-cv="${p.hex}" style="background:${p.hex};color:${p.hex};"></div>`).join('')}<input type="color" class="glass-input" style="width:34px;height:26px;padding:1px;" data-cp="${key}" value="${cur}"/></div>`; }
     function bindSwatches(el) {
@@ -679,80 +894,151 @@
         el.querySelectorAll('[data-cp]').forEach(i => i.addEventListener('input', () => set(i.dataset.cp, i.value)));
     }
 
-    SB.openSettings = function (id = 'guide') { activeSettingsId = id; document.getElementById('settings-centre-modal').classList.remove('hidden'); renderSettingsUI(); };
-    function closeSettings() { document.getElementById('settings-centre-modal').classList.add('hidden'); SB.saveState(); }
+    SB.openSettings = function (id = 'guide') {
+        activeSettingsId = SECTIONS.some(s => s.id === id) ? id : 'guide';
+        isSettingsOpen = true;
+        syncCornerVisibility();
+        document.getElementById('settings-centre-modal').classList.remove('hidden');
+        renderSettingsUI();
+    };
+    function closeSettings() {
+        isSettingsOpen = false;
+        syncCornerVisibility();
+        document.getElementById('settings-centre-modal').classList.add('hidden');
+        SB.saveState();
+    }
 
     function renderSettingsUI() {
-        const sb = document.getElementById('settings-sidebar'); sb.innerHTML = SECTIONS.map(s => `<button class="s-nav-item ${s.id === activeSettingsId ? 'active' : ''}" data-sec="${s.id}">${s.t}</button>`).join('');
+        const sb = document.getElementById('settings-sidebar');
+        let lastGrp = '';
+        sb.innerHTML = SECTIONS.map(s => {
+            const grpHdr = s.group !== lastGrp ? `<div class="s-group-lbl">${s.group}</div>` : '';
+            lastGrp = s.group;
+            return `${grpHdr}<button class="s-nav-item ${s.id === activeSettingsId ? 'active' : ''}" data-sec="${s.id}">${SB.SVG[s.icon] || ''}<span>${s.t}</span></button>`;
+        }).join('');
         sb.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => { activeSettingsId = b.dataset.sec; SB.haptic(); renderSettingsUI(); }));
-        document.getElementById('settings-section-title').textContent = (SECTIONS.find(x => x.id === activeSettingsId) || SECTIONS[0]).t;
-        SB.renderLiveSettingsPreview();
+
+        const secObj = SECTIONS.find(x => x.id === activeSettingsId) || SECTIONS[0];
+        document.getElementById('settings-section-title').textContent = secObj.t;
+        const descEl = document.getElementById('settings-section-desc');
+        if (descEl) descEl.textContent = secObj.desc || '';
+
+        const prevWrap = document.getElementById('settings-preview-wrap');
+        if (prevWrap) {
+            const showPrev = PREVIEW_SECTIONS.has(activeSettingsId);
+            prevWrap.classList.toggle('hidden', !showPrev);
+            if (showPrev) SB.renderLiveSettingsPreview();
+        }
+
         const body = document.getElementById('settings-section-body'), st = SB.State;
 
-        if (activeSettingsId === 'guide' && SB.renderQuickGuide) {
-            SB.renderQuickGuide(body);
+        if (activeSettingsId === 'guide') {
+            if (SB.renderQuickGuide) SB.renderQuickGuide(body);
+            else body.innerHTML = `<div class="control-group"><p>Quick Guide module could not be loaded.</p></div>`;
         } else if (activeSettingsId === 'workspace') {
             const curWs = (st.workspace && st.workspace.layoutId) || 'ORIGINAL';
-            body.innerHTML = `${curWs === 'FULLSCREEN_PIP' ? `<div class="control-group"><div class="control-row"><span>Full-Screen Primary View</span><button class="lux-btn lux-btn-accent" id="ws-pip-swap">Swap Primary ↔ PiP</button></div></div>` : ''}<div class="studio-grid">${(SB.WORKSPACE_LAYOUTS || []).map((l, i) => `<div class="studio-card ${curWs === l.id ? 'selected' : ''}" data-wsl="${l.id}"><small style="color:var(--accent-primary);">#${i}</small><div style="font-weight:600;margin:3px 0;">${l.name}</div><small style="color:var(--color-secondary);">${l.desc}</small></div>`).join('')}</div>`;
-            body.querySelectorAll('[data-wsl]').forEach(c => c.onclick = () => { SB.setWorkspaceLayout(c.dataset.wsl); renderSettingsUI(); });
+            body.innerHTML = `${curWs === 'FULLSCREEN_PIP' ? `<div class="control-group"><div class="control-row"><div><strong>Full-Screen Main View</strong><div class="s-hint">Swap which screen fills the background vs. mini card.</div></div><button class="lux-btn lux-btn-accent" id="ws-pip-swap">Swap Main ↔ Mini</button></div></div>` : ''}<div class="studio-grid">${(SB.WORKSPACE_LAYOUTS || []).map((l, i) => `<div class="studio-card ${curWs === l.id ? 'selected' : ''}" data-wsl="${l.id}"><small style="color:var(--accent-primary);">#${i + 1}</small><div style="font-weight:600;margin:3px 0;">${l.name}</div><small style="color:var(--color-secondary);">${l.desc}</small></div>`).join('')}</div>`;
+            body.querySelectorAll('[data-wsl]').forEach(c => c.onclick = () => {
+                if (SB.animateLayoutTransition) SB.animateLayoutTransition(() => SB.setWorkspaceLayout(c.dataset.wsl));
+                else SB.setWorkspaceLayout(c.dataset.wsl);
+                renderSettingsUI();
+            });
             const swp = document.getElementById('ws-pip-swap'); if (swp) swp.onclick = () => { st.workspace.pipPrimary = st.workspace.pipPrimary === 'left' ? 'right' : 'left'; SB.applyWorkspaceLayout(); SB.saveState(); };
-        } else if (activeSettingsId === 'companion') {
-            const curC = (st.companion && st.companion.id) || 'dragon';
-            body.innerHTML = `<div class="studio-grid">${(SB.COMPANIONS || []).map(c => `<div class="studio-card ${curC === c.id ? 'selected' : ''}" data-cid="${c.id}"><div style="font-weight:600;">${c.name}</div></div>`).join('')}</div>`;
-            body.querySelectorAll('[data-cid]').forEach(card => card.onclick = () => { st.companion.id = card.dataset.cid; SB.renderCompanion(); SB.saveState(); renderSettingsUI(); });
         } else if (activeSettingsId === 'living_fx') {
             const s = st.sensors || {}, w = st.weather || { city: 'Mumbai' }, fx = st.display.livingEffect || 'OFF';
             body.innerHTML = `
-                <div class="control-group"><div style="font-size:12px;color:var(--accent-primary);margin-bottom:8px;">LIVING CANVAS EFFECT</div><div class="studio-grid" style="margin-bottom:0;">${(SB.LIVING_EFFECTS || []).map(e => `<div class="studio-card ${fx === e.id ? 'selected' : ''}" data-fx="${e.id}"><strong>${e.name}</strong></div>`).join('')}</div></div>
-                <div class="control-group"><div class="control-row"><span>Weather City (Open-Meteo + AQI)</span><div style="display:flex;gap:8px;"><input id="w-city" class="glass-input" style="width:140px;" value="${SB.escapeHtml(w.city || '')}"/><button class="lux-btn lux-btn-accent" id="w-save">Save</button></div></div></div>
-                <div class="control-group"><div class="control-row"><span>Air-Wave Next Song / Wake</span>${luxToggle('sn-w', !!s.airWave)}</div><div class="control-row"><span>Double-Tap Desk Play/Pause</span>${luxToggle('sn-t', !!s.deskTap)}</div><div class="control-row"><span>Auto Night Dim (Light Sensor)</span>${luxToggle('sn-l', !!s.autoNight)}</div><div class="control-row"><span>Flip Face-Down Pause &amp; Blackout</span>${luxToggle('sn-f', !!s.flipFaceDown)}</div><div class="control-row"><span>OLED Pixel-Orbit Burn-In Guard</span>${luxToggle('sn-o', !!st.display.oledOrbit)}</div></div>`;
+                <div class="control-group"><div class="s-card-title">AMBIENT CANVAS EFFECT</div><div class="studio-grid" style="margin-bottom:0;">${(SB.LIVING_EFFECTS || []).map(e => `<div class="studio-card ${fx === e.id ? 'selected' : ''}" data-fx="${e.id}"><strong>${e.name}</strong></div>`).join('')}</div></div>
+                <div class="control-group">
+                    <div class="s-card-title">HAND &amp; DESK GESTURES</div>
+                    <div class="control-row"><div><strong>Air Wave Music Control</strong><div class="s-hint">Wave twice 3–8cm over camera for Next · Hold ~1s for Previous song.</div></div>${luxToggle('sn-w', !!s.airWave)}</div>
+                    <div class="control-row"><div><strong>Double-Tap Desk = Play / Pause</strong><div class="s-hint">Tap twice gently on the desk beside your tablet.</div></div>${luxToggle('sn-t', !!s.deskTap)}</div>
+                    <div class="control-row"><div><strong>3D Glass Tilt Depth</strong><div class="s-hint">Cards gently shift with tablet angle for depth.</div></div>${luxToggle('sn-p', !!s.gyroParallax)}</div>
+                    <div class="control-row"><div><strong>Flip Face-Down to Pause</strong><div class="s-hint">Pauses music when placed face-down; resumes when lifted.</div></div>${luxToggle('sn-f', !!s.flipFaceDown)}</div>
+                    <div class="control-row"><div><strong>Burn-In Guard (OLED Shift)</strong><div class="s-hint">Subtly shifts screen pixels every minute to protect your screen.</div></div>${luxToggle('sn-o', !!st.display.oledOrbit)}</div>
+                </div>
+                <div class="control-group"><div class="control-row"><div><strong>Weather City</strong><div class="s-hint">Shown inside the Dynamic Island &amp; weather sync.</div></div><div style="display:flex;gap:8px;"><input id="w-city" class="glass-input" style="width:140px;" value="${SB.escapeHtml(w.city || '')}"/><button class="lux-btn lux-btn-accent" id="w-save">Save</button></div></div></div>`;
             body.querySelectorAll('[data-fx]').forEach(c => c.onclick = () => { st.display.livingEffect = c.dataset.fx; SB.saveState(); renderSettingsUI(); });
             document.getElementById('w-save').onclick = () => { st.weather.city = document.getElementById('w-city').value.trim(); st.weather.lastCity = ''; SB.saveState(); SB.refreshWeather(); SB.showToast('Weather updated ✓'); };
             const syncS = () => { SB.syncSensorsNative(); SB.saveState(); };
             document.getElementById('sn-w').onchange = e => { st.sensors.airWave = e.target.checked; syncS(); };
             document.getElementById('sn-t').onchange = e => { st.sensors.deskTap = e.target.checked; syncS(); };
-            document.getElementById('sn-l').onchange = e => { st.sensors.autoNight = e.target.checked; syncS(); };
+            document.getElementById('sn-p').onchange = e => { st.sensors.gyroParallax = e.target.checked; syncS(); };
             document.getElementById('sn-f').onchange = e => { st.sensors.flipFaceDown = e.target.checked; syncS(); };
             document.getElementById('sn-o').onchange = e => { st.display.oledOrbit = e.target.checked; SB.saveState(); };
         } else if (activeSettingsId === 'focus_alarm') {
             const al = st.alarm || { enabled: false, time: '07:00' };
             body.innerHTML = `
-                <div class="control-group"><div class="control-row"><span>Open Pomodoro &amp; Ambient Mixer Slide</span><button class="lux-btn lux-btn-accent" id="go-pomo">Open Slide</button></div></div>
-                <div class="control-group"><div class="control-row"><span>Smart Sunrise Wake Alarm</span>${luxToggle('al-en', !!al.enabled)}</div><div class="control-row"><span>Wake-Up Time</span><input type="time" id="al-tm" class="glass-input" value="${SB.escapeHtml(al.time || '07:00')}"/></div></div>
-                <div class="control-group"><div style="font-size:12px;margin-bottom:8px;">Sleep Fade-Out Timer</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${[0, 15, 30, 45, 60].map(m => `<button class="lux-btn" data-slp="${m}">${m === 0 ? 'Off' : m + 'm'}</button>`).join('')}</div></div>`;
+                <div class="control-group"><div class="control-row"><div><strong>Focus Timer &amp; Sound Mixer</strong><div class="s-hint">Pomodoro timer with calm end chimes &amp; rain/ocean mixer.</div></div><button class="lux-btn lux-btn-accent" id="go-pomo">Open Focus</button></div></div>
+                <div class="control-group"><div class="control-row"><div><strong>Sunrise Wake Alarm</strong><div class="s-hint">Screen slowly warms like dawn 15 mins before wake time.</div></div>${luxToggle('al-en', !!al.enabled)}</div><div class="control-row"><span>Wake-Up Time</span><input type="time" id="al-tm" class="glass-input" value="${SB.escapeHtml(al.time || '07:00')}"/></div></div>
+                <div class="control-group"><div class="s-card-title">SLEEP FADE-OUT TIMER</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${[0, 15, 30, 45, 60].map(m => `<button class="lux-btn" data-slp="${m}">${m === 0 ? 'Off' : m + ' min'}</button>`).join('')}</div></div>`;
             document.getElementById('go-pomo').onclick = () => { closeSettings(); SB.switchNavigation('right', 3); };
             document.getElementById('al-en').onchange = e => { st.alarm.enabled = e.target.checked; SB.saveState(); };
             document.getElementById('al-tm').onchange = e => { st.alarm.time = e.target.value; SB.saveState(); };
             body.querySelectorAll('[data-slp]').forEach(b => b.onclick = () => SB.setSleepTimer(parseInt(b.dataset.slp, 10)));
         } else if (activeSettingsId === 'remote_desk') {
-            const wr = st.webRemote || { enabled: false }, dk = st.desk || { stickyNote: '', timetable: [], flashcards: [] };
-            const url = (window.AndroidBridge && window.AndroidBridge.getWebRemoteUrl) ? window.AndroidBridge.getWebRemoteUrl() : '';
+            const wr = st.webRemote || { enabled: false }, dk = st.desk || { stickyNote: '', timetable: [] };
+            let diag = { url: '', hasWifi: true, cellularOnly: false };
+            if (window.AndroidBridge && window.AndroidBridge.getNetworkDiagnosticsJson) {
+                try { diag = JSON.parse(window.AndroidBridge.getNetworkDiagnosticsJson()); } catch (e) {}
+            } else if (window.AndroidBridge && window.AndroidBridge.getWebRemoteUrl) {
+                diag.url = window.AndroidBridge.getWebRemoteUrl();
+            }
+            const qrSvg = (wr.enabled && diag.url && SB.generateQrSvg) ? SB.generateQrSvg(diag.url) : '';
             body.innerHTML = `
-                <div class="control-group"><div class="control-row"><div><strong>Laptop / Wi-Fi Web Remote</strong><div style="font-size:11px;color:var(--accent-ice);">${url || 'Off — turn ON to get URL'}</div></div>${luxToggle('wr-en', !!wr.enabled)}</div></div>
-                <div class="control-group"><div style="font-size:12px;margin-bottom:6px;">Sticky Note (shown in Dynamic Island)</div><div style="display:flex;gap:8px;"><input id="dk-st" class="glass-input" style="flex:1;" value="${SB.escapeHtml(dk.stickyNote || '')}" placeholder="Desk reminder..."/><button class="lux-btn lux-btn-accent" id="dk-st-s">Save</button></div></div>
-                <div class="control-group"><div style="font-size:12px;margin-bottom:6px;">Daily Timetable (${dk.timetable.length})</div><div style="display:flex;gap:8px;margin-bottom:8px;"><input type="time" id="tt-t" class="glass-input" value="18:00"/><input id="tt-n" class="glass-input" style="flex:1;" placeholder="Class / Gym"/><button class="lux-btn lux-btn-accent" id="tt-add">Add</button></div>${dk.timetable.map((x, i) => `<div class="control-row"><span><strong>${SB.escapeHtml(x.time)}</strong> · ${SB.escapeHtml(x.title)}</span><button class="lux-icon-btn" style="width:26px;height:26px;" data-dtt="${i}">✕</button></div>`).join('')}</div>
-                <div class="control-group"><div style="font-size:12px;margin-bottom:6px;">Study Flashcards (${dk.flashcards.length})</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><input id="fc-q" class="glass-input" style="flex:1;" placeholder="Question"/><input id="fc-a" class="glass-input" style="flex:1;" placeholder="Answer"/><button class="lux-btn lux-btn-accent" id="fc-add">Add</button></div>${dk.flashcards.map((x, i) => `<div class="control-row"><span>${SB.escapeHtml(x.q)} → ${SB.escapeHtml(x.a)}</span><button class="lux-icon-btn" style="width:26px;height:26px;" data-dfc="${i}">✕</button></div>`).join('')}</div>`;
+                <div class="control-group">
+                    <div class="control-row">
+                        <div>
+                            <strong>Phone / Laptop Web Remote</strong>
+                            <div class="s-hint">${wr.enabled ? (diag.url ? `Open <strong style="color:var(--accent-ice);">${SB.escapeHtml(diag.url)}</strong> (use <b>http://</b>, not https://)` : 'No Wi-Fi IP found — connect both devices to the same Wi-Fi or Hotspot.') : 'Turn ON to control StandBy from any phone browser.'}</div>
+                            ${wr.enabled && diag.cellularOnly ? `<div class="s-hint" style="color:#FF9D91;margin-top:4px;">Tablet is on mobile data only. Connect tablet &amp; phone to the same Wi-Fi / Hotspot.</div>` : ''}
+                        </div>
+                        ${luxToggle('wr-en', !!wr.enabled)}
+                    </div>
+                    ${qrSvg ? `<div style="display:flex;align-items:center;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">${qrSvg}<div style="display:flex;flex-direction:column;gap:8px;"><div style="font-size:12px;color:#D4D8E6;">Scan with your phone camera to open the remote instantly over <strong>http://</strong>.</div><button class="lux-btn" id="wr-copy" style="align-self:flex-start;">Copy Link</button></div></div>` : ''}
+                </div>
+                <div class="control-group"><div class="s-card-title">STICKY NOTE (SHOWN IN DYNAMIC ISLAND)</div><div style="display:flex;gap:8px;"><input id="dk-st" class="glass-input" style="flex:1;" value="${SB.escapeHtml(dk.stickyNote || '')}" placeholder="Write a desk reminder..."/><button class="lux-btn lux-btn-accent" id="dk-st-s">Pin</button></div></div>
+                <div class="control-group"><div class="s-card-title">DAILY TIMETABLE (${dk.timetable.length})</div><div style="display:flex;gap:8px;margin-bottom:8px;"><input type="time" id="tt-t" class="glass-input" value="18:00"/><input id="tt-n" class="glass-input" style="flex:1;" placeholder="Class / Workout"/><button class="lux-btn lux-btn-accent" id="tt-add">Add</button></div>${dk.timetable.map((x, i) => `<div class="control-row"><span><strong>${SB.escapeHtml(x.time)}</strong> · ${SB.escapeHtml(x.title)}</span><button class="lux-icon-btn" style="width:26px;height:26px;" data-dtt="${i}">✕</button></div>`).join('')}</div>`;
             document.getElementById('wr-en').onchange = e => {
                 st.webRemote.enabled = e.target.checked;
                 if (window.AndroidBridge) { e.target.checked ? window.AndroidBridge.startWebRemote() : window.AndroidBridge.stopWebRemote(); }
                 SB.saveState(); renderSettingsUI();
             };
+            const cpBtn = document.getElementById('wr-copy');
+            if (cpBtn && diag.url) cpBtn.onclick = async () => { try { await navigator.clipboard.writeText(diag.url); SB.showToast('Copied ' + diag.url); } catch (e) {} };
             document.getElementById('dk-st-s').onclick = () => { st.desk.stickyNote = document.getElementById('dk-st').value.trim(); SB.saveState(); SB.wakeDynamicIsland(6000); SB.showToast('Sticky note saved'); };
             document.getElementById('tt-add').onclick = () => { const n = document.getElementById('tt-n').value.trim(); if (n) { st.desk.timetable.push({ time: document.getElementById('tt-t').value, title: n }); SB.saveState(); renderSettingsUI(); } };
             body.querySelectorAll('[data-dtt]').forEach(b => b.onclick = () => { st.desk.timetable.splice(parseInt(b.dataset.dtt, 10), 1); SB.saveState(); renderSettingsUI(); });
-            document.getElementById('fc-add').onclick = () => { const q = document.getElementById('fc-q').value.trim(); if (q) { st.desk.flashcards.push({ q, a: document.getElementById('fc-a').value.trim() }); SB.saveState(); renderSettingsUI(); } };
-            body.querySelectorAll('[data-dfc]').forEach(b => b.onclick = () => { st.desk.flashcards.splice(parseInt(b.dataset.dfc, 10), 1); SB.saveState(); renderSettingsUI(); });
         } else if (activeSettingsId === 'appearance') {
-            body.innerHTML = `<div class="studio-grid">${SB.BACKGROUND_STYLES.map(b => `<div class="studio-card ${st.music.backgroundStyle === b.id ? 'selected' : ''}" data-bg="${b.id}"><strong>${b.name}</strong></div>`).join('')}</div><div class="control-group"><div class="control-row"><span>Background Blur Intensity</span><select id="m-bgblur" class="glass-select"><option value="LOW" ${st.music.bgBlur === 'LOW' ? 'selected' : ''}>Low</option><option value="MEDIUM" ${st.music.bgBlur === 'MEDIUM' ? 'selected' : ''}>Medium</option><option value="HIGH" ${st.music.bgBlur === 'HIGH' ? 'selected' : ''}>High</option></select></div><div class="control-row"><span>Time-Based Atmosphere</span>${luxToggle('c-atmo', st.scenes.autoTimeAtmosphere)}</div><div style="margin-top:10px;font-size:12px;color:var(--color-secondary);">Accent Colour</div>${swatchesHTML('accentColor', st.material.accentColor)}</div>`;
+            const masterFont = st.fonts.appFont || st.fonts.clock || 'Space Grotesk';
+            body.innerHTML = `
+                <div class="control-group">
+                    <div class="s-card-title">APP FONT (APPLIES EVERYWHERE)</div>
+                    <div class="control-row"><div><strong>Whole-App Typeface</strong><div class="s-hint">Updates clock, music, buttons, menus &amp; Spotify uniformly.</div></div><select id="f-master" class="glass-select">${SB.FONT_CHOICES.map(f => `<option value="${f.id}" ${masterFont === f.id ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
+                    <div class="control-row"><div><strong>Accent Color</strong><div class="s-hint">Highlights active buttons, progress bars &amp; glows.</div></div></div>${swatchesHTML('accentColor', st.material.accentColor)}
+                    <div class="control-row" style="margin-top:12px;"><span>Clock Color</span></div>${swatchesHTML('colorClock', st.fonts.colorClock)}
+                </div>
+                <div class="control-group">
+                    <div class="s-card-title">BACKGROUND ENGINE</div>
+                    <div class="control-row"><span>Background Blur</span><select id="m-bgblur" class="glass-select"><option value="LOW" ${st.music.bgBlur === 'LOW' ? 'selected' : ''}>Low</option><option value="MEDIUM" ${st.music.bgBlur === 'MEDIUM' ? 'selected' : ''}>Medium</option><option value="HIGH" ${st.music.bgBlur === 'HIGH' ? 'selected' : ''}>High</option></select></div>
+                    <div class="control-row"><span>Time-of-Day Tint</span>${luxToggle('c-atmo', st.scenes.autoTimeAtmosphere)}</div>
+                </div>
+                <div class="studio-grid">${SB.BACKGROUND_STYLES.map(b => `<div class="studio-card ${st.music.backgroundStyle === b.id ? 'selected' : ''}" data-bg="${b.id}"><strong>${b.name}</strong></div>`).join('')}</div>`;
+            document.getElementById('f-master').addEventListener('change', e => {
+                const v = e.target.value;
+                st.fonts.appFont = v; st.fonts.unifyAll = true;
+                ['clock', 'title', 'artist', 'date', 'secondary', 'controls'].forEach(k => st.fonts[k] = v);
+                SB.applyVisualStyles(); SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); SB.saveState();
+            });
             body.querySelectorAll('[data-bg]').forEach(x => x.addEventListener('click', () => { st.music.backgroundStyle = x.dataset.bg; SB.applyVisualStyles(); SB.saveState(); renderSettingsUI(); }));
             document.getElementById('m-bgblur').addEventListener('change', e => { st.music.bgBlur = e.target.value; SB.applyVisualStyles(); SB.saveState(); });
-            document.getElementById('c-atmo').addEventListener('change', e => { st.scenes.autoTimeAtmosphere = e.target.checked; SB.updateTimeAtmosphere(); SB.saveState(); }); bindSwatches(body);
+            document.getElementById('c-atmo').addEventListener('change', e => { st.scenes.autoTimeAtmosphere = e.target.checked; SB.updateTimeAtmosphere(); SB.saveState(); });
+            bindSwatches(body);
         } else if (activeSettingsId === 'music_studio') {
             body.innerHTML = `<div class="control-group"><div class="control-row"><span>Hide Album Photo</span>${luxToggle('m-hp', st.music.hidePhoto)}</div></div><div class="studio-grid">${SB.MUSIC_LAYOUTS.map((l, i) => `<div class="studio-card ${st.music.layoutIndex === i ? 'selected' : ''}" data-ml="${i}"><small style="color:var(--accent-primary);">#${i + 1}</small><div style="font-weight:600;margin:3px 0;">${l.name}</div></div>`).join('')}</div>`;
             document.getElementById('m-hp').addEventListener('change', e => { st.music.hidePhoto = e.target.checked; SB.renderMusicPlayer(); SB.renderLiveSettingsPreview(); SB.saveState(); });
             body.querySelectorAll('[data-ml]').forEach(x => x.addEventListener('click', () => { st.music.layoutIndex = parseInt(x.dataset.ml, 10); SB.renderMusicPlayer(); SB.saveState(); renderSettingsUI(); }));
         } else if (activeSettingsId === 'clock_studio') {
-            body.innerHTML = `<div class="studio-grid">${SB.CLOCK_LAYOUTS.map((l, i) => `<div class="studio-card ${st.clock.layoutIndex === i ? 'selected' : ''}" data-cl="${i}"><small style="color:var(--accent-primary);">#${i + 1}</small><div style="font-weight:600;margin-top:4px;">${l.name}</div></div>`).join('')}</div><div class="control-group"><div class="control-row"><span>24-Hour Format</span>${luxToggle('c-24', st.clock.use24Hour)}</div><div class="control-row"><span>Show Seconds</span>${luxToggle('c-sec', st.clock.showSeconds)}</div><div class="control-row"><span>Date Format</span><select id="c-df" class="glass-select"><option value="FULL" ${st.clock.dateFormat === 'FULL' ? 'selected' : ''}>Full</option><option value="COMPACT" ${st.clock.dateFormat === 'COMPACT' ? 'selected' : ''}>Compact</option><option value="ISO" ${st.clock.dateFormat === 'ISO' ? 'selected' : ''}>ISO</option></select></div><div class="control-row"><span>Weight</span><input type="range" id="c-wt" min="200" max="700" step="100" value="${st.clock.fontWeight}"/></div><div class="control-row"><span>Opacity</span><input type="range" id="c-op" min="0.2" max="1" step="0.05" value="${st.clock.opacity}"/></div></div>`;
+            body.innerHTML = `<div class="control-group"><div class="control-row"><span>24-Hour Time</span>${luxToggle('c-24', st.clock.use24Hour)}</div><div class="control-row"><span>Show Seconds</span>${luxToggle('c-sec', st.clock.showSeconds)}</div><div class="control-row"><span>Date Style</span><select id="c-df" class="glass-select"><option value="FULL" ${st.clock.dateFormat === 'FULL' ? 'selected' : ''}>Full</option><option value="COMPACT" ${st.clock.dateFormat === 'COMPACT' ? 'selected' : ''}>Short</option><option value="ISO" ${st.clock.dateFormat === 'ISO' ? 'selected' : ''}>Numeric</option></select></div><div class="control-row"><span>Digit Thickness</span><input type="range" id="c-wt" min="200" max="700" step="100" value="${st.clock.fontWeight}"/></div><div class="control-row"><span>Clock Opacity</span><input type="range" id="c-op" min="0.2" max="1" step="0.05" value="${st.clock.opacity}"/></div></div><div class="studio-grid">${SB.CLOCK_LAYOUTS.map((l, i) => `<div class="studio-card ${st.clock.layoutIndex === i ? 'selected' : ''}" data-cl="${i}"><small style="color:var(--accent-primary);">#${i + 1}</small><div style="font-weight:600;margin-top:4px;">${l.name}</div></div>`).join('')}</div>`;
             body.querySelectorAll('[data-cl]').forEach(x => x.addEventListener('click', () => { st.clock.layoutIndex = parseInt(x.dataset.cl, 10); renderClockStage(); SB.saveState(); renderSettingsUI(); }));
             document.getElementById('c-24').addEventListener('change', e => { st.clock.use24Hour = e.target.checked; renderClockStage(); SB.renderLiveSettingsPreview(); SB.saveState(); });
             document.getElementById('c-sec').addEventListener('change', e => { st.clock.showSeconds = e.target.checked; renderClockStage(); SB.renderLiveSettingsPreview(); SB.saveState(); });
@@ -760,55 +1046,93 @@
             document.getElementById('c-wt').addEventListener('input', e => { st.clock.fontWeight = parseInt(e.target.value, 10); SB.applyVisualStyles(); });
             document.getElementById('c-op').addEventListener('input', e => { st.clock.opacity = parseFloat(e.target.value); SB.applyVisualStyles(); });
         } else if (activeSettingsId === 'sw_studio') {
-            body.innerHTML = `<div class="studio-grid">${SB.STOPWATCH_LAYOUTS.map((l, i) => `<div class="studio-card ${st.stopwatch.layoutIndex === i ? 'selected' : ''}" data-swl="${i}"><small style="color:var(--accent-primary);">#${i + 1}</small><div style="font-weight:600;margin-top:4px;">${l.name}</div></div>`).join('')}</div>`;
+            const pIdx = (st.pomodoro && st.pomodoro.layoutIndex) || 0;
+            body.innerHTML = `
+                <div class="s-card-title" style="margin-bottom:8px;">POMODORO FOCUS STYLES (4)</div>
+                <div class="studio-grid">${(SB.POMODORO_LAYOUTS || []).map((l, i) => `<div class="studio-card ${pIdx === i ? 'selected' : ''}" data-pl="${i}"><small style="color:var(--accent-ice);">#${i + 1}</small><div style="font-weight:600;margin-top:4px;">${l.name}</div></div>`).join('')}</div>
+                <div class="s-card-title" style="margin:12px 0 8px;">STOPWATCH FACES (18 UNIQUE)</div>
+                <div class="studio-grid">${SB.STOPWATCH_LAYOUTS.map((l, i) => `<div class="studio-card ${st.stopwatch.layoutIndex === i ? 'selected' : ''}" data-swl="${i}"><small style="color:var(--accent-primary);">#${i + 1}</small><div style="font-weight:600;margin-top:4px;">${l.name}</div></div>`).join('')}</div>`;
+            body.querySelectorAll('[data-pl]').forEach(x => x.addEventListener('click', () => { if (!st.pomodoro) st.pomodoro = {}; st.pomodoro.layoutIndex = parseInt(x.dataset.pl, 10); if (SB.renderPomodoroStage) SB.renderPomodoroStage(); SB.saveState(); renderSettingsUI(); }));
             body.querySelectorAll('[data-swl]').forEach(x => x.addEventListener('click', () => { st.stopwatch.layoutIndex = parseInt(x.dataset.swl, 10); renderStopwatchStage(true); SB.saveState(); renderSettingsUI(); }));
         } else if (activeSettingsId === 'material') {
-            body.innerHTML = `<div class="studio-grid">${SB.MATERIAL_STYLES.map((m, i) => `<div class="studio-card ${st.material.styleId === m.id ? 'selected' : ''}" data-mt="${m.id}"><small style="color:var(--accent-primary);">#${i + 1}</small><div style="font-weight:600;margin:2px 0;">${m.name}</div></div>`).join('')}</div><div class="control-group"><div class="control-row"><span>Opacity</span><input type="range" id="m-a" min="0.1" max="0.95" step="0.02" value="${st.material.alpha}"/></div><div class="control-row"><span>Glass Blur</span><input type="range" id="m-b" min="0" max="42" step="1" value="${st.material.blur}"/></div><div class="control-row"><span>Border Rim</span><input type="range" id="m-br" min="0.05" max="1" step="0.05" value="${st.material.borderAlpha}"/></div><div class="control-row"><span>Specular Reflections</span><input type="range" id="m-sp" min="0" max="1" step="0.05" value="${st.material.specular}"/></div></div>`;
+            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Card Transparency</span><input type="range" id="m-a" min="0.1" max="0.95" step="0.02" value="${st.material.alpha}"/></div><div class="control-row"><span>Frosted Blur</span><input type="range" id="m-b" min="0" max="42" step="1" value="${st.material.blur}"/></div><div class="control-row"><span>Edge Rim Glow</span><input type="range" id="m-br" min="0.05" max="1" step="0.05" value="${st.material.borderAlpha}"/></div><div class="control-row"><span>Glass Sheen</span><input type="range" id="m-sp" min="0" max="1" step="0.05" value="${st.material.specular}"/></div></div><div class="studio-grid">${SB.MATERIAL_STYLES.map((m, i) => `<div class="studio-card ${st.material.styleId === m.id ? 'selected' : ''}" data-mt="${m.id}"><small style="color:var(--accent-primary);">#${i + 1}</small><div style="font-weight:600;margin:2px 0;">${m.name}</div></div>`).join('')}</div>`;
             body.querySelectorAll('[data-mt]').forEach(x => x.addEventListener('click', () => { const m = SB.MATERIAL_STYLES.find(v => v.id === x.dataset.mt); Object.assign(st.material, { styleId: m.id, alpha: m.alpha, blur: m.blur, borderAlpha: m.border, specular: m.spec, shadow: m.shadow }); SB.applyVisualStyles(); SB.saveState(); renderSettingsUI(); }));
             document.getElementById('m-a').addEventListener('input', e => { st.material.alpha = parseFloat(e.target.value); SB.applyVisualStyles(); }); document.getElementById('m-b').addEventListener('input', e => { st.material.blur = parseInt(e.target.value, 10); SB.applyVisualStyles(); }); document.getElementById('m-br').addEventListener('input', e => { st.material.borderAlpha = parseFloat(e.target.value); SB.applyVisualStyles(); }); document.getElementById('m-sp').addEventListener('input', e => { st.material.specular = parseFloat(e.target.value); SB.applyVisualStyles(); });
-        } else if (activeSettingsId === 'fonts') {
-            body.innerHTML = `<div class="control-group">${['clock', 'title', 'artist', 'date', 'secondary', 'controls'].map(k => `<div class="control-row"><span style="text-transform:capitalize;">${k} Font</span><select class="glass-select" data-fr="${k}">${SB.FONT_CHOICES.map(f => `<option value="${f}" ${st.fonts[k] === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>`).join('')}</div><div class="control-group"><div style="font-size:12px;">Clock Colour</div>${swatchesHTML('colorClock', st.fonts.colorClock)}<div style="font-size:12px;margin-top:10px;">Title Colour</div>${swatchesHTML('colorTitle', st.fonts.colorTitle)}<div style="font-size:12px;margin-top:10px;">Date Colour</div>${swatchesHTML('colorDate', st.fonts.colorDate)}</div>`;
-            body.querySelectorAll('[data-fr]').forEach(s => s.addEventListener('change', () => { st.fonts[s.dataset.fr] = s.value; SB.applyVisualStyles(); SB.saveState(); })); bindSwatches(body);
         } else if (activeSettingsId === 'navigation') {
-            const n = st.navigation;
-            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Lock Active Layouts</span>${luxToggle('n-l', n.layoutLocked)}</div><div class="control-row"><span>Show Corner Indicators</span>${luxToggle('n-i', n.showCornerIndicators)}</div><div class="control-row"><span>Panel Width (${n.panelWidthPct}%)</span><input type="range" id="n-w" min="72" max="100" step="2" value="${n.panelWidthPct}"/></div><div class="control-row"><span>Corner Sensitivity</span><select id="n-s" class="glass-select"><option value="LOW" ${n.cornerSensitivity === 'LOW' ? 'selected' : ''}>Low</option><option value="MEDIUM" ${n.cornerSensitivity === 'MEDIUM' ? 'selected' : ''}>Medium</option><option value="HIGH" ${n.cornerSensitivity === 'HIGH' ? 'selected' : ''}>High</option></select></div></div>`;
+            const n = st.navigation, curAnim = n.cornerAnim || 'SONAR';
+            body.innerHTML = `
+                <div class="control-group">
+                    <div class="s-card-title">CORNER CLICK ANIMATION</div>
+                    <div class="studio-grid" style="margin-bottom:0;">${(SB.CORNER_ANIMATIONS || []).map(a => `<div class="studio-card ${curAnim === a.id ? 'selected' : ''}" data-ca="${a.id}"><strong>${a.name}</strong></div>`).join('')}</div>
+                </div>
+                <div class="control-group">
+                    <div class="control-row"><div><strong>Show Corner Guides</strong><div class="s-hint">Displays subtle corner brackets on the main screen.</div></div>${luxToggle('n-i', n.showCornerIndicators)}</div>
+                    <div class="control-row"><div><strong>Lock Layout Switching</strong><div class="s-hint">Hides the corner layout switch badges.</div></div>${luxToggle('n-l', n.layoutLocked)}</div>
+                    <div class="control-row"><span>Corner Tap Size</span><select id="n-s" class="glass-select"><option value="LOW" ${n.cornerSensitivity === 'LOW' ? 'selected' : ''}>Small</option><option value="MEDIUM" ${n.cornerSensitivity === 'MEDIUM' ? 'selected' : ''}>Medium</option><option value="HIGH" ${n.cornerSensitivity === 'HIGH' ? 'selected' : ''}>Large</option></select></div>
+                    <div class="control-row"><span>Panel Width (${n.panelWidthPct}%)</span><input type="range" id="n-w" min="72" max="100" step="2" value="${n.panelWidthPct}"/></div>
+                </div>`;
+            body.querySelectorAll('[data-ca]').forEach(c => c.onclick = () => { n.cornerAnim = c.dataset.ca; SB.saveState(); renderSettingsUI(); SB.showToast('Corner animation: ' + c.textContent); });
             document.getElementById('n-l').addEventListener('change', e => { n.layoutLocked = e.target.checked; SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); SB.saveState(); });
             document.getElementById('n-i').addEventListener('change', e => { n.showCornerIndicators = e.target.checked; SB.applyVisualStyles(); SB.saveState(); });
             document.getElementById('n-w').addEventListener('input', e => { n.panelWidthPct = parseInt(e.target.value, 10); SB.applyVisualStyles(); });
             document.getElementById('n-s').addEventListener('change', e => { n.cornerSensitivity = e.target.value; SB.applyVisualStyles(); SB.saveState(); });
         } else if (activeSettingsId === 'scenes') {
-            body.innerHTML = `<div class="studio-grid">${SB.BUILTIN_SCENES.map(s => `<div class="studio-card ${st.scenes.activeSceneId === s.id ? 'selected' : ''}" data-sc="${s.id}"><strong>${s.name}</strong><div style="font-size:11px;color:var(--color-secondary);margin-top:4px;">${s.desc}</div></div>`).join('')}</div><button class="lux-btn lux-btn-accent" id="add-sc" style="margin-bottom:12px;">+ Save Current as Custom Scene</button><div class="studio-grid">${st.scenes.customScenes.map(s => `<div class="studio-card ${st.scenes.activeSceneId === s.id ? 'selected' : ''}" data-sc="${s.id}"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>${SB.escapeHtml(s.name)}</strong><button class="lux-icon-btn" style="width:26px;height:26px;font-size:10px;" data-dsc="${s.id}">✕</button></div></div>`).join('')}</div>`;
+            body.innerHTML = `<div class="studio-grid">${SB.BUILTIN_SCENES.map(s => `<div class="studio-card ${st.scenes.activeSceneId === s.id ? 'selected' : ''}" data-sc="${s.id}"><strong>${s.name}</strong><div class="s-hint" style="margin-top:4px;">${s.desc}</div></div>`).join('')}</div><button class="lux-btn lux-btn-accent" id="add-sc" style="margin-bottom:12px;">+ Save Current Look as Preset</button><div class="studio-grid">${st.scenes.customScenes.map(s => `<div class="studio-card ${st.scenes.activeSceneId === s.id ? 'selected' : ''}" data-sc="${s.id}"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>${SB.escapeHtml(s.name)}</strong><button class="lux-icon-btn" style="width:26px;height:26px;font-size:10px;" data-dsc="${s.id}">✕</button></div></div>`).join('')}</div>`;
             body.querySelectorAll('[data-sc]').forEach(x => x.addEventListener('click', () => { applyScene(x.dataset.sc); renderSettingsUI(); }));
             body.querySelectorAll('[data-dsc]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); st.scenes.customScenes = st.scenes.customScenes.filter(x => x.id !== b.dataset.dsc); SB.saveState(); renderSettingsUI(); }));
-            document.getElementById('add-sc').addEventListener('click', () => { st.scenes.customScenes.push({ id: 'CUSTOM_' + Date.now(), name: 'Custom ' + (st.scenes.customScenes.length + 1), musicLayout: st.music.layoutIndex, clockLayout: st.clock.layoutIndex, swLayout: st.stopwatch.layoutIndex, materialId: st.material.styleId, bgStyle: st.music.backgroundStyle, accent: st.material.accentColor }); SB.saveState(); renderSettingsUI(); });
+            document.getElementById('add-sc').addEventListener('click', () => { st.scenes.customScenes.push({ id: 'CUSTOM_' + Date.now(), name: 'Preset ' + (st.scenes.customScenes.length + 1), musicLayout: st.music.layoutIndex, clockLayout: st.clock.layoutIndex, swLayout: st.stopwatch.layoutIndex, materialId: st.material.styleId, bgStyle: st.music.backgroundStyle, accent: st.material.accentColor }); SB.saveState(); renderSettingsUI(); });
         } else if (activeSettingsId === 'notifications') {
             const ok = window.AndroidBridge && window.AndroidBridge.isNotificationAccessGranted && window.AndroidBridge.isNotificationAccessGranted();
-            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Android Access (Offline Sync + Edge Glow)</span><button class="lux-btn lux-btn-accent" id="n-perm">${ok ? 'Granted ✓' : 'Grant Access'}</button></div><div class="control-row"><span>Show Ambient Alerts</span>${luxToggle('n-en', st.notifications.enabled)}</div><div class="control-row"><span>Privacy Mode</span><select id="n-pr" class="glass-select"><option value="ICON_ONLY" ${st.notifications.privacyMode === 'ICON_ONLY' ? 'selected' : ''}>Icon Only</option><option value="TITLE_ONLY" ${st.notifications.privacyMode === 'TITLE_ONLY' ? 'selected' : ''}>Title Only</option><option value="FULL" ${st.notifications.privacyMode === 'FULL' ? 'selected' : ''}>Full Preview</option></select></div></div>`;
+            body.innerHTML = `<div class="control-group"><div class="control-row"><div><strong>Notification Access</strong><div class="s-hint">Required for offline Spotify mirroring &amp; glowing edge alerts.</div></div><button class="lux-btn lux-btn-accent" id="n-perm">${ok ? 'Granted ✓' : 'Allow Access'}</button></div><div class="control-row"><span>Show Alert Pill</span>${luxToggle('n-en', st.notifications.enabled)}</div><div class="control-row"><span>Alert Detail</span><select id="n-pr" class="glass-select"><option value="ICON_ONLY" ${st.notifications.privacyMode === 'ICON_ONLY' ? 'selected' : ''}>Count Only</option><option value="TITLE_ONLY" ${st.notifications.privacyMode === 'TITLE_ONLY' ? 'selected' : ''}>App + Title</option><option value="FULL" ${st.notifications.privacyMode === 'FULL' ? 'selected' : ''}>Full Message</option></select></div></div>`;
             document.getElementById('n-perm').addEventListener('click', () => window.AndroidBridge && window.AndroidBridge.openNotificationAccessSettings());
             document.getElementById('n-en').addEventListener('change', e => { st.notifications.enabled = e.target.checked; renderAmbientNotifications(); SB.saveState(); });
             document.getElementById('n-pr').addEventListener('change', e => { st.notifications.privacyMode = e.target.value; renderAmbientNotifications(); SB.saveState(); });
         } else if (activeSettingsId === 'display') {
             const d = st.display, b = SB.BatteryInfo || { percentage: 100, tempC: 30, currentMa: 0, watts: 0 };
-            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Live Battery</span><strong>${b.percentage}% · ${b.tempC}°C · ${b.currentMa}mA (${b.watts}W)</strong></div><div class="control-row"><span>Charge Alarm Chime</span><select id="d-ca" class="glass-select"><option value="0" ${!d.chargeAlarmPct ? 'selected' : ''}>Off</option><option value="80" ${d.chargeAlarmPct === 80 ? 'selected' : ''}>80%</option><option value="90" ${d.chargeAlarmPct === 90 ? 'selected' : ''}>90%</option><option value="100" ${d.chargeAlarmPct === 100 ? 'selected' : ''}>100%</option></select></div><div class="control-row"><span>Hide Right Panel Black Background</span>${luxToggle('d-rbg', d.hideRightBg)}</div><div class="control-row"><span>Charging Glow Aura</span>${luxToggle('d-chg', d.chargingGlow)}</div><div class="control-row"><span>Brightness</span><input type="range" id="d-br" min="-0.05" max="1" step="0.05" value="${d.brightness}"/></div><div class="control-row"><span>Always-On Dim Mode</span>${luxToggle('d-aod', d.aodMode)}</div><div class="control-row"><span>Orientation</span><select id="d-or" class="glass-select"><option value="AUTO" ${d.orientation === 'AUTO' ? 'selected' : ''}>Auto</option><option value="LANDSCAPE" ${d.orientation === 'LANDSCAPE' ? 'selected' : ''}>Landscape</option><option value="PORTRAIT" ${d.orientation === 'PORTRAIT' ? 'selected' : ''}>Portrait</option></select></div></div>`;
+            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Live Battery</span><strong>${b.percentage}% · ${b.tempC}°C · ${b.currentMa}mA (${b.watts}W)</strong></div><div class="control-row"><span>Full Charge Chime</span><select id="d-ca" class="glass-select"><option value="0" ${!d.chargeAlarmPct ? 'selected' : ''}>Off</option><option value="80" ${d.chargeAlarmPct === 80 ? 'selected' : ''}>80%</option><option value="90" ${d.chargeAlarmPct === 90 ? 'selected' : ''}>90%</option><option value="100" ${d.chargeAlarmPct === 100 ? 'selected' : ''}>100%</option></select></div><div class="control-row"><span>Transparent Clock/Timer Cards</span>${luxToggle('d-rbg', d.hideRightBg)}</div><div class="control-row"><span>Charging Edge Glow</span>${luxToggle('d-chg', d.chargingGlow)}</div><div class="control-row"><span>Screen Brightness</span><input type="range" id="d-br" min="-0.05" max="1" step="0.05" value="${d.brightness}"/></div><div class="control-row"><span>Night Dim Mode</span>${luxToggle('d-aod', d.aodMode)}</div><div class="control-row"><span>Rotation</span><select id="d-or" class="glass-select"><option value="AUTO" ${d.orientation === 'AUTO' ? 'selected' : ''}>Auto</option><option value="LANDSCAPE" ${d.orientation === 'LANDSCAPE' ? 'selected' : ''}>Landscape</option><option value="PORTRAIT" ${d.orientation === 'PORTRAIT' ? 'selected' : ''}>Portrait</option></select></div></div>`;
             document.getElementById('d-ca').onchange = e => { d.chargeAlarmPct = parseInt(e.target.value, 10); SB.saveState(); };
             document.getElementById('d-rbg').addEventListener('change', e => { d.hideRightBg = e.target.checked; SB.applyVisualStyles(); renderClockStage(); renderStopwatchStage(true); SB.saveState(); });
             document.getElementById('d-chg').addEventListener('change', e => { d.chargingGlow = e.target.checked; updateChargingGlow(); SB.saveState(); });
             document.getElementById('d-br').addEventListener('input', e => { d.brightness = parseFloat(e.target.value); SB.applyVisualStyles(); });
-            document.getElementById('d-aod').addEventListener('change', e => { d.aodMode = e.target.checked; SB.applyVisualStyles(); SB.saveState(); });
+            document.getElementById('d-aod').addEventListener('change', e => { d.aodMode = e.target.checked; SB.applyVisualStyles(); SB.updateTimeAtmosphere(); SB.saveState(); });
             document.getElementById('d-or').addEventListener('change', e => { d.orientation = e.target.value; SB.applyVisualStyles(); SB.saveState(); });
         } else if (activeSettingsId === 'spotify') {
-            body.innerHTML = `<div class="control-group"><p style="font-size:12px;color:var(--color-secondary);margin-bottom:10px;">Redirect URI: <code>standby://spotify-callback</code>. Re-authorize once to enable playlist creation &amp; editing.</p><div class="control-row"><span>Client ID</span><input id="sp-cid" class="glass-input" style="min-width:220px;" value="${SB.escapeHtml(st.spotify.clientId)}"/></div><div style="display:flex;gap:10px;margin-top:12px;"><button class="lux-btn lux-btn-accent" id="sp-go">Authorize Spotify</button><button class="lux-btn lux-btn-danger" id="sp-out">Disconnect</button></div></div>`;
+            body.innerHTML = `<div class="control-group"><p class="s-hint" style="margin-bottom:10px;">Redirect URI: <code>standby://spotify-callback</code></p><div class="control-row"><span>Client ID</span><input id="sp-cid" class="glass-input" style="min-width:220px;" value="${SB.escapeHtml(st.spotify.clientId)}"/></div><div style="display:flex;gap:10px;margin-top:12px;"><button class="lux-btn lux-btn-accent" id="sp-go">Connect Spotify</button><button class="lux-btn lux-btn-danger" id="sp-out">Disconnect</button></div></div>`;
             document.getElementById('sp-go').addEventListener('click', () => { st.spotify.clientId = document.getElementById('sp-cid').value.trim(); SB.saveState(); SB.startSpotifyPKCE(); });
             document.getElementById('sp-out').addEventListener('click', () => { st.spotify.accessToken = ''; st.spotify.refreshToken = ''; SB.Playback.connected = false; SB.saveState(); renderSettingsUI(); });
-        } else if (activeSettingsId === 'performance') {
-            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Reduced Motion</span>${luxToggle('p-rm', st.display.reducedMotion)}</div><div class="control-row"><span>Performance Mode</span>${luxToggle('p-pm', st.display.performanceMode)}</div></div>`;
+        } else if (activeSettingsId === 'backup') {
+            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Reduce Animations (Battery Saver)</span>${luxToggle('p-rm', st.display.reducedMotion)}</div><div class="control-row"><span>Low-Power Blur Mode</span>${luxToggle('p-pm', st.display.performanceMode)}</div></div><div class="control-group"><textarea id="bk-txt" class="glass-input" style="width:100%;height:110px;font-family:monospace;font-size:11px;">${SB.escapeHtml(JSON.stringify(st, null, 2))}</textarea><div style="display:flex;gap:10px;margin-top:12px;"><button class="lux-btn lux-btn-accent" id="bk-rst">Restore Backup</button><button class="lux-btn lux-btn-danger" id="bk-fac">Reset Defaults</button></div></div>`;
             document.getElementById('p-rm').addEventListener('change', e => { st.display.reducedMotion = e.target.checked; SB.applyVisualStyles(); SB.saveState(); });
             document.getElementById('p-pm').addEventListener('change', e => { st.display.performanceMode = e.target.checked; SB.applyVisualStyles(); SB.saveState(); });
-        } else if (activeSettingsId === 'backup') {
-            body.innerHTML = `<div class="control-group"><textarea id="bk-txt" class="glass-input" style="width:100%;height:110px;font-family:monospace;font-size:11px;">${SB.escapeHtml(JSON.stringify(st, null, 2))}</textarea><div style="display:flex;gap:10px;margin-top:12px;"><button class="lux-btn lux-btn-accent" id="bk-rst">Restore JSON</button><button class="lux-btn lux-btn-danger" id="bk-fac">Reset Appearance</button></div></div>`;
-            document.getElementById('bk-rst').addEventListener('click', () => { try { SB.State = SB.deepMerge(JSON.parse(JSON.stringify(SB.DEFAULT_STATE)), JSON.parse(document.getElementById('bk-txt').value)); SB.applyVisualStyles(); SB.initWorkspaceLayouts(); SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); SB.saveState(); } catch (e) {} });
+            document.getElementById('bk-rst').addEventListener('click', () => { try { SB.State = SB.deepMerge(JSON.parse(JSON.stringify(SB.DEFAULT_STATE)), JSON.parse(document.getElementById('bk-txt').value)); SB.applyVisualStyles(); SB.initWorkspaceLayouts(); SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); SB.saveState(); SB.showToast('Backup restored ✓'); } catch (e) {} });
             document.getElementById('bk-fac').addEventListener('click', () => { const sp = SB.State.spotify; SB.State = JSON.parse(JSON.stringify(SB.DEFAULT_STATE)); SB.State.spotify = sp; SB.applyVisualStyles(); SB.initWorkspaceLayouts(); SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); SB.saveState(); renderSettingsUI(); });
         }
+    }
+
+    function runLiquidTimeBootSplash() {
+        const sp = document.getElementById('boot-splash');
+        if (!sp) return;
+        const now = new Date();
+        const handDeg = ((now.getHours() % 12) * 30 + now.getMinutes() * 0.5).toFixed(1);
+        sp.innerHTML = `
+            <div class="boot-stage">
+                <div class="boot-shockwave"></div>
+                <div class="boot-aurora"></div>
+                <svg class="boot-ring-svg" viewBox="0 0 180 180">
+                    <circle class="boot-ring-track" cx="90" cy="90" r="82"/>
+                    <circle class="boot-ring-arc" cx="90" cy="90" r="82"/>
+                </svg>
+                <div class="boot-logo-wrap">
+                    <img src="standby_logo.png" alt="StandBy" class="splash-logo"/>
+                    <div class="boot-clock-hand" style="--target-deg:${handDeg}deg;"></div>
+                    <div class="boot-center-cap"></div>
+                </div>
+            </div>
+            <div class="splash-wordmark boot-wordmark">STANDBY</div>`;
+        setTimeout(() => {
+            sp.classList.add('boot-exit');
+            setTimeout(() => sp.remove(), 650);
+        }, 1650);
     }
 
     window.handleNativeBackPress = function () {
@@ -822,6 +1146,7 @@
     window.onNativeResume = function () { refreshNotifications(); renderStopwatchStage(true); if (SB.updateBatteryTelemetry) SB.updateBatteryTelemetry(); updateChargingGlow(); SB.pollSpotify(); };
 
     function bootStandBy() {
+        runLiquidTimeBootSplash();
         SB.loadState();
         SB.applyVisualStyles();
         SB.updateTimeAtmosphere();
@@ -846,11 +1171,6 @@
         setInterval(() => { SB.pollSpotify(); }, 2000);
         setInterval(() => { if (SB.updateBatteryTelemetry) SB.updateBatteryTelemetry(); updateChargingGlow(); }, 4000);
         setInterval(SB.updateTimeAtmosphere, 60000);
-
-        setTimeout(() => {
-            const sp = document.getElementById('boot-splash');
-            if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 650); }
-        }, 900);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootStandBy);
