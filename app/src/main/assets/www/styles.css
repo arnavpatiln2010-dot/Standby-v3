@@ -69,7 +69,6 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 
 .di-compact-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .di-hero-strip { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-.di-growth-strip { margin: 10px 0 4px; padding: 9px 12px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(199,167,255,0.24); }
 .di-chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
 .di-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); font-size: 11px; color: #DCE0EC; }
 .di-chip svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; }
@@ -315,22 +314,6 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance
 .sp-sheet-list { overflow-y: auto; padding: 8px 10px 14px; }
 .sp-sheet-item { width: 100%; display: flex; align-items: center; gap: 13px; padding: 10px 12px; background: transparent; border: none; color: #F4F5FA; font-size: 13.5px; font-weight: 500; text-align: left; border-radius: 12px; cursor: pointer; }
 .sp-sheet-item svg { width: 18px; height: 18px; stroke: var(--accent-secondary); fill: none; stroke-width: 1.8; flex-shrink: 0; }
-
-/* Free-Roaming Companion + Study Evolution */
-@keyframes companionFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.desk-companion-mount { position: fixed; z-index: 480; width: 70px; height: 70px; left: 72vw; top: 60vh; cursor: grab; touch-action: none; transition: left 2.4s cubic-bezier(0.25,0.8,0.25,1), top 2.4s cubic-bezier(0.25,0.8,0.25,1), width 0.4s ease, height 0.4s ease; }
-.desk-companion-mount.dragging { transition: none !important; cursor: grabbing; }
-.desk-companion-inner { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; animation: companionFloat 3.4s ease-in-out infinite; }
-.desk-companion-mount.flipped .desk-companion-inner > svg, .desk-companion-mount.flipped .desk-companion-inner > img { transform: scaleX(-1); }
-.desk-companion-mount.sleeping .desk-companion-inner { animation-duration: 5.8s; opacity: 0.86; }
-.desk-companion-mount.stage-1 { width: 54px; height: 54px; }
-.desk-companion-mount.stage-2 { width: 70px; height: 70px; }
-.desk-companion-mount.stage-3 { width: 86px; height: 86px; }
-.desk-companion-mount.stage-4 { width: 104px; height: 104px; filter: drop-shadow(0 0 18px rgba(168,85,247,0.72)); }
-.companion-xp-ring { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); pointer-events: none; }
-.companion-trick-burst { position: absolute; inset: -14px; border-radius: 50%; border: 2px solid #C084FC; opacity: 0; pointer-events: none; }
-@keyframes burstOut { 0% { opacity: 0.92; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.65); } }
-.companion-trick-burst.fire { animation: burstOut 0.65s ease-out forwards; }
 
 .pomodoro-stage { flex-direction: column; justify-content: space-between; padding: 20px; gap: 12px; overflow-y: auto; }
 .pomo-preset-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
