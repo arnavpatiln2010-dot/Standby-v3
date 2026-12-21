@@ -20,23 +20,26 @@ public class StandBySensorManager implements SensorEventListener {
 
     private boolean airWaveEnabled = false;
     private boolean deskTapEnabled = false;
-    private boolean autoNightEnabled = false;
     private boolean flipFaceDownEnabled = false;
 
+    // Proximity
     private boolean wasNear = false;
     private long nearStartTime = 0L;
     private long lastWaveTime = 0L;
 
+    // Light-sensor shadow-wave fallback (Galaxy Tab A7)
+    private float baselineLux = -1f;
+    private boolean inShadow = false;
+    private long shadowStartTime = 0L;
+
+    // Desk double-tap
     private float gravityMag = 9.81f;
     private long firstTapTime = 0L;
     private long lastTapTriggerTime = 0L;
 
+    // Face down / up
     private boolean isFaceDown = false;
     private long faceDownCandidateStart = 0L;
-
-    private String lastLightState = "";
-    private long darkCandidateStart = 0L;
-    private long brightCandidateStart = 0L;
 
     public StandBySensorManager(Context ctx, SensorCallback callback) {
         this.callback = callback;
@@ -46,22 +49,24 @@ public class StandBySensorManager implements SensorEventListener {
         this.accelSensor = sensorManager != null ? sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) : null;
     }
 
-    public void configure(boolean airWave, boolean deskTap, boolean autoNight, boolean flipFaceDown) {
+    public void configure(boolean airWave, boolean deskTap, boolean unusedAutoNight, boolean flipFaceDown) {
         this.airWaveEnabled = airWave;
         this.deskTapEnabled = deskTap;
-        this.autoNightEnabled = autoNight;
         this.flipFaceDownEnabled = flipFaceDown;
+        this.baselineLux = -1f;
+        this.inShadow = false;
         stop();
         start();
     }
 
     public void start() {
         if (sensorManager == null) return;
-        if (airWaveEnabled && proximitySensor != null) {
-            sensorManager.registerListener(this, proximitySensor, SensorManager.SENSOR_DELAY_UI);
-        }
-        if (autoNightEnabled && lightSensor != null) {
-            sensorManager.registerListener(this, lightSensor, SensorManager.SENSOR_DELAY_NORMAL);
+        if (airWaveEnabled) {
+            if (proximitySensor != null) {
+                sensorManager.registerListener(this, proximitySensor, SensorManager.SENSOR_DELAY_UI);
+            } else if (lightSensor != null) {
+                sensorManager.registerListener(this, lightSensor, SensorManager.SENSOR_DELAY_UI);
+            }
         }
         if ((deskTapEnabled || flipFaceDownEnabled) && accelSensor != null) {
             sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_GAME);
@@ -69,9 +74,7 @@ public class StandBySensorManager implements SensorEventListener {
     }
 
     public void stop() {
-        if (sensorManager != null) {
-            sensorManager.unregisterListener(this);
-        }
+        if (sensorManager != null) sensorManager.unregisterListener(this);
     }
 
     @Override
@@ -89,42 +92,41 @@ public class StandBySensorManager implements SensorEventListener {
                 nearStartTime = now;
             } else if (!isNear && wasNear) {
                 wasNear = false;
-                if (now - nearStartTime < 900 && now - lastWaveTime > 1200) {
+                if (now - nearStartTime < 900 && now - lastWaveTime > 1100) {
                     lastWaveTime = now;
                     callback.onSensorEvent("AIR_WAVE", 1f);
                 }
             }
-        } else if (type == Sensor.TYPE_LIGHT && autoNightEnabled) {
+        } else if (type == Sensor.TYPE_LIGHT && airWaveEnabled && proximitySensor == null) {
             float lux = event.values[0];
-            if (lux <= 5.0f) {
-                brightCandidateStart = 0L;
-                if (darkCandidateStart == 0L) darkCandidateStart = now;
-                if (now - darkCandidateStart > 2200 && !"DARK".equals(lastLightState)) {
-                    lastLightState = "DARK";
-                    callback.onSensorEvent("LIGHT_DARK", lux);
+            if (baselineLux < 0f) {
+                baselineLux = Math.max(lux, 8f);
+                return;
+            }
+            if (!inShadow && baselineLux >= 10f && lux < baselineLux * 0.55f) {
+                inShadow = true;
+                shadowStartTime = now;
+            } else if (inShadow && lux > baselineLux * 0.72f) {
+                inShadow = false;
+                long dur = now - shadowStartTime;
+                if (dur >= 60 && dur <= 1100 && now - lastWaveTime > 1100) {
+                    lastWaveTime = now;
+                    callback.onSensorEvent("AIR_WAVE", lux);
                 }
-            } else if (lux >= 22.0f) {
-                darkCandidateStart = 0L;
-                if (brightCandidateStart == 0L) brightCandidateStart = now;
-                if (now - brightCandidateStart > 2200 && !"BRIGHT".equals(lastLightState)) {
-                    lastLightState = "BRIGHT";
-                    callback.onSensorEvent("LIGHT_BRIGHT", lux);
-                }
-            } else {
-                darkCandidateStart = 0L;
-                brightCandidateStart = 0L;
+            } else if (!inShadow) {
+                baselineLux = 0.92f * baselineLux + 0.08f * Math.max(lux, 8f);
             }
         } else if (type == Sensor.TYPE_ACCELEROMETER) {
             float x = event.values[0], y = event.values[1], z = event.values[2];
 
             if (deskTapEnabled) {
                 float mag = (float) Math.sqrt(x * x + y * y + z * z);
-                gravityMag = 0.85f * gravityMag + 0.15f * mag;
+                gravityMag = 0.90f * gravityMag + 0.10f * mag;
                 float spike = Math.abs(mag - gravityMag);
-                if (spike > 3.6f && now - lastTapTriggerTime > 1000) {
-                    if (firstTapTime == 0L || (now - firstTapTime) > 600) {
+                if (spike > 1.35f && now - lastTapTriggerTime > 900) {
+                    if (firstTapTime == 0L || (now - firstTapTime) > 700) {
                         firstTapTime = now;
-                    } else if ((now - firstTapTime) > 85) {
+                    } else if ((now - firstTapTime) > 95) {
                         firstTapTime = 0L;
                         lastTapTriggerTime = now;
                         callback.onSensorEvent("DESK_TAP", spike);
@@ -133,15 +135,15 @@ public class StandBySensorManager implements SensorEventListener {
             }
 
             if (flipFaceDownEnabled) {
-                if (z < -7.8f) {
+                if (z < -7.4f) {
                     if (faceDownCandidateStart == 0L) faceDownCandidateStart = now;
-                    if (!isFaceDown && (now - faceDownCandidateStart) > 950) {
+                    if (!isFaceDown && (now - faceDownCandidateStart) > 850) {
                         isFaceDown = true;
                         callback.onSensorEvent("FLIP_DOWN", z);
                     }
                 } else {
                     faceDownCandidateStart = 0L;
-                    if (isFaceDown && z > -4.5f) {
+                    if (isFaceDown && z > -4.8f) {
                         isFaceDown = false;
                         callback.onSensorEvent("FLIP_UP", z);
                     }
