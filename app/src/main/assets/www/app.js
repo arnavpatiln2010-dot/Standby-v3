@@ -635,7 +635,7 @@
             const top = ActiveNotifications[0];
             if (top && top.id !== lastNotifId) {
                 lastNotifId = top.id;
-                if (SB.flashEdgeNotification) SB.flashEdgeNotification(top.packageName);
+                if (SB.flashEdgeNotification) SB.flashEdgeNotification(top);
             }
             renderAmbientNotifications();
         } catch (e) {}
