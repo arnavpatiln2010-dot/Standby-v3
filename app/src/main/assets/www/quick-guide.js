@@ -139,17 +139,6 @@
                 </div>`
         },
         {
-            id: 'companion', cat: 'extras', iconSvg: SB.SVG.scenes, title: 'Your Desk Companion & Study Growth',
-            sub: 'Dragon and pets grow across your 6-hour daily target',
-            html: `
-                <div class="qg-grid">
-                    <div class="qg-tile"><div class="qg-key">Study Evolution</div><div class="qg-val">Grows from Baby to Young, Teen, Adult, and Apex as your Stopwatch and Pomodoro hours build up.</div></div>
-                    <div class="qg-tile"><div class="qg-key">Interactive Pet</div><div class="qg-val">Tap to pet, double-tap for its signature power move, or drag and drop it onto any card edge.</div></div>
-                    <div class="qg-tile"><div class="qg-key">Living Poses</div><div class="qg-val">Switches smoothly between Idle, Fly, Sleep, Music vibe, Power trick, and Apex forms.</div></div>
-                    <div class="qg-tile"><div class="qg-key">Custom Images</div><div class="qg-val">Drop transparent PNGs into companions/ to see your real 3D Dragon and mascots animate live.</div></div>
-                </div>`
-        },
-        {
             id: 'remote', cat: 'extras', iconSvg: SB.SVG.settings, title: 'Laptop Web Remote & Night Routine',
             sub: 'From bedside sleep timer to morning sunrise & Wi-Fi control',
             html: `
@@ -162,7 +151,7 @@
 
     SB.renderQuickGuide = function (container) {
         injectStyles();
-        const cats = [['all', 'All'], ['basics', 'Start & Controls'], ['music', 'Music & Spotify'], ['island', 'Island'], ['focus', 'Time & Focus'], ['extras', 'Pets & Remote']];
+        const cats = [['all', 'All'], ['basics', 'Start & Controls'], ['music', 'Music & Spotify'], ['island', 'Island'], ['focus', 'Time & Focus'], ['extras', 'Remote & Night']];
         const visible = activeCat === 'all' ? CARDS : CARDS.filter(c => c.cat === activeCat);
 
         container.innerHTML = `
