@@ -2,8 +2,8 @@ package com.standby.ambient;
 
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -27,8 +27,16 @@ public class StandByWebRemoteServer {
     private volatile boolean running = false;
     private Thread serverThread;
 
+    private static volatile String latestStateJson = "{}";
+
     public StandByWebRemoteServer(RemoteCommandCallback callback) {
         this.callback = callback;
+    }
+
+    public static void updateLiveState(String json) {
+        if (json != null && !json.isEmpty()) {
+            latestStateJson = json;
+        }
     }
 
     public boolean isRunning() { return running; }
@@ -70,35 +78,72 @@ public class StandByWebRemoteServer {
         return ip != null ? ("http://" + ip + ":" + port) : "";
     }
 
-    private String getLocalIpv4() {
+    public static String getPreferredLocalIpv4() {
+        String wifiOrEth = null;
+        String hotspot = null;
         String fallback = null;
         try {
             List<NetworkInterface> ifaces = Collections.list(NetworkInterface.getNetworkInterfaces());
             for (NetworkInterface nif : ifaces) {
-                if (!nif.isUp() || nif.isLoopback()) continue;
+                if (!nif.isUp() || nif.isLoopback() || nif.isVirtual()) continue;
                 String name = nif.getName() != null ? nif.getName().toLowerCase() : "";
-                if (name.startsWith("rmnet") || name.startsWith("tun") || name.startsWith("p2p")) continue;
+                if (name.startsWith("rmnet") || name.startsWith("r_rmnet") || name.startsWith("ccmni")
+                        || name.startsWith("clat") || name.startsWith("v4-") || name.startsWith("epdg")
+                        || name.startsWith("tun") || name.startsWith("tap") || name.startsWith("ppp")
+                        || name.startsWith("p2p") || name.startsWith("dummy") || name.startsWith("lo")) {
+                    continue;
+                }
                 for (InetAddress addr : Collections.list(nif.getInetAddresses())) {
-                    if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
+                    if (addr instanceof Inet4Address && !addr.isLoopbackAddress() && !addr.isLinkLocalAddress()) {
                         String host = addr.getHostAddress();
-                        if (name.startsWith("wlan") || name.startsWith("eth")) return host;
-                        if (fallback == null) fallback = host;
+                        if (host == null || host.startsWith("169.254.")) continue;
+                        if (name.startsWith("wlan") || name.startsWith("eth")) {
+                            if (wifiOrEth == null) wifiOrEth = host;
+                        } else if (name.startsWith("swlan") || name.startsWith("ap")) {
+                            if (hotspot == null) hotspot = host;
+                        } else if (fallback == null) {
+                            fallback = host;
+                        }
                     }
                 }
             }
         } catch (Exception ignored) {}
+        if (wifiOrEth != null) return wifiOrEth;
+        if (hotspot != null) return hotspot;
         return fallback;
+    }
+
+    private String getLocalIpv4() {
+        return getPreferredLocalIpv4();
+    }
+
+    private String readLineAscii(InputStream in) throws Exception {
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        int prev = -1, cur;
+        while ((cur = in.read()) != -1) {
+            if (cur == '\n') {
+                byte[] arr = buf.toByteArray();
+                int len = (prev == '\r' && arr.length > 0) ? arr.length - 1 : arr.length;
+                return new String(arr, 0, len, StandardCharsets.US_ASCII);
+            }
+            // Reject TLS ClientHello (0x16) quickly if browser mistakenly used https://
+            if (buf.size() == 0 && cur == 0x16) return null;
+            buf.write(cur);
+            prev = cur;
+            if (buf.size() > 8192) break;
+        }
+        return buf.size() == 0 ? null : new String(buf.toByteArray(), StandardCharsets.US_ASCII);
     }
 
     private void handleClient(Socket socket) {
         try (Socket s = socket) {
-            BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-            String reqLine = in.readLine();
-            if (reqLine == null) return;
+            InputStream in = s.getInputStream();
+            String reqLine = readLineAscii(in);
+            if (reqLine == null || reqLine.isEmpty()) return;
 
             int contentLength = 0;
             String line;
-            while ((line = in.readLine()) != null && !line.isEmpty()) {
+            while ((line = readLineAscii(in)) != null && !line.isEmpty()) {
                 if (line.toLowerCase().startsWith("content-length:")) {
                     try { contentLength = Integer.parseInt(line.substring(15).trim()); } catch (Exception ignored) {}
                 }
@@ -112,22 +157,27 @@ public class StandByWebRemoteServer {
                 sendResponse(s.getOutputStream(), "204 No Content", "image/x-icon", "");
                 return;
             }
+            if (reqLine.startsWith("GET /api/state")) {
+                sendResponse(s.getOutputStream(), "200 OK", "application/json; charset=utf-8", latestStateJson);
+                return;
+            }
             if (reqLine.startsWith("POST /api/cmd")) {
-                char[] buf = new char[Math.min(contentLength, 8192)];
+                int len = Math.max(0, Math.min(contentLength, 16384));
+                byte[] raw = new byte[len];
                 int read = 0;
-                while (read < buf.length) {
-                    int r = in.read(buf, read, buf.length - read);
+                while (read < len) {
+                    int r = in.read(raw, read, len - read);
                     if (r < 0) break;
                     read += r;
                 }
-                String body = new String(buf, 0, read);
+                String body = new String(raw, 0, read, StandardCharsets.UTF_8);
                 try {
                     JSONObject obj = new JSONObject(body);
                     String action = obj.optString("action", "");
                     String payload = obj.optString("payload", "");
                     if (callback != null && !action.isEmpty()) callback.onRemoteCommand(action, payload);
                 } catch (Exception ignored) {}
-                sendResponse(s.getOutputStream(), "200 OK", "application/json", "{\"ok\":true}");
+                sendResponse(s.getOutputStream(), "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
             } else {
                 sendResponse(s.getOutputStream(), "200 OK", "text/html; charset=utf-8", buildRemoteHtml());
             }
@@ -137,6 +187,7 @@ public class StandByWebRemoteServer {
     private void sendResponse(OutputStream out, String status, String mime, String body) throws Exception {
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         String headers = "HTTP/1.1 " + status + "\r\nContent-Type: " + mime + "\r\nContent-Length: " + bytes.length
+                + "\r\nCache-Control: no-store"
                 + "\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nConnection: close\r\n\r\n";
         out.write(headers.getBytes(StandardCharsets.UTF_8));
         out.write(bytes);
@@ -144,28 +195,63 @@ public class StandByWebRemoteServer {
     }
 
     private String buildRemoteHtml() {
-        return "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
+        return "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1'>"
             + "<title>StandBy Remote</title><style>"
-            + "body{margin:0;padding:22px;background:#08090c;color:#f4f5fa;font-family:system-ui,sans-serif;max-width:500px;margin:auto;}"
-            + ".card{background:linear-gradient(155deg,#171821,#0f1016);border:1px solid rgba(255,255,255,0.12);box-shadow:inset 0 1px 0 rgba(255,255,255,0.14),0 18px 40px #000;border-radius:20px;padding:18px;margin-bottom:14px;}"
-            + "h2{margin:0 0 12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#C7A7FF;} .row{display:flex;gap:8px;flex-wrap:wrap;}"
-            + "button{flex:1;min-width:90px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:#1b1d28;color:#fff;font-weight:600;cursor:pointer;}"
-            + "button.acc{background:linear-gradient(135deg,#7c5ce0,#4f7ce8);border-color:rgba(199,167,255,0.55);} input{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#0b0c12;color:#fff;margin-bottom:8px;}"
-            + "#st{font-size:12px;color:#4ADE80;text-align:center;min-height:18px;margin-top:6px;}"
+            + ":root{--acc:#C7A7FF;--ice:#A8D8FF;--bg:#05060a;--card:linear-gradient(155deg,rgba(26,28,38,.92),rgba(12,13,19,.96));}"
+            + "*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}"
+            + "body{margin:0;padding:18px 16px 36px;background:radial-gradient(circle at 20% 0%,rgba(199,167,255,.14),transparent 48%),radial-gradient(circle at 90% 90%,rgba(168,216,255,.1),transparent 45%),var(--bg);color:#f4f5fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:520px;margin-inline:auto;}"
+            + ".top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:0 4px;}"
+            + ".brand{font-size:12px;letter-spacing:.26em;font-weight:700;color:var(--acc);}"
+            + ".pill{font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#cfd4e4;}"
+            + ".card{background:var(--card);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 42px rgba(0,0,0,.75);border-radius:22px;padding:16px;margin-bottom:12px;}"
+            + ".now{display:flex;align-items:center;gap:12px;}"
+            + ".disc{width:48px;height:48px;border-radius:14px;background:radial-gradient(circle at 30% 30%,var(--acc),#241d3a);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0;box-shadow:0 8px 20px rgba(199,167,255,.28);}"
+            + ".ntitle{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}"
+            + ".nart{font-size:12px;color:#9ea4b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}"
+            + ".meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--ice);}"
+            + "h2{margin:0 0 10px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#9aa1b8;}"
+            + ".row{display:flex;gap:8px;flex-wrap:wrap;}"
+            + ".grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}"
+            + "button{flex:1;min-width:74px;padding:11px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;transition:transform .12s,background .2s;}"
+            + "button:active{transform:scale(.94);}"
+            + "button.acc{background:linear-gradient(135deg,rgba(199,167,255,.38),rgba(117,230,247,.22));border-color:rgba(199,167,255,.65);}"
+            + "button.on{background:rgba(199,167,255,.24);border-color:var(--acc);color:#fff;}"
+            + ".slrow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:#cfd4e4;}"
+            + ".slrow span:first-child{width:76px;}"
+            + "input[type=range]{flex:1;accent-color:var(--acc);}"
+            + "input[type=text]{width:100%;padding:11px 13px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.45);color:#fff;font-size:13px;outline:none;margin-bottom:8px;}"
+            + "#st{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(20,22,30,.95);border:1px solid rgba(199,167,255,.45);font-size:12px;color:#A8E6CF;opacity:0;transition:opacity .25s;pointer-events:none;}"
+            + "#st.show{opacity:1;}"
             + "</style></head><body>"
-            + "<div class='card'><h2>Playback</h2><div class='row'>"
-            + "<button onclick=\"cmd('prev')\">Previous</button><button class='acc' onclick=\"cmd('playpause')\">Play / Pause</button><button onclick=\"cmd('next')\">Next</button>"
+            + "<div class='top'><span class='brand'>STANDBY REMOTE</span><span class='pill' id='batt'>--%</span></div>"
+            + "<div class='card'><div class='now'><div class='disc' id='disc'>♫</div><div style='min-width:0;flex:1;'><div class='ntitle' id='t-title'>Connecting...</div><div class='nart' id='t-art'>StandBy Desk Hub</div></div></div>"
+            + "<div class='meta'><span id='m-ws'>Layout: --</span><span>·</span><span id='m-pomo'>Focus: 25:00</span></div></div>"
+            + "<div class='card'><h2>Music &amp; Audio</h2><div class='row'>"
+            + "<button onclick=\"cmd('prev')\">Prev</button><button class='acc' id='pp-btn' onclick=\"cmd('playpause')\">Play / Pause</button><button onclick=\"cmd('next')\">Next</button>"
             + "</div><div class='row' style='margin-top:8px;'>"
-            + "<button onclick=\"cmd('pomo_toggle')\">Pomodoro</button><button onclick=\"cmd('next_layout')\">Next Layout</button>"
+            + "<button id='shuf-btn' onclick=\"cmd('shuffle')\">Shuffle</button><button id='rep-btn' onclick=\"cmd('repeat')\">Repeat</button><button id='lk-btn' onclick=\"cmd('like')\">Like ♥</button><button onclick=\"cmd('lyrics')\">Lyrics</button>"
+            + "</div><div class='slrow'><span>Volume</span><input id='vol' type='range' min='0' max='100' value='60' oninput=\"deb('volume',this.value)\"/><span id='vol-v'>60%</span></div>"
+            + "<div class='slrow'><span>Brightness</span><input id='br' type='range' min='5' max='100' value='70' oninput=\"deb('brightness',this.value)\"/><span id='br-v'>70%</span></div></div>"
+            + "<div class='card'><h2>Screens &amp; Animated Layouts</h2><div class='grid3'>"
+            + "<button onclick=\"cmd('nav','music')\">Player</button><button onclick=\"cmd('nav','spotify')\">Spotify</button><button onclick=\"cmd('nav','clock')\">Clock</button>"
+            + "<button onclick=\"cmd('nav','stopwatch')\">Stopwatch</button><button onclick=\"cmd('nav','pomodoro')\">Pomodoro</button><button onclick=\"cmd('nav','history')\">History</button>"
+            + "</div><div class='row' style='margin-top:8px;'>"
+            + "<button class='acc' onclick=\"cmd('next_layout')\">Next Layout ✦</button><button onclick=\"cmd('next_music_layout')\">Music Style</button><button onclick=\"cmd('next_clock_layout')\">Clock Face</button>"
             + "</div></div>"
-            + "<div class='card'><h2>Desk Note</h2>"
-            + "<input id='note' placeholder='Write a note for your tablet...'/>"
-            + "<button class='acc' onclick=\"cmd('sticky', document.getElementById('note').value)\">Send to Island</button></div>"
-            + "<div class='card'><h2>Study Flashcard</h2>"
-            + "<input id='fq' placeholder='Question / Term'/><input id='fa' placeholder='Answer / Formula'/>"
-            + "<button class='acc' onclick=\"addCard()\">Add Card</button></div>"
+            + "<div class='card'><h2>Focus, Stopwatch &amp; Room</h2><div class='row'>"
+            + "<button class='acc' onclick=\"cmd('pomo_toggle')\">Focus Play/Pause</button><button onclick=\"cmd('pomo_reset')\">Focus Reset</button><button onclick=\"cmd('sw_toggle')\">SW Start/Pause</button><button onclick=\"cmd('sw_lap')\">Lap</button>"
+            + "</div><div class='row' style='margin-top:8px;'>"
+            + "<button id='dim-btn' onclick=\"cmd('toggle_aod')\">OLED Dim</button><button id='rain-btn' onclick=\"cmd('toggle_rain')\">Rain Mix</button><button onclick=\"cmd('wake_island')\">Wake Island</button>"
+            + "</div></div>"
+            + "<div class='card'><h2>Desk Sticky Note</h2>"
+            + "<input type='text' id='note' placeholder='Write a reminder for your Dynamic Island...'/>"
+            + "<div class='row'><button class='acc' onclick=\"cmd('sticky',document.getElementById('note').value)\">Pin Sticky Note</button><button onclick=\"cmd('sticky','')\">Clear Note</button></div></div>"
             + "<div id='st'></div>"
-            + "<script>function cmd(a,p=''){fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a,payload:p})}).then(()=>{document.getElementById('st').textContent='Sent: '+a;setTimeout(()=>document.getElementById('st').textContent='',1800);}).catch(()=>{document.getElementById('st').textContent='Connection failed';});}"
-            + "function addCard(){var q=document.getElementById('fq').value,a=document.getElementById('fa').value;if(q)cmd('flashcard',q+'::'+a);}</script></body></html>";
+            + "<script>var tm=null,stEl=document.getElementById('st'),busySl=false;"
+            + "function toast(m){stEl.textContent=m;stEl.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>stEl.classList.remove('show'),1700);}"
+            + "function cmd(a,p=''){fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a,payload:String(p)})}).then(()=>{toast('Sent: '+a.replace(/_/g,' '));setTimeout(sync,180);}).catch(()=>toast('Connection lost'));}"
+            + "var dbs={};function deb(a,v){busySl=true;document.getElementById(a==='volume'?'vol-v':'br-v').textContent=v+'%';clearTimeout(dbs[a]);dbs[a]=setTimeout(()=>{busySl=false;cmd(a,v);},140);}"
+            + "function sync(){fetch('/api/state').then(r=>r.json()).then(d=>{if(!d||!d.title)return;document.getElementById('t-title').textContent=d.title;document.getElementById('t-art').textContent=d.artist||'StandBy';document.getElementById('pp-btn').textContent=d.isPlaying?'Pause ❚❚':'Play ▶';document.getElementById('batt').textContent=(d.battery||100)+'%'+(d.charging?' ⚡':'');document.getElementById('m-ws').textContent='Layout: '+(d.workspace||'Original');document.getElementById('m-pomo').textContent=(d.pomoPhase||'FOCUS')+': '+(d.pomoTime||'25:00');document.getElementById('shuf-btn').classList.toggle('on',!!d.shuffle);document.getElementById('lk-btn').classList.toggle('on',!!d.liked);document.getElementById('dim-btn').classList.toggle('on',!!d.aod);document.getElementById('rain-btn').classList.toggle('on',!!d.rain);if(!busySl&&typeof d.volume==='number'){document.getElementById('vol').value=d.volume;document.getElementById('vol-v').textContent=d.volume+'%';}}).catch(()=>{});}"
+            + "sync();setInterval(sync,1500);</script></body></html>";
     }
 }
