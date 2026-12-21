@@ -9,29 +9,14 @@
         heart: '<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
         x: '<svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
         shield: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/></svg>',
-        pen: '<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
-        calc: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="8" y1="7" x2="16" y2="7"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="16" r="1"/><circle cx="15" cy="16" r="1"/></svg>',
         cloud: '<svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
         bolt: '<svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
         clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
         drop: '<svg viewBox="0 0 24 24"><path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/></svg>',
         moon: '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
         note: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg>',
-        cal: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
-        music: '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+        cal: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
     };
-
-    SB.COMPANIONS = [
-        { id: 'none', name: 'Off', filePrefix: '' },
-        { id: 'dragon', name: 'Dragon', filePrefix: 'obsidian_dragon' },
-        { id: 'fox', name: 'Fox', filePrefix: 'fox_rogue_warrior' },
-        { id: 'cat', name: 'Cyber Cat', filePrefix: 'cyber_cat' },
-        { id: 'astro', name: 'Astronaut', filePrefix: 'astronaut' },
-        { id: 'ember', name: 'Spirit Ember', filePrefix: 'spirit_ember' },
-        { id: 'bot', name: 'Cube Bot', filePrefix: 'mini_cube_bot' },
-        { id: 'slime', name: 'Pixel Slime', filePrefix: 'pixel_slime' },
-        { id: 'planet', name: 'Ringed Planet', filePrefix: 'ringed_planet' }
-    ];
 
     SB.LIVING_EFFECTS = [
         { id: 'OFF', name: 'Off' },
@@ -42,10 +27,10 @@
     ];
 
     SB.POMO_PRESETS = [
-        { id: '25_5', label: '25 / 5', focusMin: 25, breakMin: 5, bonusXp: 30 },
-        { id: '50_10', label: '50 / 10', focusMin: 50, breakMin: 10, bonusXp: 65 },
-        { id: '90_20', label: '90 / 20', focusMin: 90, breakMin: 20, bonusXp: 120 },
-        { id: '15_3', label: '15 / 3', focusMin: 15, breakMin: 3, bonusXp: 18 }
+        { id: '25_5', label: '25 / 5', focusMin: 25, breakMin: 5 },
+        { id: '50_10', label: '50 / 10', focusMin: 50, breakMin: 10 },
+        { id: '90_20', label: '90 / 20', focusMin: 90, breakMin: 20 },
+        { id: '15_3', label: '15 / 3', focusMin: 15, breakMin: 3 }
     ];
 
     SB.WeatherData = { tempC: null, code: 0, desc: 'Clear', aqi: null };
@@ -61,235 +46,6 @@
     let cardFlip = false, cardIdx = 0;
     let calcExpr = '0';
     let flipWasPlaying = false;
-
-    let compState = {
-        xPct: 74, yPct: 58, moving: false, flipped: false,
-        dragging: false, trickUntil: 0, alertUntil: 0, petUntil: 0,
-        lastPoseKey: '', lastSwElapsedSeen: 0, roamTimer: null
-    };
-    const spriteCache = {};
-
-    function ensureStudyState() {
-        if (!SB.State.study) {
-            SB.State.study = {
-                dailyTargetMin: 360,
-                lifetimeXp: 0,
-                todayDate: new Date().toDateString(),
-                todayMin: 0,
-                streakDays: 0,
-                lastStreakDate: '',
-                bondXp: 0,
-                nightXp: 0,
-                morningXp: 0,
-                focusXp: 0,
-                pomoDone: 0
-            };
-        }
-        const today = new Date().toDateString();
-        if (SB.State.study.todayDate !== today) {
-            SB.State.study.todayDate = today;
-            SB.State.study.todayMin = 0;
-            SB.saveState();
-        }
-        return SB.State.study;
-    }
-
-    function getEvolutionInfo() {
-        const s = ensureStudyState();
-        const hours = s.lifetimeXp / 60;
-        let stage = 1, name = 'Baby', minH = 0, maxH = 5;
-        if (hours >= 120) { stage = 4; name = 'Apex'; minH = 120; maxH = 200; }
-        else if (hours >= 60) { stage = 4; name = 'Adult'; minH = 60; maxH = 120; }
-        else if (hours >= 25) { stage = 3; name = 'Teen'; minH = 25; maxH = 60; }
-        else if (hours >= 5) { stage = 2; name = 'Young'; minH = 5; maxH = 25; }
-        const pct = hours >= 120 ? 100 : Math.min(100, Math.max(0, ((hours - minH) / (maxH - minH)) * 100));
-        const dailyPct = Math.min(100, (s.todayMin / Math.max(1, s.dailyTargetMin)) * 100);
-        const aura = (s.nightXp >= s.morningXp && s.nightXp >= s.focusXp) ? 'Void Violet'
-            : (s.morningXp >= s.focusXp ? 'Solar Gold' : 'Cyber Cyan');
-        const auraHex = aura === 'Void Violet' ? '#A855F7' : (aura === 'Solar Gold' ? '#FBBF24' : '#38BDF8');
-        return { stage, name, hours, pct, dailyPct, todayMin: s.todayMin, targetMin: s.dailyTargetMin, streak: s.streakDays, bond: Math.floor(s.bondXp / 20) + 1, aura, auraHex, isApex: hours >= 120 };
-    }
-    SB.getEvolutionInfo = getEvolutionInfo;
-
-    SB.awardStudyXp = function (mins, source, bonusOnly) {
-        const s = ensureStudyState();
-        const mult = s.streakDays >= 7 ? 1.5 : (s.streakDays >= 3 ? 1.25 : 1.0);
-        const gained = mins * mult;
-        s.lifetimeXp += gained;
-        if (!bonusOnly) s.todayMin += mins;
-        const hr = new Date().getHours();
-        if (hr >= 22 || hr < 5) s.nightXp += gained;
-        else if (hr >= 5 && hr < 11) s.morningXp += gained;
-        else s.focusXp += gained;
-        if (source === 'bond') s.bondXp += mins;
-        if (s.todayMin >= s.dailyTargetMin && s.lastStreakDate !== s.todayDate) {
-            s.streakDays += 1;
-            s.lastStreakDate = s.todayDate;
-            SB.showToast('Daily ' + Math.round(s.dailyTargetMin / 60) + 'h Goal Complete · ' + s.streakDays + 'd Streak');
-        }
-        SB.saveState();
-    };
-
-    function resolveSpriteUrl(charId, pose, onFound) {
-        const item = SB.COMPANIONS.find(c => c.id === charId) || { filePrefix: charId };
-        const prefix = item.filePrefix || charId;
-        const poseMap = {
-            idle: 'idle',
-            fly: 'fly_roam',
-            sleep: 'sleep',
-            music: 'music_vibe',
-            trick: 'trick_power',
-            apex: 'apex_evolution'
-        };
-        const suffix = poseMap[pose] || 'idle';
-        const key = prefix + '_' + suffix;
-        if (spriteCache[key] !== undefined) { onFound(spriteCache[key]); return; }
-
-        const exts = ['png', 'webp', 'gif'];
-        let i = 0;
-        const tryNext = () => {
-            if (i >= exts.length) {
-                if (pose !== 'idle') {
-                    resolveSpriteUrl(charId, 'idle', onFound);
-                } else {
-                    spriteCache[key] = '';
-                    onFound('');
-                }
-                return;
-            }
-            const url = 'companions/' + prefix + '_' + suffix + '.' + exts[i++];
-            const img = new Image();
-            img.onload = () => { spriteCache[key] = url; onFound(url); };
-            img.onerror = tryNext;
-            img.src = url;
-        };
-        tryNext();
-    }
-
-    function fallbackSvg(id) {
-        return '<svg viewBox="0 0 64 64" width="60" height="60" style="filter:drop-shadow(0 0 12px rgba(168,85,247,0.75));"><path d="M18 34 L4 18 L15 44 Z" fill="#181226" stroke="#A855F7" stroke-width="1.6"/><path d="M46 34 L60 18 L49 44 Z" fill="#181226" stroke="#A855F7" stroke-width="1.6"/><circle cx="32" cy="30" r="14" fill="#0B0912" stroke="#C084FC" stroke-width="1.6"/><circle cx="26" cy="29" r="2.6" fill="#E9D5FF"/><circle cx="38" cy="29" r="2.6" fill="#E9D5FF"/><text x="32" y="56" fill="#C7A7FF" font-size="8" text-anchor="middle">' + id.toUpperCase() + '</text></svg>';
-    }
-
-    function getActivePose() {
-        const evo = getEvolutionInfo();
-        const now = Date.now();
-        if (now < compState.trickUntil) return 'trick';
-        if (compState.moving || compState.dragging) return 'fly';
-        if (SB.Playback && SB.Playback.isPlaying) return 'music';
-        const hr = new Date().getHours();
-        if (hr >= 23 || hr < 6) return 'sleep';
-        if (evo.isApex) return 'apex';
-        return 'idle';
-    }
-
-    SB.renderCompanion = function (force) {
-        const mount = document.getElementById('desk-companion-mount');
-        if (!mount) return;
-        const cfg = SB.State.companion || { id: 'dragon', roam: true };
-        if (cfg.id === 'none') { mount.classList.add('hidden'); return; }
-        mount.classList.remove('hidden');
-
-        const evo = getEvolutionInfo();
-        const pose = getActivePose();
-        const poseKey = cfg.id + ':' + pose + ':' + evo.stage + ':' + evo.auraHex;
-        mount.classList.remove('stage-1', 'stage-2', 'stage-3', 'stage-4');
-        mount.classList.add('stage-' + evo.stage);
-        mount.classList.toggle('sleeping', pose === 'sleep');
-        mount.classList.toggle('flipped', compState.flipped);
-
-        if (!force && compState.lastPoseKey === poseKey) return;
-        compState.lastPoseKey = poseKey;
-
-        const dash = ((evo.pct / 100) * 282).toFixed(1);
-        const ringHtml = '<svg class="companion-xp-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="rgba(255,255,255,0.08)" stroke-width="2" fill="none"/><circle cx="50" cy="50" r="45" stroke="' + evo.auraHex + '" stroke-width="2.4" fill="none" stroke-dasharray="' + dash + ' 282" transform="rotate(-90 50 50)" stroke-linecap="round"/></svg><div class="companion-trick-burst ' + (pose === 'trick' ? 'fire' : '') + '" style="border-color:' + evo.auraHex + ';"></div>';
-
-        resolveSpriteUrl(cfg.id, pose, (url) => {
-            const art = url
-                ? '<img src="' + url + '" alt="' + cfg.id + '" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.75)) drop-shadow(0 0 10px ' + evo.auraHex + '66);"/>'
-                : fallbackSvg(cfg.id);
-            mount.innerHTML = ringHtml + '<div class="desk-companion-inner">' + art + '</div>';
-        });
-    };
-
-    function roamStep() {
-        const cfg = SB.State.companion || { id: 'dragon', roam: true };
-        if (cfg.id === 'none' || cfg.roam === false || compState.dragging) return;
-        if (getActivePose() === 'sleep') return;
-        const targets = [
-            { x: 76, y: 18 }, { x: 84, y: 58 }, { x: 56, y: 18 },
-            { x: 22, y: 18 }, { x: 14, y: 60 }, { x: 58, y: 66 }, { x: 78, y: 74 }
-        ];
-        const next = targets[Math.floor(Math.random() * targets.length)];
-        compState.flipped = next.x > compState.xPct;
-        compState.xPct = next.x; compState.yPct = next.y;
-        const mount = document.getElementById('desk-companion-mount');
-        if (mount) {
-            compState.moving = true;
-            mount.style.left = next.x + 'vw';
-            mount.style.top = next.y + 'vh';
-            SB.renderCompanion(true);
-            setTimeout(() => { compState.moving = false; SB.renderCompanion(true); }, 2400);
-        }
-    }
-
-    function initCompanionInteractions() {
-        const mount = document.getElementById('desk-companion-mount');
-        if (!mount) return;
-        let sx = 0, sy = 0, startL = 0, startT = 0, moved = false, lastTap = 0;
-        const getPt = (e) => (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
-
-        mount.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            const pt = getPt(e);
-            sx = pt.clientX; sy = pt.clientY;
-            const rect = mount.getBoundingClientRect();
-            startL = rect.left; startT = rect.top;
-            moved = false; compState.dragging = true;
-            mount.classList.add('dragging');
-            if (mount.setPointerCapture) mount.setPointerCapture(e.pointerId);
-        });
-        mount.addEventListener('pointermove', (e) => {
-            if (!compState.dragging) return;
-            const pt = getPt(e);
-            const dx = pt.clientX - sx, dy = pt.clientY - sy;
-            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
-            if (moved) {
-                mount.style.left = Math.max(4, Math.min(window.innerWidth - 96, startL + dx)) + 'px';
-                mount.style.top = Math.max(4, Math.min(window.innerHeight - 96, startT + dy)) + 'px';
-            }
-        });
-        mount.addEventListener('pointerup', () => {
-            if (!compState.dragging) return;
-            compState.dragging = false; mount.classList.remove('dragging');
-            if (moved) {
-                const r = mount.getBoundingClientRect();
-                compState.xPct = (r.left / window.innerWidth) * 100;
-                compState.yPct = (r.top / window.innerHeight) * 100;
-                SB.renderCompanion(true);
-            } else {
-                const now = Date.now();
-                if (now - lastTap < 360) {
-                    compState.trickUntil = now + 2200;
-                    SB.awardStudyXp(0.5, 'bond', true);
-                    SB.haptic('STRONG');
-                    SB.renderCompanion(true);
-                    const evo = getEvolutionInfo();
-                    SB.showToast((SB.State.companion.id || 'Dragon').toUpperCase() + ' · ' + evo.name + ' (' + evo.hours.toFixed(1) + 'h)');
-                    setTimeout(() => SB.renderCompanion(true), 2300);
-                } else {
-                    compState.petUntil = now + 1500;
-                    SB.awardStudyXp(0.2, 'bond', true);
-                    SB.haptic('LIGHT');
-                    const evo = getEvolutionInfo();
-                    SB.showToast(evo.name + ' · ' + Math.round(evo.todayMin) + 'm / ' + Math.round(evo.targetMin / 60) + 'h today');
-                }
-                lastTap = now;
-            }
-        });
-
-        clearInterval(compState.roamTimer);
-        compState.roamTimer = setInterval(roamStep, 9000);
-    }
 
     function ensureAudioCtx() {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -333,13 +89,10 @@
     SB.togglePomodoro = function () { pomo.running = !pomo.running; SB.renderPomodoroStage(); };
     SB.renderPomodoroStage = function () {
         const stage = document.getElementById('pomodoro-stage'); if (!stage) return;
-        const preset = SB.POMO_PRESETS[pomo.presetIdx] || SB.POMO_PRESETS[0];
         const amb = SB.State.ambientSounds || { rain: 0, brown: 0, crackle: 0, ocean: 0 };
-        const evo = getEvolutionInfo();
         stage.innerHTML = `
             <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
                 <span style="font-size:11px;letter-spacing:0.18em;color:var(--accent-primary);">POMODORO // ${pomo.phase}</span>
-                <span style="font-size:11px;color:${evo.auraHex};">${evo.name} · ${evo.hours.toFixed(1)}h</span>
             </div>
             <div class="pomo-preset-row">${SB.POMO_PRESETS.map((p, i) => `<button class="sp-chip ${pomo.presetIdx === i ? 'active' : ''}" data-pp="${i}">${p.label}</button>`).join('')}</div>
             <div style="text-align:center;">
@@ -414,11 +167,10 @@
     }
 
     function patchIslandLiveValues() {
-        const p = SB.Playback, b = SB.BatteryInfo, evo = getEvolutionInfo();
+        const p = SB.Playback, b = SB.BatteryInfo;
         const pf = document.getElementById('di-prog-fill'); if (pf) pf.style.width = (p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0).toFixed(1) + '%';
         const pl = document.getElementById('di-pomo-lbl'); if (pl) pl.textContent = formatPomo(pomo.remainingSec) + (pomo.running ? ' Pause' : ' Focus');
         const bl = document.getElementById('di-batt-lbl'); if (bl) bl.textContent = b.percentage + '% · ' + b.tempC + 'C' + (b.watts > 0 ? ' · ' + b.watts + 'W' : '');
-        const el = document.getElementById('di-evo-lbl'); if (el) el.textContent = evo.name + ' · ' + evo.hours.toFixed(1) + 'h · Today ' + Math.round(evo.todayMin) + 'm/' + Math.round(evo.targetMin / 60) + 'h';
         const rt = document.getElementById('di-compact-right'); if (rt) rt.textContent = pomo.running ? formatPomo(pomo.remainingSec) : (sleepTimer.active ? Math.ceil(sleepTimer.remainingSec / 60) + 'm' : (SB.WeatherData.tempC !== null ? Math.round(SB.WeatherData.tempC) + 'C' : b.percentage + '%'));
     }
 
@@ -446,7 +198,7 @@
         if (!force && lastRenderedIslandMode === modeKey) { patchIslandLiveValues(); return; }
         lastRenderedIslandMode = modeKey;
 
-        const p = SB.Playback, b = SB.BatteryInfo, w = SB.WeatherData, evo = getEvolutionInfo();
+        const p = SB.Playback, b = SB.BatteryInfo, w = SB.WeatherData;
         const pct = p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0;
 
         if (!islandExpanded) {
@@ -498,13 +250,6 @@
                     </div>
                 </div>
                 <div class="progress-rail" style="height:4px;margin:8px 0 4px;"><div class="progress-fill" id="di-prog-fill" style="width:${pct.toFixed(1)}%;"></div></div>
-                <div class="di-growth-strip">
-                    <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;">
-                        <span id="di-evo-lbl" style="color:${evo.auraHex};font-weight:600;">${evo.name} · ${evo.hours.toFixed(1)}h · Today ${Math.round(evo.todayMin)}m/${Math.round(evo.targetMin / 60)}h</span>
-                        <span style="color:#9EA3B2;">${evo.streak}d Streak</span>
-                    </div>
-                    <div class="progress-rail" style="height:4px;"><div style="height:100%;width:${evo.dailyPct.toFixed(1)}%;background:${evo.auraHex};border-radius:999px;"></div></div>
-                </div>
                 <div class="di-chip-row">
                     ${w.tempC !== null ? '<span class="di-chip">' + I.cloud + '<span>' + Math.round(w.tempC) + 'C ' + SB.escapeHtml(w.desc) + (w.aqi ? ' · AQI ' + w.aqi : '') + '</span></span>' : ''}
                     <span class="di-chip">${I.bolt}<span id="di-batt-lbl">${b.percentage}% · ${b.tempC}C${b.watts > 0 ? ' · ' + b.watts + 'W' : ''}</span>${batterySparklineSVG()}</span>
@@ -562,7 +307,7 @@
                 SB.renderDynamicIsland(true);
             };
             const fc = document.getElementById('di-card');
-            if (fc) fc.onclick = () => { cardFlip = !cardFlip; SB.awardStudyXp(0.3, 'bond', true); SB.renderDynamicIsland(true); };
+            if (fc) fc.onclick = () => { cardFlip = !cardFlip; SB.renderDynamicIsland(true); };
         }
     };
 
@@ -633,7 +378,6 @@
         else if (p.includes('dialer') || p.includes('telecom')) col = 'rgba(56,189,248,0.85)';
         document.documentElement.style.setProperty('--edge-color', col);
         rim.classList.remove('edge-alert'); void rim.offsetWidth; rim.classList.add('edge-alert');
-        compState.alertUntil = Date.now() + 2000;
     };
 
     SB.syncSensorsNative = function () {
@@ -681,32 +425,15 @@
         }
     };
 
-    let lastXpSyncMs = Date.now(), lastChargeChimePct = -1, lastAlarmKey = '';
+    let lastChargeChimePct = -1, lastAlarmKey = '';
     SB.tickDeskFeatures = function () {
-        if (window.AndroidBridge && window.AndroidBridge.getStopwatchStatusJson) {
-            try {
-                const sw = JSON.parse(window.AndroidBridge.getStopwatchStatusJson());
-                if (sw.running) {
-                    const deltaMs = Date.now() - lastXpSyncMs;
-                    if (deltaMs >= 60000) {
-                        lastXpSyncMs = Date.now();
-                        SB.awardStudyXp(1, 'study', false);
-                        SB.renderCompanion(false);
-                    }
-                } else lastXpSyncMs = Date.now();
-            } catch (e) {}
-        }
-
         if (pomo.running) {
             pomo.remainingSec--;
             if (pomo.remainingSec <= 0) {
                 const pr = SB.POMO_PRESETS[pomo.presetIdx];
                 if (pomo.phase === 'FOCUS') {
-                    SB.awardStudyXp(pr.bonusXp, 'study', true);
-                    SB.showToast('Focus done · +' + pr.bonusXp + ' Companion XP');
-                    compState.trickUntil = Date.now() + 2600;
-                    SB.renderCompanion(true);
-                } else SB.showToast('Break complete');
+                    SB.showToast('Focus session complete!');
+                } else SB.showToast('Break session complete!');
                 pomo.phase = pomo.phase === 'FOCUS' ? 'BREAK' : 'FOCUS';
                 pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60;
                 if (window.AndroidBridge && window.AndroidBridge.playChimeTone) window.AndroidBridge.playChimeTone();
@@ -766,7 +493,6 @@
     };
 
     SB.initDeskFeatures = function () {
-        ensureStudyState();
         applyIslandClasses();
         const camZone = document.getElementById('camera-wake-zone');
         if (camZone) {
@@ -793,17 +519,12 @@
                 document.documentElement.style.setProperty('--oled-shift-x', Math.floor((Math.random() - 0.5) * 6) + 'px');
                 document.documentElement.style.setProperty('--oled-shift-y', Math.floor((Math.random() - 0.5) * 6) + 'px');
             }
-            if (SB.Playback && SB.Playback.isPlaying) SB.awardStudyXp(1, 'bond', true);
-            if (SB.State.desk && SB.State.desk.flashcards && SB.State.desk.flashcards.length > 1) { cardIdx = (cardIdx + 1) % SB.State.desk.flashcards.length; cardFlip = false; }
-            SB.renderCompanion(false);
         }, 60000);
 
         if (SB.State.webRemote && SB.State.webRemote.enabled && window.AndroidBridge && window.AndroidBridge.startWebRemote) window.AndroidBridge.startWebRemote();
         if (SB.State.island && SB.State.island.visibility === 'always') SB.wakeDynamicIsland(0);
-        initCompanionInteractions();
         SB.syncSensorsNative();
         SB.renderPomodoroStage();
-        SB.renderCompanion(true);
         SB.refreshWeather();
         SB.updateBatteryTelemetry();
         setInterval(SB.tickDeskFeatures, 1000);
