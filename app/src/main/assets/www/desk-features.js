@@ -6,7 +6,6 @@
         next: '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="18" y2="18"/><polygon points="6,6 15,12 6,18" fill="currentColor" stroke="none"/></svg>',
         play: '<svg viewBox="0 0 24 24"><polygon points="7,5 20,12 7,19" fill="currentColor" stroke="none"/></svg>',
         pause: '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" stroke="none"/></svg>',
-        heart: '<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
         x: '<svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
         shield: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/></svg>',
         cloud: '<svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
@@ -33,17 +32,31 @@
         { id: '15_3', label: '15 / 3', focusMin: 15, breakMin: 3 }
     ];
 
+    SB.POMODORO_LAYOUTS = [
+        { id: 'ORBIT_FOCUS_RING', name: 'Orbit Focus Ring' },
+        { id: 'FLIP_FOCUS_DESK', name: 'Flip-Card Focus' },
+        { id: 'DEEP_WORK_BEAM', name: 'Deep-Work Timeline' },
+        { id: 'ZEN_BREATHE_FOCUS', name: 'Breathe & Focus Zen' }
+    ];
+
+    SB.CORNER_ANIMATIONS = [
+        { id: 'SONAR', name: 'Sonar Ripple' },
+        { id: 'LOCKON', name: 'HUD Lock-On' },
+        { id: 'DROPLET', name: 'Liquid Droplet' },
+        { id: 'EDGE_TRACE', name: 'Edge Laser Trace' },
+        { id: 'SPARK', name: 'Micro-Spark Burst' }
+    ];
+
     SB.WeatherData = { tempC: null, code: 0, desc: 'Clear', aqi: null };
     SB.BatteryInfo = { percentage: 100, isCharging: false, tempC: 30, currentMa: 0, watts: 0 };
     SB.BatteryHistory = [];
     SB.FocusVault = [];
 
-    let pomo = { presetIdx: 0, phase: 'FOCUS', running: false, remainingSec: 25 * 60 };
+    let pomo = { presetIdx: 0, phase: 'FOCUS', running: false, remainingSec: 25 * 60, sessionsDone: 0 };
     let sleepTimer = { active: false, remainingSec: 0, totalSec: 0, origVol: 60 };
     let audioCtx = null, ambNodes = {}, ambMasterGain = null;
     let islandVisible = false, islandExpanded = false, islandHideTimer = null, islandTab = 'main';
     let lastRenderedIslandMode = '';
-    let cardFlip = false, cardIdx = 0;
     let calcExpr = '0';
     let flipWasPlaying = false;
 
@@ -52,6 +65,53 @@
         if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         if (!ambMasterGain) { ambMasterGain = audioCtx.createGain(); ambMasterGain.gain.value = 1.0; ambMasterGain.connect(audioCtx.destination); }
     }
+
+    // 1.5 Calm Synthesized Tune when Focus or Break ends
+    SB.playCalmChime = function (kind) {
+        try {
+            ensureAudioCtx();
+            const now = audioCtx.currentTime;
+            // Warm rising Cmaj9 chime on Focus End; peaceful descending G5->D5->C5 bell on Break End
+            const notes = kind === 'break_end'
+                ? [783.99, 587.33, 523.25]
+                : [523.25, 659.25, 783.99, 987.77];
+
+            notes.forEach((freq, idx) => {
+                const start = now + idx * 0.24;
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const filter = audioCtx.createBiquadFilter();
+
+                osc1.type = 'sine';
+                osc2.type = 'triangle';
+                osc1.frequency.setValueAtTime(freq, start);
+                osc2.frequency.setValueAtTime(freq * 2, start);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1650, start);
+
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.linearRampToValueAtTime(0.14, start + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.0008, start + 2.1);
+
+                const subGain = audioCtx.createGain();
+                subGain.gain.value = 0.16;
+
+                osc1.connect(filter);
+                osc2.connect(subGain);
+                subGain.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc1.start(start);
+                osc2.start(start);
+                osc1.stop(start + 2.2);
+                osc2.stop(start + 2.2);
+            });
+        } catch (e) {}
+    };
+
     SB.setSoundLayer = function (key, vol0to100) {
         if (!SB.State.ambientSounds) SB.State.ambientSounds = { rain: 0, brown: 0, crackle: 0, ocean: 0 };
         SB.State.ambientSounds[key] = vol0to100;
@@ -87,36 +147,102 @@
 
     function formatPomo(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
     SB.togglePomodoro = function () { pomo.running = !pomo.running; SB.renderPomodoroStage(); };
+    SB.cyclePomodoroLayout = function (d = 1) {
+        if (SB.State.navigation && SB.State.navigation.layoutLocked) return;
+        if (!SB.State.pomodoro) SB.State.pomodoro = { layoutIndex: 0 };
+        const len = SB.POMODORO_LAYOUTS.length;
+        SB.State.pomodoro.layoutIndex = ((SB.State.pomodoro.layoutIndex || 0) + d + len) % len;
+        SB.haptic();
+        SB.renderPomodoroStage();
+        SB.saveState();
+    };
+
     SB.renderPomodoroStage = function () {
         const stage = document.getElementById('pomodoro-stage'); if (!stage) return;
+        if (!SB.State.pomodoro) SB.State.pomodoro = { layoutIndex: 0 };
         const amb = SB.State.ambientSounds || { rain: 0, brown: 0, crackle: 0, ocean: 0 };
-        stage.innerHTML = `
-            <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:11px;letter-spacing:0.18em;color:var(--accent-primary);">POMODORO // ${pomo.phase}</span>
-            </div>
-            <div class="pomo-preset-row">${SB.POMO_PRESETS.map((p, i) => `<button class="sp-chip ${pomo.presetIdx === i ? 'active' : ''}" data-pp="${i}">${p.label}</button>`).join('')}</div>
-            <div style="text-align:center;">
-                <div id="pomo-digits" class="clock-digits" style="font-size:clamp(46px,9vw,78px);">${formatPomo(pomo.remainingSec)}</div>
-                <div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
-                    <button class="lux-btn lux-btn-accent" id="pomo-pp">${pomo.running ? 'Pause' : 'Start'}</button>
-                    <button class="lux-btn" id="pomo-rst">Reset</button>
-                    <button class="lux-btn" id="pomo-swp">${pomo.phase === 'FOCUS' ? 'Break' : 'Focus'}</button>
-                </div>
-            </div>
-            <div class="control-group" style="width:100%;margin-bottom:0;">
-                <div style="font-size:10.5px;letter-spacing:0.14em;color:var(--accent-ice);margin-bottom:8px;">AMBIENT SOUND MIXER</div>
-                ${[['rain', 'Rain'], ['brown', 'Brown Noise'], ['crackle', 'Vinyl Crackle'], ['ocean', 'Ocean Waves']].map(([k, lbl]) => `
-                <div class="control-row" style="margin-bottom:7px;"><span>${lbl}</span><input type="range" min="0" max="100" value="${amb[k] || 0}" data-amb="${k}" style="width:130px;"/></div>`).join('')}
-            </div>`;
+        const pr = SB.POMO_PRESETS[pomo.presetIdx] || SB.POMO_PRESETS[0];
+        const totalSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60;
+        const pct = totalSec > 0 ? Math.max(0, Math.min(1, 1 - (pomo.remainingSec / totalSec))) : 0;
+        const lIdx = (SB.State.pomodoro.layoutIndex || 0) % SB.POMODORO_LAYOUTS.length;
+        const lid = SB.POMODORO_LAYOUTS[lIdx].id;
+        const locked = SB.State.navigation && SB.State.navigation.layoutLocked;
+
+        const cornerBtn = locked ? '' : `<button class="layout-corner-btn" id="pomo-next-l" title="Switch Focus Layout">${SB.SVG.layout}<span>${lIdx + 1}/${SB.POMODORO_LAYOUTS.length}</span></button>`;
+        const presetsRow = `<div class="pomo-preset-row">${SB.POMO_PRESETS.map((p, i) => `<button class="sp-chip ${pomo.presetIdx === i ? 'active' : ''}" data-pp="${i}">${p.label}</button>`).join('')}</div>`;
+        const ctrlRow = `<div class="pomo-ctrl-row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="lux-btn lux-btn-accent" id="pomo-pp">${pomo.running ? 'Pause' : 'Start'}</button><button class="lux-btn" id="pomo-rst">Reset</button><button class="lux-btn" id="pomo-swp">${pomo.phase === 'FOCUS' ? 'Break' : 'Focus'}</button></div>`;
+        const mixerCard = `<div class="control-group pomo-mixer-box" style="width:100%;margin-bottom:0;padding:12px 14px;"><div style="font-size:10px;letter-spacing:0.14em;color:var(--accent-ice);margin-bottom:6px;">AMBIENT SOUND MIXER</div>${[['rain', 'Rain'], ['brown', 'Brown Noise'], ['crackle', 'Vinyl Crackle'], ['ocean', 'Ocean Waves']].map(([k, lbl]) => `<div class="control-row" style="margin-bottom:6px;font-size:12px;"><span>${lbl}</span><input type="range" min="0" max="100" value="${amb[k] || 0}" data-amb="${k}" style="width:120px;"/></div>`).join('')}</div>`;
+
+        let coreHtml = '';
+        if (lid === 'FLIP_FOCUS_DESK') {
+            const [pm, ps] = formatPomo(pomo.remainingSec).split(':');
+            coreHtml = `
+                <div class="pomo-hero-wrap" style="text-align:center;">
+                    <div style="font-size:10.5px;letter-spacing:0.18em;color:${pomo.phase === 'FOCUS' ? 'var(--accent-primary)' : '#A8E6CF'};margin-bottom:8px;">${pomo.phase} SESSION</div>
+                    <div class="flip-row">
+                        <div class="flip-card pomo-flip-card"><div id="pomo-mm" class="clock-digits pomo-digits-flip">${pm}</div></div>
+                        <div class="flip-card pomo-flip-card"><div id="pomo-ss" class="clock-digits pomo-digits-flip" style="color:${pomo.phase === 'FOCUS' ? 'var(--accent-primary)' : '#A8E6CF'};">${ps}</div></div>
+                    </div>
+                </div>`;
+        } else if (lid === 'DEEP_WORK_BEAM') {
+            const eta = new Date(Date.now() + pomo.remainingSec * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            coreHtml = `
+                <div class="pomo-hero-wrap" style="width:100%;text-align:center;">
+                    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-secondary);margin-bottom:4px;"><span>${pomo.phase}</span><span>Ends ${eta}</span></div>
+                    <div id="pomo-digits" class="clock-digits pomo-digits-lg">${formatPomo(pomo.remainingSec)}</div>
+                    <div class="progress-rail" style="height:8px;margin-top:10px;"><div id="pomo-beam-fill" class="progress-fill" style="width:${(pct * 100).toFixed(1)}%;"></div></div>
+                </div>`;
+        } else if (lid === 'ZEN_BREATHE_FOCUS') {
+            coreHtml = `
+                <div class="pomo-hero-wrap" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+                    <div class="pomo-zen-orb ${pomo.running ? 'breathing-art' : ''}">
+                        <div id="pomo-digits" class="clock-digits pomo-digits-md">${formatPomo(pomo.remainingSec)}</div>
+                        <span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-ice);">${pomo.phase}</span>
+                    </div>
+                </div>`;
+        } else {
+            const dash = (pct * 440).toFixed(1);
+            const dots = Array.from({ length: 4 }).map((_, i) => `<span style="width:7px;height:7px;border-radius:50%;background:${i < (pomo.sessionsDone % 4) ? 'var(--accent-primary)' : 'rgba(255,255,255,0.2)'};"></span>`).join('');
+            coreHtml = `
+                <div class="pomo-hero-wrap" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                    <div class="pomo-ring-box">
+                        <svg viewBox="0 0 160 160" style="position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);">
+                            <circle cx="80" cy="80" r="70" stroke="rgba(255,255,255,0.1)" stroke-width="6" fill="none"/>
+                            <circle id="pomo-ring-arc" cx="80" cy="80" r="70" stroke="${pomo.phase === 'FOCUS' ? 'var(--accent-primary)' : '#A8E6CF'}" stroke-width="6" fill="none" stroke-dasharray="${dash} 440" stroke-linecap="round"/>
+                        </svg>
+                        <div id="pomo-digits" class="clock-digits pomo-digits-md">${formatPomo(pomo.remainingSec)}</div>
+                        <span style="font-size:9.5px;letter-spacing:0.16em;color:var(--color-secondary);">${pomo.phase}</span>
+                    </div>
+                    <div class="pomo-dots-row" style="display:flex;gap:6px;align-items:center;">${dots}</div>
+                </div>`;
+        }
+
+        stage.innerHTML = `${cornerBtn}<div class="pomo-top-label" style="width:100%;text-align:right;font-size:10.5px;letter-spacing:0.16em;color:var(--accent-primary);">${SB.POMODORO_LAYOUTS[lIdx].name.toUpperCase()}</div>${presetsRow}${coreHtml}${ctrlRow}${mixerCard}`;
+
+        const nl = document.getElementById('pomo-next-l');
+        if (nl) nl.onclick = (e) => { e.stopPropagation(); SB.cyclePomodoroLayout(1); };
         stage.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => {
             pomo.presetIdx = parseInt(b.dataset.pp, 10); pomo.running = false; pomo.phase = 'FOCUS';
             pomo.remainingSec = SB.POMO_PRESETS[pomo.presetIdx].focusMin * 60; SB.haptic(); SB.renderPomodoroStage();
         });
         document.getElementById('pomo-pp').onclick = () => { SB.haptic(); SB.togglePomodoro(); };
-        document.getElementById('pomo-rst').onclick = () => { pomo.running = false; const pr = SB.POMO_PRESETS[pomo.presetIdx]; pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60; SB.haptic(); SB.renderPomodoroStage(); };
-        document.getElementById('pomo-swp').onclick = () => { pomo.running = false; pomo.phase = pomo.phase === 'FOCUS' ? 'BREAK' : 'FOCUS'; const pr = SB.POMO_PRESETS[pomo.presetIdx]; pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60; SB.haptic(); SB.renderPomodoroStage(); };
+        document.getElementById('pomo-rst').onclick = () => { pomo.running = false; pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60; SB.haptic(); SB.renderPomodoroStage(); };
+        document.getElementById('pomo-swp').onclick = () => { pomo.running = false; pomo.phase = pomo.phase === 'FOCUS' ? 'BREAK' : 'FOCUS'; pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60; SB.haptic(); SB.renderPomodoroStage(); };
         stage.querySelectorAll('[data-amb]').forEach(sl => sl.oninput = (e) => { SB.setSoundLayer(sl.dataset.amb, parseInt(e.target.value, 10)); SB.saveState(); });
     };
+
+    function patchPomodoroLive() {
+        const str = formatPomo(pomo.remainingSec);
+        const pd = document.getElementById('pomo-digits'); if (pd) pd.textContent = str;
+        const [pm, ps] = str.split(':');
+        const mm = document.getElementById('pomo-mm'); if (mm) mm.textContent = pm;
+        const ss = document.getElementById('pomo-ss'); if (ss) ss.textContent = ps;
+        const pr = SB.POMO_PRESETS[pomo.presetIdx] || SB.POMO_PRESETS[0];
+        const totalSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60;
+        const pct = totalSec > 0 ? Math.max(0, Math.min(1, 1 - (pomo.remainingSec / totalSec))) : 0;
+        const arc = document.getElementById('pomo-ring-arc'); if (arc) arc.setAttribute('stroke-dasharray', (pct * 440).toFixed(1) + ' 440');
+        const beam = document.getElementById('pomo-beam-fill'); if (beam) beam.style.width = (pct * 100).toFixed(1) + '%';
+    }
 
     function applyIslandClasses() {
         const el = document.getElementById('dynamic-island'), cam = document.getElementById('camera-wake-zone');
@@ -154,7 +280,7 @@
     function batterySparklineSVG() {
         const pts = SB.BatteryHistory.slice(-14); if (pts.length < 2) return '';
         const max = Math.max(5, ...pts);
-        return '<svg viewBox="0 0 60 18" width="52" height="14" style="stroke:#4ADE80;fill:none;stroke-width:1.6;"><polyline points="' + pts.map((v, i) => (i / (pts.length - 1) * 58).toFixed(1) + ',' + (16 - (v / max) * 14).toFixed(1)).join(' ') + '"/></svg>';
+        return '<svg viewBox="0 0 60 18" width="48" height="14" style="stroke:#4ADE80;fill:none;stroke-width:1.6;"><polyline points="' + pts.map((v, i) => (i / (pts.length - 1) * 58).toFixed(1) + ',' + (16 - (v / max) * 14).toFixed(1)).join(' ') + '"/></svg>';
     }
 
     function getNextTimetableText() {
@@ -170,21 +296,9 @@
         const p = SB.Playback, b = SB.BatteryInfo;
         const pf = document.getElementById('di-prog-fill'); if (pf) pf.style.width = (p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0).toFixed(1) + '%';
         const pl = document.getElementById('di-pomo-lbl'); if (pl) pl.textContent = formatPomo(pomo.remainingSec) + (pomo.running ? ' Pause' : ' Focus');
-        const bl = document.getElementById('di-batt-lbl'); if (bl) bl.textContent = b.percentage + '% · ' + b.tempC + 'C' + (b.watts > 0 ? ' · ' + b.watts + 'W' : '');
-        const rt = document.getElementById('di-compact-right'); if (rt) rt.textContent = pomo.running ? formatPomo(pomo.remainingSec) : (sleepTimer.active ? Math.ceil(sleepTimer.remainingSec / 60) + 'm' : (SB.WeatherData.tempC !== null ? Math.round(SB.WeatherData.tempC) + 'C' : b.percentage + '%'));
-    }
-
-    function initScratchpad() {
-        const cv = document.getElementById('di-sketch-cv'); if (!cv) return;
-        const ctx = cv.getContext('2d');
-        ctx.strokeStyle = '#E8DCFF'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-        let drawing = false;
-        const pos = (e) => { const r = cv.getBoundingClientRect(); const t = (e.touches && e.touches[0]) || e; return { x: (t.clientX - r.left) * (cv.width / r.width), y: (t.clientY - r.top) * (cv.height / r.height) }; };
-        const start = (e) => { e.stopPropagation(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
-        const move = (e) => { if (!drawing) return; e.preventDefault(); e.stopPropagation(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
-        const end = () => { drawing = false; };
-        cv.addEventListener('pointerdown', start); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-        document.getElementById('di-sk-clr').onclick = () => ctx.clearRect(0, 0, cv.width, cv.height);
+        const bl = document.getElementById('di-batt-lbl'); if (bl) bl.textContent = b.percentage + '% · ' + b.tempC + '°C' + (b.watts > 0 ? ' · ' + b.watts + 'W' : '');
+        const rt = document.getElementById('di-compact-right'); if (rt) rt.textContent = pomo.running ? formatPomo(pomo.remainingSec) : (sleepTimer.active ? Math.ceil(sleepTimer.remainingSec / 60) + 'm' : (SB.WeatherData.tempC !== null ? Math.round(SB.WeatherData.tempC) + '°' : b.percentage + '%'));
+        const pb = document.getElementById('di-split-pomo'); if (pb) pb.textContent = formatPomo(pomo.remainingSec);
     }
 
     SB.renderDynamicIsland = function (force) {
@@ -192,9 +306,10 @@
         applyIslandClasses();
         el.classList.toggle('island-hidden', !islandVisible);
         el.classList.toggle('island-expanded', islandExpanded);
+        el.classList.toggle('di-playing-aura', !!SB.Playback.isPlaying);
         if (!islandVisible) return;
 
-        const modeKey = islandExpanded ? ('exp:' + islandTab) : 'compact';
+        const modeKey = islandExpanded ? ('exp:' + islandTab) : ('compact:' + (pomo.running ? 'split' : 'single'));
         if (!force && lastRenderedIslandMode === modeKey) { patchIslandLiveValues(); return; }
         lastRenderedIslandMode = modeKey;
 
@@ -203,17 +318,27 @@
 
         if (!islandExpanded) {
             const shieldOn = !!(SB.State.island && SB.State.island.focusShield);
+            const splitBubble = pomo.running
+                ? `<div class="di-detached-bubble" title="Focus Active"><span id="di-split-pomo">${formatPomo(pomo.remainingSec)}</span></div>`
+                : (b.isCharging ? `<div class="di-detached-bubble di-charge-bubble">${I.bolt}<span>${b.watts > 0 ? b.watts + 'W' : b.percentage + '%'}</span></div>` : '');
+
             el.innerHTML = `
-                <div class="di-compact-row">
-                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                        <img src="${p.artworkUrl || 'standby_logo.png'}" style="width:28px;height:28px;border-radius:8px;object-fit:cover;"/>
-                        <span style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">${SB.escapeHtml(p.title)}</span>
+                <div class="di-capsule-shell">
+                    <div class="di-compact-row">
+                        <div class="di-left-cluster">
+                            <img src="${p.artworkUrl || 'standby_logo.png'}" class="di-mini-art ${p.isPlaying ? 'di-art-pulse' : ''}"/>
+                            <div class="di-mini-text">
+                                <span class="di-mini-title">${SB.escapeHtml(p.title)}</span>
+                                <span class="di-mini-sub">${SB.escapeHtml(p.artist || (w.tempC !== null ? Math.round(w.tempC) + '°C · ' + w.desc : 'StandBy'))}</span>
+                            </div>
+                        </div>
+                        <div class="di-right-cluster">
+                            ${shieldOn ? '<span style="color:#C7A7FF;display:inline-flex;width:14px;height:14px;">' + I.shield + '</span>' : ''}
+                            <span id="di-compact-right" class="di-stat-pill">${pomo.running ? formatPomo(pomo.remainingSec) : (w.tempC !== null ? Math.round(w.tempC) + '°' : b.percentage + '%')}</span>
+                            <div class="eq-bars ${p.isPlaying ? 'playing' : ''}" style="height:14px;"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
+                        </div>
                     </div>
-                    <div style="display:flex;align-items:center;gap:9px;flex-shrink:0;">
-                        ${shieldOn ? '<span style="color:#C7A7FF;display:inline-flex;width:14px;height:14px;">' + I.shield + '</span>' : ''}
-                        <span id="di-compact-right" style="font-size:11px;color:#A8D8FF;">${pomo.running ? formatPomo(pomo.remainingSec) : (w.tempC !== null ? Math.round(w.tempC) + 'C' : b.percentage + '%')}</span>
-                        <div class="eq-bars ${p.isPlaying ? 'playing' : ''}" style="height:12px;"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-                    </div>
+                    ${splitBubble}
                 </div>`;
             el.onclick = (e) => { e.stopPropagation(); islandExpanded = true; clearTimeout(islandHideTimer); SB.haptic(); SB.renderDynamicIsland(true); };
             return;
@@ -221,38 +346,37 @@
 
         const rainOn = !!(SB.State.ambientSounds && SB.State.ambientSounds.rain > 0);
         const shieldOn = !!(SB.State.island && SB.State.island.focusShield);
-        const tabRow = '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px;"><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-            [['main','Live'], ['vault','Vault ('+SB.FocusVault.length+')'], ['sketch','Sketch'], ['calc','Calc']].map(([k, lbl]) => '<button class="di-chip btn ' + (islandTab === k ? 'active' : '') + '" data-ditab="' + k + '">' + lbl + '</button>').join('') +
-            '</div><button class="lux-icon-btn" id="di-close" style="width:28px;height:28px;">' + I.x + '</button></div>';
+        const tabRow = '<div class="di-tab-bar"><div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            [['main', 'Live'], ['vault', 'Vault (' + SB.FocusVault.length + ')'], ['calc', 'Calc']].map(([k, lbl]) => '<button class="di-chip btn ' + (islandTab === k ? 'active' : '') + '" data-ditab="' + k + '">' + lbl + '</button>').join('') +
+            '</div><button class="lux-icon-btn" id="di-close" style="width:30px;height:30px;">' + I.x + '</button></div>';
 
         let bodyHtml = '';
         if (islandTab === 'vault') {
-            bodyHtml = '<div class="control-row" style="margin-bottom:10px;"><span>Focus Shield (hold alerts silently)</span><button class="di-chip btn ' + (shieldOn ? 'active' : '') + '" id="di-shield-tog">' + I.shield + '<span>' + (shieldOn ? 'Shield On' : 'Shield Off') + '</span></button></div>' +
-                (SB.FocusVault.length ? SB.FocusVault.slice(0, 5).map(n => '<div style="padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.04);margin-bottom:6px;font-size:11.5px;"><strong>' + SB.escapeHtml(n.appName) + '</strong>: ' + SB.escapeHtml(n.title) + '</div>').join('') + '<button class="di-chip btn" id="di-vault-clr">Clear Vault</button>' : '<div style="font-size:12px;color:#8F95A6;padding:12px 4px;">No held notifications in vault.</div>');
-        } else if (islandTab === 'sketch') {
-            bodyHtml = '<canvas id="di-sketch-cv" width="460" height="160" style="width:100%;height:150px;background:#060608;border:1px solid rgba(255,255,255,0.12);border-radius:16px;touch-action:none;"></canvas><div style="display:flex;justify-content:flex-end;margin-top:8px;"><button class="di-chip btn" id="di-sk-clr">Clear Sketch</button></div>';
+            bodyHtml = '<div class="control-row" style="margin-bottom:10px;color:#F5F6FA;"><span>Focus Shield (hold alerts silently)</span><button class="di-chip btn ' + (shieldOn ? 'active' : '') + '" id="di-shield-tog">' + I.shield + '<span>' + (shieldOn ? 'Shield On' : 'Shield Off') + '</span></button></div>' +
+                (SB.FocusVault.length ? SB.FocusVault.slice(0, 6).map(n => '<div class="di-vault-row"><strong>' + SB.escapeHtml(n.appName) + '</strong><span>' + SB.escapeHtml(n.title) + '</span></div>').join('') + '<button class="di-chip btn" id="di-vault-clr">Clear Vault</button>' : '<div style="font-size:12.5px;color:#9EA4B8;padding:12px 4px;">No held notifications in vault.</div>');
         } else if (islandTab === 'calc') {
-            const keys = ['7','8','9','/','4','5','6','*','1','2','3','-','C','0','.','+','='];
-            bodyHtml = '<div id="di-calc-disp" style="padding:10px 14px;border-radius:12px;background:#060608;border:1px solid rgba(255,255,255,0.1);font-family:\'JetBrains Mono\',monospace;font-size:18px;text-align:right;margin-bottom:8px;">' + SB.escapeHtml(calcExpr) + '</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">' + keys.map(k => '<button class="di-chip btn" style="justify-content:center;padding:8px;' + (k==='='?'grid-column:span 4;background:rgba(199,167,255,0.25);':'') + '" data-ck="' + k + '">' + k + '</button>').join('') + '</div>';
+            const keys = ['7', '8', '9', '/', '4', '5', '6', '*', '1', '2', '3', '-', 'C', '0', '.', '+', '='];
+            bodyHtml = '<div id="di-calc-disp" class="di-calc-screen">' + SB.escapeHtml(calcExpr) + '</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">' + keys.map(k => '<button class="di-chip btn" style="justify-content:center;padding:9px;' + (k === '=' ? 'grid-column:span 4;background:rgba(199,167,255,0.28);' : '') + '" data-ck="' + k + '">' + k + '</button>').join('') + '</div>';
         } else {
             const sticky = (SB.State.desk && SB.State.desk.stickyNote) || '';
-            const cards = (SB.State.desk && SB.State.desk.flashcards) || [];
-            const activeCard = cards.length ? cards[cardIdx % cards.length] : null;
             const nextEvt = getNextTimetableText();
             bodyHtml = `
                 <div class="di-hero-strip">
-                    <img src="${p.artworkUrl || 'standby_logo.png'}" style="width:48px;height:48px;border-radius:12px;object-fit:cover;"/>
-                    <div style="flex:1;min-width:0;"><div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.title)}</div><div style="font-size:11px;color:#9EA3B2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.artist)}</div></div>
-                    <div style="display:flex;gap:6px;">
-                        <button class="lux-icon-btn" id="di-prev" style="width:30px;height:30px;">${I.prev}</button>
-                        <button class="lux-icon-btn active-state" id="di-pp" style="width:36px;height:36px;">${p.isPlaying ? I.pause : I.play}</button>
-                        <button class="lux-icon-btn" id="di-next" style="width:30px;height:30px;">${I.next}</button>
+                    <img src="${p.artworkUrl || 'standby_logo.png'}" style="width:52px;height:52px;border-radius:14px;object-fit:cover;flex-shrink:0;"/>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.title)}</div>
+                        <div style="font-size:11.5px;color:#B2B8C8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(p.artist)}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-shrink:0;">
+                        <button class="lux-icon-btn" id="di-prev" style="width:32px;height:32px;">${I.prev}</button>
+                        <button class="lux-icon-btn active-state" id="di-pp" style="width:38px;height:38px;">${p.isPlaying ? I.pause : I.play}</button>
+                        <button class="lux-icon-btn" id="di-next" style="width:32px;height:32px;">${I.next}</button>
                     </div>
                 </div>
-                <div class="progress-rail" style="height:4px;margin:8px 0 4px;"><div class="progress-fill" id="di-prog-fill" style="width:${pct.toFixed(1)}%;"></div></div>
+                <div class="progress-rail" id="di-seek-rail" style="height:5px;margin:10px 0 4px;cursor:pointer;"><div class="progress-fill" id="di-prog-fill" style="width:${pct.toFixed(1)}%;"></div></div>
                 <div class="di-chip-row">
-                    ${w.tempC !== null ? '<span class="di-chip">' + I.cloud + '<span>' + Math.round(w.tempC) + 'C ' + SB.escapeHtml(w.desc) + (w.aqi ? ' · AQI ' + w.aqi : '') + '</span></span>' : ''}
-                    <span class="di-chip">${I.bolt}<span id="di-batt-lbl">${b.percentage}% · ${b.tempC}C${b.watts > 0 ? ' · ' + b.watts + 'W' : ''}</span>${batterySparklineSVG()}</span>
+                    ${w.tempC !== null ? '<span class="di-chip">' + I.cloud + '<span>' + Math.round(w.tempC) + '°C ' + SB.escapeHtml(w.desc) + (w.aqi ? ' · AQI ' + w.aqi : '') + '</span></span>' : ''}
+                    <span class="di-chip">${I.bolt}<span id="di-batt-lbl">${b.percentage}% · ${b.tempC}°C${b.watts > 0 ? ' · ' + b.watts + 'W' : ''}</span>${batterySparklineSVG()}</span>
                     ${nextEvt ? '<span class="di-chip">' + I.cal + '<span>' + SB.escapeHtml(nextEvt) + '</span></span>' : ''}
                 </div>
                 <div class="di-chip-row">
@@ -261,8 +385,7 @@
                     <button class="di-chip btn ${rainOn ? 'active' : ''}" id="di-rain">${I.drop}<span>Rain ${rainOn ? 'On' : 'Off'}</span></button>
                     <button class="di-chip btn ${shieldOn ? 'active' : ''}" id="di-shield-q">${I.shield}<span>${shieldOn ? 'Shield On' : 'Shield'}</span></button>
                 </div>
-                ${sticky ? '<div style="margin-top:8px;padding:7px 11px;border-radius:12px;background:#171820;font-size:11.5px;color:#E8D3A6;display:flex;align-items:center;gap:7px;">' + I.note + '<span>' + SB.escapeHtml(sticky) + '</span></div>' : ''}
-                ${activeCard ? '<div id="di-card" style="margin-top:7px;padding:7px 11px;border-radius:12px;background:#141722;font-size:11.5px;color:#A8D8FF;cursor:pointer;">' + (cardFlip ? 'A: ' + SB.escapeHtml(activeCard.a) : 'Q: ' + SB.escapeHtml(activeCard.q)) + ' <span style="opacity:0.5;">(tap to flip)</span></div>' : ''}`;
+                ${sticky ? '<div class="di-sticky-card">' + I.note + '<span style="flex:1;color:#FFF4D6;">' + SB.escapeHtml(sticky) + '</span><button class="lux-icon-btn" id="di-clr-sticky" style="width:22px;height:22px;border:none;background:rgba(255,255,255,0.08);">' + I.x + '</button></div>' : ''}`;
         }
 
         el.innerHTML = tabRow + bodyHtml;
@@ -270,8 +393,7 @@
         document.getElementById('di-close').onclick = () => SB.hideDynamicIsland();
         el.querySelectorAll('[data-ditab]').forEach(b => b.onclick = () => { islandTab = b.dataset.ditab; SB.haptic('LIGHT'); SB.renderDynamicIsland(true); });
 
-        if (islandTab === 'sketch') initScratchpad();
-        else if (islandTab === 'calc') {
+        if (islandTab === 'calc') {
             el.querySelectorAll('[data-ck]').forEach(btn => btn.onclick = () => {
                 const k = btn.dataset.ck;
                 if (k === 'C') calcExpr = '0';
@@ -306,9 +428,125 @@
                 SB.saveState(); SB.showToast(SB.State.island.focusShield ? 'Focus Shield On' : 'Focus Shield Off');
                 SB.renderDynamicIsland(true);
             };
-            const fc = document.getElementById('di-card');
-            if (fc) fc.onclick = () => { cardFlip = !cardFlip; SB.renderDynamicIsland(true); };
+            const rail = document.getElementById('di-seek-rail');
+            if (rail) rail.onclick = (e) => {
+                const rect = rail.getBoundingClientRect();
+                const pos = Math.floor(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * SB.Playback.durationMs);
+                SB.Playback.progressMs = pos; SB.spotifySeek(pos); patchIslandLiveValues(); SB.haptic();
+            };
+            const clrSticky = document.getElementById('di-clr-sticky');
+            if (clrSticky) clrSticky.onclick = () => { SB.State.desk.stickyNote = ''; SB.saveState(); SB.renderDynamicIsland(true); };
         }
+    };
+
+    // Offline ISO-18004 QR Code SVG Generator (Versions 2-L / 3-L / 4-L)
+    SB.generateQrSvg = function (text) {
+        try {
+            const bytes = Array.from(new TextEncoder().encode(String(text || '')));
+            const vers = [
+                { v: 2, sz: 25, data: 34, ec: 10, align: [18] },
+                { v: 3, sz: 29, data: 55, ec: 15, align: [22] },
+                { v: 4, sz: 33, data: 80, ec: 20, align: [26] }
+            ];
+            const cfg = vers.find(x => bytes.length + 2 <= x.data);
+            if (!cfg) return '';
+            const n = cfg.sz;
+            const mod = Array.from({ length: n }, () => new Array(n).fill(null));
+            const res = Array.from({ length: n }, () => new Array(n).fill(false));
+
+            const putFinder = (r0, c0) => {
+                for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+                    const r = r0 + dr, c = c0 + dc;
+                    if (r < 0 || r >= n || c < 0 || c >= n) continue;
+                    res[r][c] = true;
+                    const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                    const dark = inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+                    mod[r][c] = dark ? 1 : 0;
+                }
+            };
+            putFinder(0, 0); putFinder(0, n - 7); putFinder(n - 7, 0);
+            for (const a of cfg.align) {
+                for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+                    res[a + dr][a + dc] = true;
+                    mod[a + dr][a + dc] = (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0)) ? 1 : 0;
+                }
+            }
+            for (let i = 8; i < n - 8; i++) {
+                res[6][i] = res[i][6] = true;
+                mod[6][i] = mod[i][6] = (i % 2 === 0) ? 1 : 0;
+            }
+            res[n - 8][8] = true; mod[n - 8][8] = 1;
+            for (let i = 0; i <= 8; i++) {
+                if (i !== 6) { res[8][i] = true; res[i][8] = true; }
+                if (i < 8) { res[8][n - 1 - i] = true; res[n - 1 - i][8] = true; }
+            }
+
+            const bits = [];
+            const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+            pushBits(4, 4); pushBits(bytes.length, 8);
+            bytes.forEach(b => pushBits(b, 8));
+            pushBits(0, Math.min(4, cfg.data * 8 - bits.length));
+            while (bits.length % 8) bits.push(0);
+            const dataBytes = [];
+            for (let i = 0; i < bits.length; i += 8) {
+                let v = 0; for (let k = 0; k < 8; k++) v = (v << 1) | bits[i + k]; dataBytes.push(v);
+            }
+            let pad = 0;
+            while (dataBytes.length < cfg.data) { dataBytes.push(pad % 2 === 0 ? 0xEC : 0x11); pad++; }
+
+            const EXP = new Array(256), LOG = new Array(256);
+            let x = 1;
+            for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
+            const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[(LOG[a] + LOG[b]) % 255];
+            let gp = [1];
+            for (let i = 0; i < cfg.ec; i++) {
+                const nxt = new Array(gp.length + 1).fill(0);
+                for (let j = 0; j < gp.length; j++) { nxt[j] ^= gp[j]; nxt[j + 1] ^= gfMul(gp[j], EXP[i]); }
+                gp = nxt;
+            }
+            const rem = dataBytes.concat(new Array(cfg.ec).fill(0));
+            for (let i = 0; i < cfg.data; i++) {
+                const factor = rem[i];
+                if (factor !== 0) for (let j = 0; j < gp.length; j++) rem[i + j] ^= gfMul(gp[j], factor);
+            }
+            const allBytes = dataBytes.concat(rem.slice(cfg.data));
+            const stream = [];
+            allBytes.forEach(b => { for (let k = 7; k >= 0; k--) stream.push((b >> k) & 1); });
+
+            let idx = 0, up = true;
+            for (let c = n - 1; c > 0; c -= 2) {
+                if (c === 6) c--;
+                for (let step = 0; step < n; step++) {
+                    const r = up ? (n - 1 - step) : step;
+                    for (let dc = 0; dc < 2; dc++) {
+                        const cc = c - dc;
+                        if (!res[r][cc]) {
+                            const bit = idx < stream.length ? stream[idx++] : 0;
+                            mod[r][cc] = bit ^ (((r + cc) % 2 === 0) ? 1 : 0);
+                        }
+                    }
+                }
+                up = !up;
+            }
+
+            // Format info: EC Level L (01), Mask 0 (000) -> BCH(15,5) ^ 0x5412
+            const fmtBase = 8;
+            let fd = fmtBase << 10;
+            for (let i = 4; i >= 0; i--) if ((fd >> (i + 10)) & 1) fd ^= (0x537 << i);
+            const fmt = ((fmtBase << 10) | fd) ^ 0x5412;
+            const fBit = i => (fmt >> i) & 1;
+            const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+            const c2 = [[n-1,8],[n-2,8],[n-3,8],[n-4,8],[n-5,8],[n-6,8],[n-7,8],[8,n-8],[8,n-7],[8,n-6],[8,n-5],[8,n-4],[8,n-3],[8,n-2],[8,n-1]];
+            for (let i = 0; i < 15; i++) {
+                const bit = fBit(14 - i);
+                mod[c1[i][0]][c1[i][1]] = bit;
+                mod[c2[i][0]][c2[i][1]] = bit;
+            }
+
+            let rects = '';
+            for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (mod[r][c] === 1) rects += `<rect x="${c + 2}" y="${r + 2}" width="1" height="1"/>`;
+            return `<svg viewBox="0 0 ${n + 4} ${n + 4}" style="width:128px;height:128px;background:#FFF;border-radius:14px;padding:4px;" shape-rendering="crispEdges"><g fill="#0A0B10">${rects}</g></svg>`;
+        } catch (e) { return ''; }
     };
 
     SB.refreshWeather = async function () {
@@ -376,6 +614,8 @@
         else if (p.includes('instagram')) col = 'rgba(225,48,108,0.75)';
         else if (p.includes('gmail') || p.includes('mail')) col = 'rgba(96,165,250,0.75)';
         else if (p.includes('dialer') || p.includes('telecom')) col = 'rgba(56,189,248,0.85)';
+        else if (p.includes('pomo_focus')) col = 'rgba(168,230,207,0.78)';
+        else if (p.includes('pomo_break')) col = 'rgba(168,216,255,0.78)';
         document.documentElement.style.setProperty('--edge-color', col);
         rim.classList.remove('edge-alert'); void rim.offsetWidth; rim.classList.add('edge-alert');
     };
@@ -383,15 +623,27 @@
     SB.syncSensorsNative = function () {
         const s = (SB.State.sensors) || {};
         if (window.AndroidBridge && window.AndroidBridge.configureSensors) {
-            window.AndroidBridge.configureSensors(!!s.airWave, !!s.deskTap, false, !!s.flipFaceDown);
+            window.AndroidBridge.configureSensors(!!s.airWave, !!s.deskTap, !!s.gyroParallax, !!s.flipFaceDown);
+        }
+        if (!s.gyroParallax) {
+            document.documentElement.style.setProperty('--tilt-x', '0px');
+            document.documentElement.style.setProperty('--tilt-y', '0px');
         }
     };
 
-    window.onNativeSensorEvent = function (type) {
-        if (type === 'AIR_WAVE') {
-            SB.handleMusicCommand('next'); SB.wakeDynamicIsland(4500); SB.showToast('Wave: Next Track');
+    window.onNativeSensorEvent = function (type, val) {
+        if (type === 'AIR_DOUBLE_WAVE' || type === 'AIR_WAVE') {
+            SB.handleMusicCommand('next'); SB.wakeDynamicIsland(4500); SB.showToast('Double Wave: Next Track');
+        } else if (type === 'AIR_HOLD_BACK') {
+            SB.handleMusicCommand('prev'); SB.wakeDynamicIsland(4500); SB.showToast('Wave Hold: Previous Track');
         } else if (type === 'DESK_TAP') {
-            SB.handleMusicCommand('playpause'); SB.wakeDynamicIsland(3800);
+            SB.handleMusicCommand('playpause'); SB.wakeDynamicIsland(3800); SB.showToast('Desk Tap: Play / Pause');
+        } else if (type === 'PARALLAX_XY') {
+            if (!(SB.State.sensors && SB.State.sensors.gyroParallax)) return;
+            const px = (Math.floor(val / 10000) / 500) - 1;
+            const py = ((val % 10000) / 500) - 1;
+            document.documentElement.style.setProperty('--tilt-x', (px * 10).toFixed(2) + 'px');
+            document.documentElement.style.setProperty('--tilt-y', (py * 8).toFixed(2) + 'px');
         } else if (type === 'FLIP_DOWN') {
             flipWasPlaying = !!(SB.Playback && SB.Playback.isPlaying);
             if (flipWasPlaying) SB.handleMusicCommand('pause');
@@ -404,25 +656,107 @@
         }
     };
 
+    function pushRemoteTelemetry() {
+        if (!(SB.State.webRemote && SB.State.webRemote.enabled)) return;
+        if (!window.AndroidBridge || !window.AndroidBridge.pushWebRemoteState) return;
+        try {
+            const wsId = (SB.State.workspace && SB.State.workspace.layoutId) || 'ORIGINAL';
+            const wsObj = (SB.WORKSPACE_LAYOUTS || []).find(l => l.id === wsId);
+            const vol = window.AndroidBridge.getMediaVolumePercent ? window.AndroidBridge.getMediaVolumePercent() : 60;
+            window.AndroidBridge.pushWebRemoteState(JSON.stringify({
+                title: SB.Playback.title,
+                artist: SB.Playback.artist,
+                isPlaying: !!SB.Playback.isPlaying,
+                shuffle: !!SB.Playback.shuffle,
+                liked: !!SB.Playback.liked,
+                volume: vol,
+                battery: SB.BatteryInfo ? SB.BatteryInfo.percentage : 100,
+                charging: !!(SB.BatteryInfo && SB.BatteryInfo.isCharging),
+                workspace: wsObj ? wsObj.name : wsId,
+                pomoPhase: pomo.phase,
+                pomoTime: formatPomo(pomo.remainingSec),
+                aod: !!(SB.State.display && SB.State.display.aodMode),
+                rain: !!(SB.State.ambientSounds && SB.State.ambientSounds.rain > 0)
+            }));
+        } catch (e) {}
+    }
+
     window.onWebRemoteCommand = function (action, payload) {
-        if (action === 'playpause') SB.handleMusicCommand('playpause');
-        else if (action === 'next') SB.handleMusicCommand('next');
-        else if (action === 'prev') SB.handleMusicCommand('prev');
-        else if (action === 'pomo_toggle') { SB.switchNavigation('right', 3); SB.togglePomodoro(); }
-        else if (action === 'next_layout') {
+        if (action === 'playpause' || action === 'next' || action === 'prev' || action === 'shuffle' || action === 'repeat' || action === 'like') {
+            SB.handleMusicCommand(action);
+        } else if (action === 'lyrics') {
+            SB.State.music.showLyrics = !SB.State.music.showLyrics;
+            if (SB.State.music.showLyrics && SB.fetchSyncedLyrics) SB.fetchSyncedLyrics(SB.Playback.title, SB.Playback.artist);
+            SB.renderMusicPlayer(); SB.saveState();
+        } else if (action === 'volume') {
+            const pct = Math.max(0, Math.min(100, parseInt(payload, 10) || 0));
+            if (window.AndroidBridge && window.AndroidBridge.setMediaVolumePercent) window.AndroidBridge.setMediaVolumePercent(pct);
+            if (navigator.onLine && SB.State.spotify && SB.State.spotify.accessToken) SB.spotifyFetch(`/me/player/volume?volume_percent=${pct}`, { method: 'PUT' });
+        } else if (action === 'brightness') {
+            const pct = Math.max(5, Math.min(100, parseInt(payload, 10) || 70));
+            SB.State.display.brightness = pct / 100;
+            SB.applyVisualStyles(); SB.saveState();
+        } else if (action === 'nav') {
+            if (payload === 'music') SB.switchNavigation('left', 1);
+            else if (payload === 'spotify') SB.switchNavigation('left', 2);
+            else if (payload === 'clock') SB.switchNavigation('right', 1);
+            else if (payload === 'stopwatch') SB.switchNavigation('right', 2);
+            else if (payload === 'pomodoro') SB.switchNavigation('right', 3);
+            else if (payload === 'history') SB.switchNavigation('right', 4);
+        } else if (action === 'next_layout') {
             const cur = (SB.State.workspace && SB.State.workspace.layoutId) || 'ORIGINAL';
             const idx = (SB.WORKSPACE_LAYOUTS.findIndex(x => x.id === cur) + 1) % SB.WORKSPACE_LAYOUTS.length;
-            SB.setWorkspaceLayout(SB.WORKSPACE_LAYOUTS[idx].id);
+            const nextL = SB.WORKSPACE_LAYOUTS[idx];
+            if (SB.animateLayoutTransition) SB.animateLayoutTransition(() => SB.setWorkspaceLayout(nextL.id), nextL.name);
+            else SB.setWorkspaceLayout(nextL.id);
+        } else if (action === 'next_music_layout') {
+            if (SB.animateLayoutTransition) SB.animateLayoutTransition(() => SB.cycleMusicLayout(1));
+            else SB.cycleMusicLayout(1);
+        } else if (action === 'next_clock_layout') {
+            const nextFn = () => {
+                SB.State.clock.layoutIndex = (SB.State.clock.layoutIndex + 1) % SB.CLOCK_LAYOUTS.length;
+                if (SB.renderClockStage) SB.renderClockStage();
+                SB.saveState();
+            };
+            if (SB.animateLayoutTransition) SB.animateLayoutTransition(nextFn);
+            else nextFn();
+        } else if (action === 'pomo_toggle') {
+            SB.switchNavigation('right', 3); SB.togglePomodoro();
+        } else if (action === 'pomo_reset') {
+            pomo.running = false;
+            const pr = SB.POMO_PRESETS[pomo.presetIdx];
+            pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60;
+            SB.renderPomodoroStage();
+        } else if (action === 'sw_toggle') {
+            SB.switchNavigation('right', 2);
+            if (window.AndroidBridge && window.AndroidBridge.stopwatchAction) {
+                const st = JSON.parse(window.AndroidBridge.getStopwatchStatusJson() || '{}');
+                window.AndroidBridge.stopwatchAction(st.running ? 'PAUSE' : (st.elapsedMs > 0 ? 'RESUME' : 'START'));
+                if (SB.renderStopwatchStage) SB.renderStopwatchStage(true);
+            }
+        } else if (action === 'sw_lap') {
+            if (window.AndroidBridge && window.AndroidBridge.stopwatchAction) {
+                window.AndroidBridge.stopwatchAction('LAP');
+                if (SB.renderStopwatchStage) SB.renderStopwatchStage(true);
+            }
+        } else if (action === 'toggle_aod') {
+            SB.State.display.aodMode = !SB.State.display.aodMode;
+            SB.applyVisualStyles(); SB.saveState();
+        } else if (action === 'toggle_rain') {
+            const on = !!(SB.State.ambientSounds && SB.State.ambientSounds.rain > 0);
+            SB.setSoundLayer('rain', on ? 0 : 65);
+            SB.saveState(); SB.renderPomodoroStage();
+        } else if (action === 'wake_island') {
+            SB.wakeDynamicIsland(7000);
         } else if (action === 'sticky') {
-            if (!SB.State.desk) SB.State.desk = { timetable: [], flashcards: [], stickyNote: '' };
-            SB.State.desk.stickyNote = payload; SB.saveState();
-            islandTab = 'main'; SB.wakeDynamicIsland(8000); SB.showToast('Note received');
-        } else if (action === 'flashcard') {
-            const [q, a] = String(payload || '').split('::');
-            if (!SB.State.desk) SB.State.desk = { timetable: [], flashcards: [], stickyNote: '' };
-            if (q) SB.State.desk.flashcards.push({ q: q.trim(), a: (a || '').trim() });
-            SB.saveState(); SB.showToast('Flashcard added');
+            if (!SB.State.desk) SB.State.desk = { timetable: [], stickyNote: '' };
+            SB.State.desk.stickyNote = String(payload || '').trim();
+            SB.saveState();
+            islandTab = 'main';
+            SB.wakeDynamicIsland(8000);
+            SB.showToast(SB.State.desk.stickyNote ? 'Sticky Note pinned' : 'Sticky Note cleared');
         }
+        setTimeout(pushRemoteTelemetry, 120);
     };
 
     let lastChargeChimePct = -1, lastAlarmKey = '';
@@ -431,15 +765,24 @@
             pomo.remainingSec--;
             if (pomo.remainingSec <= 0) {
                 const pr = SB.POMO_PRESETS[pomo.presetIdx];
-                if (pomo.phase === 'FOCUS') {
-                    SB.showToast('Focus session complete!');
-                } else SB.showToast('Break session complete!');
-                pomo.phase = pomo.phase === 'FOCUS' ? 'BREAK' : 'FOCUS';
+                const wasFocus = pomo.phase === 'FOCUS';
+                if (wasFocus) {
+                    pomo.sessionsDone++;
+                    SB.showToast('Focus session complete! Time for a break');
+                    SB.playCalmChime('focus_end');
+                    SB.flashEdgeNotification('pomo_focus');
+                } else {
+                    SB.showToast('Break complete! Ready to focus');
+                    SB.playCalmChime('break_end');
+                    SB.flashEdgeNotification('pomo_break');
+                }
+                pomo.phase = wasFocus ? 'BREAK' : 'FOCUS';
                 pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60;
-                if (window.AndroidBridge && window.AndroidBridge.playChimeTone) window.AndroidBridge.playChimeTone();
+                SB.renderPomodoroStage();
                 SB.wakeDynamicIsland(7000);
+            } else {
+                patchPomodoroLive();
             }
-            const pd = document.getElementById('pomo-digits'); if (pd) pd.textContent = formatPomo(pomo.remainingSec);
         }
 
         if (sleepTimer.active) {
@@ -465,7 +808,7 @@
             const key = now.toDateString() + ':' + al.time;
             if (diff === 0 && lastAlarmKey !== key) {
                 lastAlarmKey = key;
-                if (window.AndroidBridge && window.AndroidBridge.playChimeTone) window.AndroidBridge.playChimeTone();
+                SB.playCalmChime('focus_end');
                 SB.handleMusicCommand('play');
                 SB.wakeDynamicIsland(12000); SB.showToast('Good Morning');
             }
@@ -483,7 +826,7 @@
                 const target = (SB.State.display && SB.State.display.chargeAlarmPct) || 0;
                 if (target > 0 && SB.BatteryInfo.isCharging && SB.BatteryInfo.percentage >= target && lastChargeChimePct !== target) {
                     lastChargeChimePct = target;
-                    if (window.AndroidBridge.playChimeTone) window.AndroidBridge.playChimeTone();
+                    SB.playCalmChime('focus_end');
                     SB.showToast('Battery reached ' + target + '%');
                     SB.wakeDynamicIsland(7000);
                 }
@@ -500,6 +843,25 @@
             camZone.addEventListener('click', wake);
             camZone.addEventListener('touchstart', wake, { passive: true });
         }
+
+        // Swipe Left/Right on Dynamic Island pill to skip/prev; Swipe Down to expand
+        const diEl = document.getElementById('dynamic-island');
+        if (diEl) {
+            let sx = 0, sy = 0;
+            diEl.addEventListener('touchstart', (e) => { if (e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+            diEl.addEventListener('touchend', (e) => {
+                if (!e.changedTouches[0] || islandExpanded) return;
+                const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+                if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+                    SB.haptic();
+                    SB.handleMusicCommand(dx < 0 ? 'next' : 'prev');
+                    SB.wakeDynamicIsland(4500);
+                } else if (dy > 42 && Math.abs(dy) > Math.abs(dx)) {
+                    islandExpanded = true; clearTimeout(islandHideTimer); SB.haptic(); SB.renderDynamicIsland(true);
+                }
+            }, { passive: true });
+        }
+
         document.addEventListener('click', () => {
             if (islandExpanded) { islandExpanded = false; SB.wakeDynamicIsland(3500); }
         });
@@ -528,6 +890,7 @@
         SB.refreshWeather();
         SB.updateBatteryTelemetry();
         setInterval(SB.tickDeskFeatures, 1000);
+        setInterval(pushRemoteTelemetry, 1500);
         setInterval(SB.refreshWeather, 900000);
     };
 })(window.SB = window.SB || {});
