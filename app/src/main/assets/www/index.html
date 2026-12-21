@@ -6,16 +6,32 @@
     <title>StandBy</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@300;400;600&family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;600&family=Manrope:wght@300;400;600;700&family=Outfit:wght@200;300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Sora:wght@200;300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Urbanist:wght@200;300;400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@300;400;600&family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;600&family=Manrope:wght@300;400;600;700&family=Outfit:wght@200;300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Sora:wght@200;300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Urbanist:wght@200;300;400;600;700&display=swap" rel="stylesheet">
-    </noscript>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=IBM+Plex+Mono:wght@300;400;600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;600&family=Manrope:wght@300;400;600;700&family=Outfit:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Sora:wght@300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Urbanist:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="mat-LIQUID_GLASS layout-ORIGINAL">
-    <!-- Boot Splash -->
+    <!-- Option 1: Liquid Time Awakening Boot Splash -->
     <div id="boot-splash">
-        <img src="standby_logo.png" alt="StandBy" class="splash-logo" />
+        <div class="boot-stage">
+            <div class="boot-shockwave"></div>
+            <svg class="boot-ring-svg" viewBox="0 0 180 180">
+                <defs>
+                    <linearGradient id="bootRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#60EFA0" />
+                        <stop offset="50%" stop-color="#A8D8FF" />
+                        <stop offset="100%" stop-color="#C7A7FF" />
+                    </linearGradient>
+                </defs>
+                <circle class="boot-ring-track" cx="90" cy="90" r="82" />
+                <circle class="boot-ring-draw" cx="90" cy="90" r="82" stroke="url(#bootRingGrad)" />
+            </svg>
+            <div class="boot-logo-wrap">
+                <img src="standby_logo.png" alt="StandBy" class="splash-logo" />
+                <div class="boot-hand-hour" id="boot-hand-hour"></div>
+                <div class="boot-hand-min" id="boot-hand-min"></div>
+                <div class="boot-hand-cap"></div>
+            </div>
+        </div>
         <div class="splash-wordmark">STANDBY</div>
     </div>
 
@@ -24,19 +40,23 @@
     <div id="texture-overlay"></div>
     <div id="time-atmosphere-overlay"></div>
     <div id="sunrise-overlay"></div>
+    <div id="aod-dim-overlay"></div>
 
-    <!-- Edge Lighting Rim & Full-Madness Matte Dynamic Island -->
+    <!-- Edge Lighting Rim & Redesigned Dynamic Island -->
     <div id="charging-rim" class="charging-rim-overlay"></div>
     <div id="camera-wake-zone" class="di-align-center" title="Touch near camera for Dynamic Island"></div>
-    <div id="dynamic-island" class="dynamic-island island-hidden di-finish-satin di-size-standard di-align-center"></div>
+    <div id="di-cluster" class="di-cluster di-align-center island-hidden">
+        <div id="dynamic-island" class="dynamic-island di-finish-satin di-size-standard"></div>
+        <div id="di-bubble" class="di-bubble hidden"></div>
+    </div>
     <div id="bottom-wake-zone"></div>
     <div id="standby-toast" class="standby-toast hidden"></div>
 
-    <!-- 4 Corner Zones -->
-    <div id="corner-tl" class="corner-zone top-left"></div>
-    <div id="corner-bl" class="corner-zone bottom-left"></div>
-    <div id="corner-tr" class="corner-zone top-right"></div>
-    <div id="corner-br" class="corner-zone bottom-right"></div>
+    <!-- 4 Corner Zones with Click FX Layer -->
+    <div id="corner-tl" class="corner-zone top-left"><span class="corner-fx"></span></div>
+    <div id="corner-bl" class="corner-zone bottom-left"><span class="corner-fx"></span></div>
+    <div id="corner-tr" class="corner-zone top-right"><span class="corner-fx"></span></div>
+    <div id="corner-br" class="corner-zone bottom-right"><span class="corner-fx"></span></div>
 
     <!-- Adaptive Whole-App Chrome -->
     <header id="layout-top-bar" class="layout-top-bar glass-surface hidden"></header>
@@ -79,7 +99,7 @@
                         <div id="stopwatch-stage" class="stopwatch-stage"></div>
                     </div>
                     <div id="right-slide-3" class="panel-slide slide-below">
-                        <div id="pomodoro-stage" class="pomodoro-stage glass-surface"></div>
+                        <div id="pomodoro-stage" class="pomodoro-stage"></div>
                     </div>
                     <div id="right-slide-4" class="panel-slide slide-below">
                         <div id="stopwatch-history-stage" class="history-stage glass-surface"></div>
@@ -102,12 +122,12 @@
         </div>
     </div>
 
-    <!-- Spotify Clean Action Sheet / Add to Playlist / Devices -->
+    <!-- Spotify Action Sheet -->
     <div id="sp-sheet-backdrop" class="modal-backdrop hidden">
         <div id="sp-sheet-card" class="sp-sheet-card glass-surface"></div>
     </div>
 
-    <!-- Redesigned Long-Press Command Deck (2-Row Layout) -->
+    <!-- Long-Press Command Deck -->
     <div id="global-overview-hud" class="overview-hud hidden">
         <div class="overview-top-bar">
             <span class="overview-chip">STANDBY · COMMAND DECK</span>
@@ -116,7 +136,7 @@
         <div id="overview-toolbar" class="overview-toolbar glass-surface"></div>
     </div>
 
-    <!-- Redesigned Matte-Satin Settings Studio -->
+    <!-- Redesigned Aesthetic Settings Studio -->
     <div id="settings-centre-modal" class="settings-backdrop hidden">
         <div class="settings-window glass-surface">
             <aside class="settings-sidebar" id="settings-sidebar"></aside>
@@ -124,7 +144,7 @@
                 <header class="settings-header">
                     <div>
                         <h2 id="settings-section-title">Quick Guide</h2>
-                        <p id="settings-section-desc">Clean controls with instant preview.</p>
+                        <p id="settings-section-desc">Everything organized simply with instant updates.</p>
                     </div>
                     <button id="close-settings-btn" class="lux-btn lux-btn-accent">Done</button>
                 </header>
@@ -137,7 +157,6 @@
         </div>
     </div>
 
-    <!-- Boot Guard -->
     <script>
         (function () {
             window.__standbyBootErrors = [];
@@ -155,15 +174,15 @@
                 if (!splash.classList.contains('hidden') && style.display !== 'none' && style.opacity !== '0') {
                     splash.style.opacity = '0';
                     splash.style.pointerEvents = 'none';
-                    setTimeout(function () { if (splash) splash.style.display = 'none'; }, 600);
+                    setTimeout(function () { if (splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 600);
                     if (window.__appJsMissing || window.__standbyBootErrors.length > 0) {
                         var banner = document.createElement('div');
                         banner.style.cssText = 'position:fixed;inset:20px;z-index:99999;background:rgba(10,11,15,0.96);color:#fff;border:1px solid rgba(255,120,120,0.6);border-radius:20px;padding:20px;font-family:monospace;font-size:13px;overflow:auto;display:flex;flex-direction:column;gap:12px;';
-                        banner.innerHTML = '<div style="color:#ff9d91;font-weight:700;">' + (window.__appJsMissing ? 'BOOT ERROR: app.js missing.' : 'BOOT ERROR:') + '</div><pre style="white-space:pre-wrap;color:#e2e4ec;">' + window.__standbyBootErrors.join('\n').replace(/</g, '&lt;') + '</pre><button onclick="this.parentElement.remove()" style="align-self:flex-start;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:#222;color:#fff;">Dismiss</button>';
+                        banner.innerHTML = '<div style="color:#ff9d91;font-weight:700;">BOOT ERROR:</div><pre style="white-space:pre-wrap;color:#e2e4ec;">' + window.__standbyBootErrors.join('\n').replace(/</g, '&lt;') + '</pre><button onclick="this.parentElement.remove()" style="align-self:flex-start;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:#222;color:#fff;">Dismiss</button>';
                         document.body.appendChild(banner);
                     }
                 }
-            }, 3000);
+            }, 3500);
         })();
     </script>
     <script src="desk-features.js"></script>
