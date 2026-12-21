@@ -7,14 +7,14 @@
         { id: 'TACTILE_CONSOLE', name: 'Tactile Desk Console', desc: 'Matte hardware deck, orange rims & LED tags' },
         { id: 'COCKPIT_COMMAND', name: 'Cockpit Command Center', desc: 'Permanent slim left icon rail' },
         { id: 'AMOLED_STEALTH', name: 'AMOLED Stealth', desc: 'Pure black OLED night-room aesthetic' },
-        { id: 'CINEMA_AMBIENT', name: 'Cinema Ambient Stage', desc: 'Full-bleed player & corner floating clock' },
+        { id: 'CINEMA_AMBIENT', name: 'Cinema Ambient Stage', desc: 'Full-bleed player & optimized corner widget' },
         { id: 'BENTO_QUAD', name: '2×2 Bento Quad Matrix', desc: '4 live tiles · double-tap any tile to expand' },
-        { id: 'DESKTOP_OS_DOCK', name: 'Desktop OS + App Dock', desc: 'Top menu bar, floating windows & OS icon dock' },
+        { id: 'DESKTOP_OS_DOCK', name: 'Desktop OS + App Dock', desc: 'Top menu bar, equal windows & OS icon dock' },
         { id: 'MASTHEAD_THREE_COL', name: 'Top Masthead + 3-Col', desc: 'Top status ribbon & 3 vertical stages' },
         { id: 'HORIZONTAL_CINEMA', name: 'Horizontal Cinema Bands', desc: 'Clock panorama top + full-width player below' },
         { id: 'RADIAL_ORBITAL', name: 'Radial Orbital Hub', desc: 'Twin circular frosted cores & orbital dock' },
-        { id: 'FULLSCREEN_PIP', name: 'Full-Screen + PiP Card', desc: '100% primary view + corner mini card' },
-        { id: 'SWISS_EDITORIAL', name: 'Swiss Editorial Grid', desc: 'Sharp hairline poster grid & masthead' },
+        { id: 'FULLSCREEN_PIP', name: 'Full-Screen + PiP Card', desc: '100% primary view + optimized mini card' },
+        { id: 'SWISS_EDITORIAL', name: 'Swiss Editorial Grid', desc: 'Sharp hairline equal poster grid & masthead' },
         { id: 'TAB_SINGLE_STAGE', name: 'Tab-First Single Stage', desc: 'Top segmented tabs · 100% focused view' },
         { id: 'L_SHAPED_FRAME', name: 'L-Shaped Studio Frame', desc: 'Top bar + right telemetry rail + 100% stage' },
         { id: 'VERTICAL_TOWER', name: 'Vertical Command Tower', desc: 'Full-width vertical stack for tall docks' }
@@ -22,6 +22,7 @@
 
     let dockHideTimer = null;
     let toastTimer = null;
+    let transitionTimer = null;
 
     SB.showToast = function (msg) {
         const el = document.getElementById('standby-toast');
@@ -30,6 +31,26 @@
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    };
+
+    // Smooth 3D spatial glide animation when switching layouts (Remote & In-App)
+    SB.animateLayoutTransition = function (switchFn, label) {
+        const ws = document.getElementById('workspace-container');
+        if (!ws || (SB.State.display && SB.State.display.reducedMotion)) {
+            if (switchFn) switchFn();
+            if (label) SB.showToast('Layout: ' + label);
+            return;
+        }
+        clearTimeout(transitionTimer);
+        ws.classList.remove('ws-glide-in');
+        ws.classList.add('ws-glide-out');
+        transitionTimer = setTimeout(() => {
+            if (switchFn) switchFn();
+            ws.classList.remove('ws-glide-out');
+            ws.classList.add('ws-glide-in');
+            if (label) SB.showToast('Layout: ' + label);
+            setTimeout(() => ws.classList.remove('ws-glide-in'), 480);
+        }, 180);
     };
 
     function showDockAndResetTimer() {
@@ -60,7 +81,7 @@
         else if (key === 'stopwatch') SB.switchNavigation('right', 2);
         else if (key === 'pomodoro') SB.switchNavigation('right', 3);
         else if (key === 'history') SB.switchNavigation('right', 4);
-        else if (key === 'settings') SB.openSettings('workspace');
+        else if (key === 'settings') SB.openSettings('appearance');
         else if (key === 'swap_pip') {
             SB.State.workspace.pipPrimary = SB.State.workspace.pipPrimary === 'left' ? 'right' : 'left';
             SB.applyWorkspaceLayout();
@@ -94,21 +115,21 @@
         if (['TACTILE_CONSOLE', 'DESKTOP_OS_DOCK', 'MASTHEAD_THREE_COL', 'HORIZONTAL_CINEMA', 'FULLSCREEN_PIP', 'SWISS_EDITORIAL', 'TAB_SINGLE_STAGE', 'L_SHAPED_FRAME'].includes(lid) && topBar) {
             topBar.classList.remove('hidden');
             const segs = lid === 'TAB_SINGLE_STAGE'
-                ? `<div style="display:flex;gap:4px;">${[['music','Music'],['spotify','Spotify'],['clock','Clock'],['stopwatch','Timer'],['pomodoro','Focus']].map(([k,lbl]) => `<button class="dock-pill-btn ${cur===k?'active':''}" data-lnav="${k}">${lbl}</button>`).join('')}</div>`
+                ? `<div style="display:flex;gap:4px;">${[['music', 'Music'], ['spotify', 'Spotify'], ['clock', 'Clock'], ['stopwatch', 'Timer'], ['pomodoro', 'Focus']].map(([k, lbl]) => `<button class="dock-pill-btn ${cur === k ? 'active' : ''}" data-lnav="${k}">${lbl}</button>`).join('')}</div>`
                 : `<span style="letter-spacing:0.16em;font-size:10.5px;color:var(--accent-primary);">${lid === 'TACTILE_CONSOLE' ? '01 // CONSOLE' : lid.replace(/_/g, ' ')}</span>`;
             const pipBtn = lid === 'FULLSCREEN_PIP' ? `<button class="dock-pill-btn active" data-lnav="swap_pip">Swap PiP</button>` : '';
-            topBar.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><strong>${nowStr}</strong>${w.tempC !== null ? `<span style="color:var(--accent-ice);">${Math.round(w.tempC)}°C</span>` : ''}</div>${segs}<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--color-secondary);">${b.percentage}%</span>${pipBtn}<button class="dock-pill-btn" data-lnav="settings">Studio</button></div>`;
+            topBar.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><strong>${nowStr}</strong>${w.tempC !== null ? `<span style="color:var(--accent-ice);">${Math.round(w.tempC)}°C</span>` : ''}</div>${segs}<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--color-secondary);">${b.percentage}%</span>${pipBtn}<button class="dock-pill-btn" data-lnav="settings">Settings</button></div>`;
         }
 
         if (lid === 'COCKPIT_COMMAND' && leftRail) {
             leftRail.classList.remove('hidden');
             leftRail.innerHTML = `
                 <div style="display:flex;flex-direction:column;gap:8px;">
-                    <button class="rail-btn ${cur==='music'?'active':''}" data-lnav="music" title="Music">${SB.SVG.music}</button>
-                    <button class="rail-btn ${cur==='spotify'?'active':''}" data-lnav="spotify" title="Spotify">${SB.SVG.queue}</button>
-                    <button class="rail-btn ${cur==='clock'?'active':''}" data-lnav="clock" title="Clock">${SB.SVG.clock}</button>
-                    <button class="rail-btn ${cur==='stopwatch'?'active':''}" data-lnav="stopwatch" title="Stopwatch">${SB.SVG.timers}</button>
-                    <button class="rail-btn ${cur==='pomodoro'?'active':''}" data-lnav="pomodoro" title="Pomodoro">${SB.SVG.scenes}</button>
+                    <button class="rail-btn ${cur === 'music' ? 'active' : ''}" data-lnav="music" title="Music">${SB.SVG.music}</button>
+                    <button class="rail-btn ${cur === 'spotify' ? 'active' : ''}" data-lnav="spotify" title="Spotify">${SB.SVG.queue}</button>
+                    <button class="rail-btn ${cur === 'clock' ? 'active' : ''}" data-lnav="clock" title="Clock">${SB.SVG.clock}</button>
+                    <button class="rail-btn ${cur === 'stopwatch' ? 'active' : ''}" data-lnav="stopwatch" title="Stopwatch">${SB.SVG.timers}</button>
+                    <button class="rail-btn ${cur === 'pomodoro' ? 'active' : ''}" data-lnav="pomodoro" title="Pomodoro">${SB.SVG.scenes}</button>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;">
                     <button class="rail-btn" data-lnav="settings" title="Settings">${SB.SVG.settings}</button>
@@ -123,32 +144,33 @@
                     <div style="font-size:10px;color:var(--accent-primary);margin-top:4px;letter-spacing:0.12em;">L-FRAME STUDIO</div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
-                    ${[['music','Now Playing'],['spotify','Spotify App'],['clock','Hero Clock'],['stopwatch','Stopwatch'],['pomodoro','Pomodoro']].map(([k,lbl]) => `<button class="dock-pill-btn ${cur===k?'active':''}" style="width:100%;justify-content:center;" data-lnav="${k}">${lbl}</button>`).join('')}
+                    ${[['music', 'Now Playing'], ['spotify', 'Spotify App'], ['clock', 'Hero Clock'], ['stopwatch', 'Stopwatch'], ['pomodoro', 'Pomodoro']].map(([k, lbl]) => `<button class="dock-pill-btn ${cur === k ? 'active' : ''}" style="width:100%;justify-content:center;" data-lnav="${k}">${lbl}</button>`).join('')}
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
                     <button class="dock-pill-btn" style="justify-content:center;" data-lnav="settings">Settings</button>
                 </div>`;
         }
 
-        if (['SPATIAL_BENTO', 'AMOLED_STEALTH', 'CINEMA_AMBIENT', 'DESKTOP_OS_DOCK', 'HORIZONTAL_CINEMA', 'RADIAL_ORBITAL', 'TAB_SINGLE_STAGE', 'VERTICAL_TOWER'].includes(lid) && bottomDock) {
+        // Note: TAB_SINGLE_STAGE intentionally excluded here so only the top switcher shows
+        if (['SPATIAL_BENTO', 'AMOLED_STEALTH', 'CINEMA_AMBIENT', 'DESKTOP_OS_DOCK', 'HORIZONTAL_CINEMA', 'RADIAL_ORBITAL', 'VERTICAL_TOWER'].includes(lid) && bottomDock) {
             bottomDock.classList.remove('hidden');
             document.body.classList.add('has-bottom-dock');
             if (lid === 'DESKTOP_OS_DOCK') {
                 bottomDock.innerHTML = `
-                    <button class="os-app-icon ${cur==='music'?'active':''}" data-lnav="music" title="Music">${SB.SVG.music}</button>
-                    <button class="os-app-icon ${cur==='spotify'?'active':''}" data-lnav="spotify" title="Spotify">${SB.SVG.queue}</button>
-                    <button class="os-app-icon ${cur==='clock'?'active':''}" data-lnav="clock" title="Clock">${SB.SVG.clock}</button>
-                    <button class="os-app-icon ${cur==='stopwatch'?'active':''}" data-lnav="stopwatch" title="Stopwatch">${SB.SVG.timers}</button>
-                    <button class="os-app-icon ${cur==='pomodoro'?'active':''}" data-lnav="pomodoro" title="Pomodoro">${SB.SVG.scenes}</button>
+                    <button class="os-app-icon ${cur === 'music' ? 'active' : ''}" data-lnav="music" title="Music">${SB.SVG.music}</button>
+                    <button class="os-app-icon ${cur === 'spotify' ? 'active' : ''}" data-lnav="spotify" title="Spotify">${SB.SVG.queue}</button>
+                    <button class="os-app-icon ${cur === 'clock' ? 'active' : ''}" data-lnav="clock" title="Clock">${SB.SVG.clock}</button>
+                    <button class="os-app-icon ${cur === 'stopwatch' ? 'active' : ''}" data-lnav="stopwatch" title="Stopwatch">${SB.SVG.timers}</button>
+                    <button class="os-app-icon ${cur === 'pomodoro' ? 'active' : ''}" data-lnav="pomodoro" title="Pomodoro">${SB.SVG.scenes}</button>
                     <button class="os-app-icon" data-lnav="settings" title="Settings">${SB.SVG.settings}</button>`;
             } else {
                 bottomDock.innerHTML = `
-                    <button class="dock-pill-btn ${cur==='music'?'active':''}" data-lnav="music">Player</button>
-                    <button class="dock-pill-btn ${cur==='spotify'?'active':''}" data-lnav="spotify">Spotify</button>
-                    <button class="dock-pill-btn ${cur==='clock'?'active':''}" data-lnav="clock">Clock</button>
-                    <button class="dock-pill-btn ${cur==='stopwatch'?'active':''}" data-lnav="stopwatch">Timer</button>
-                    <button class="dock-pill-btn ${cur==='pomodoro'?'active':''}" data-lnav="pomodoro">Focus</button>
-                    <button class="dock-pill-btn" data-lnav="settings">Studio</button>`;
+                    <button class="dock-pill-btn ${cur === 'music' ? 'active' : ''}" data-lnav="music">Player</button>
+                    <button class="dock-pill-btn ${cur === 'spotify' ? 'active' : ''}" data-lnav="spotify">Spotify</button>
+                    <button class="dock-pill-btn ${cur === 'clock' ? 'active' : ''}" data-lnav="clock">Clock</button>
+                    <button class="dock-pill-btn ${cur === 'stopwatch' ? 'active' : ''}" data-lnav="stopwatch">Timer</button>
+                    <button class="dock-pill-btn ${cur === 'pomodoro' ? 'active' : ''}" data-lnav="pomodoro">Focus</button>
+                    <button class="dock-pill-btn" data-lnav="settings">Settings</button>`;
             }
             showDockAndResetTimer();
         }
