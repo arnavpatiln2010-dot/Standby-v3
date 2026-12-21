@@ -8,6 +8,9 @@ import android.content.pm.ActivityInfo;
 import android.media.AudioManager;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Build;
@@ -71,10 +74,9 @@ public class StandByJavascriptBridge {
                 .apply();
     }
 
-    // --- SENSORS, WEB REMOTE & SMART NOTIFICATIONS ---
     @JavascriptInterface
-    public void configureSensors(boolean airWave, boolean deskTap, boolean unusedNight, boolean flipFaceDown) {
-        activity.configureSensors(airWave, deskTap, unusedNight, flipFaceDown);
+    public void configureSensors(boolean airWave, boolean deskTap, boolean parallax, boolean flipFaceDown) {
+        activity.configureSensors(airWave, deskTap, parallax, flipFaceDown);
     }
 
     @JavascriptInterface
@@ -90,6 +92,36 @@ public class StandByJavascriptBridge {
     @JavascriptInterface
     public String getWebRemoteUrl() {
         return activity.getWebRemoteUrl();
+    }
+
+    @JavascriptInterface
+    public void pushWebRemoteState(String jsonState) {
+        StandByWebRemoteServer.updateLiveState(jsonState);
+    }
+
+    @JavascriptInterface
+    public String getNetworkDiagnosticsJson() {
+        JSONObject obj = new JSONObject();
+        try {
+            String url = activity.getWebRemoteUrl();
+            boolean hasWifiOrEth = false;
+            boolean hasCellularOnly = false;
+            ConnectivityManager cm = (ConnectivityManager) activity.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                Network active = cm.getActiveNetwork();
+                NetworkCapabilities caps = active != null ? cm.getNetworkCapabilities(active) : null;
+                if (caps != null) {
+                    hasWifiOrEth = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                            || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET);
+                    hasCellularOnly = !hasWifiOrEth && caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR);
+                }
+            }
+            obj.put("url", url != null ? url : "");
+            obj.put("ip", StandByWebRemoteServer.getPreferredLocalIpv4() != null ? StandByWebRemoteServer.getPreferredLocalIpv4() : "");
+            obj.put("hasWifi", hasWifiOrEth);
+            obj.put("cellularOnly", hasCellularOnly);
+        } catch (Exception ignored) {}
+        return obj.toString();
     }
 
     @JavascriptInterface
