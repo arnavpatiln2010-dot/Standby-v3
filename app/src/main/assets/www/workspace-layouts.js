@@ -60,11 +60,11 @@
         else if (key === 'stopwatch') SB.switchNavigation('right', 2);
         else if (key === 'pomodoro') SB.switchNavigation('right', 3);
         else if (key === 'history') SB.switchNavigation('right', 4);
-        else if (key === 'dim') { SB.State.display.aodMode = !SB.State.display.aodMode; SB.applyVisualStyles(); SB.saveState(); }
         else if (key === 'settings') SB.openSettings('workspace');
         else if (key === 'swap_pip') {
             SB.State.workspace.pipPrimary = SB.State.workspace.pipPrimary === 'left' ? 'right' : 'left';
-            SB.applyWorkspaceLayout(); SB.saveState();
+            SB.applyWorkspaceLayout();
+            SB.saveState();
         }
     }
 
@@ -111,7 +111,6 @@
                     <button class="rail-btn ${cur==='pomodoro'?'active':''}" data-lnav="pomodoro" title="Pomodoro">${SB.SVG.scenes}</button>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;">
-                    <button class="rail-btn" data-lnav="dim" title="Dim">${SB.SVG.display}</button>
                     <button class="rail-btn" data-lnav="settings" title="Settings">${SB.SVG.settings}</button>
                 </div>`;
         }
@@ -127,7 +126,6 @@
                     ${[['music','Now Playing'],['spotify','Spotify App'],['clock','Hero Clock'],['stopwatch','Stopwatch'],['pomodoro','Pomodoro']].map(([k,lbl]) => `<button class="dock-pill-btn ${cur===k?'active':''}" style="width:100%;justify-content:center;" data-lnav="${k}">${lbl}</button>`).join('')}
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
-                    <button class="dock-pill-btn" style="justify-content:center;" data-lnav="dim">Dim OLED</button>
                     <button class="dock-pill-btn" style="justify-content:center;" data-lnav="settings">Settings</button>
                 </div>`;
         }
