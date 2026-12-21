@@ -71,10 +71,10 @@ public class StandByJavascriptBridge {
                 .apply();
     }
 
-    // --- SENSORS, WEB REMOTE & SMART ALERTS ---
+    // --- SENSORS, WEB REMOTE & SMART NOTIFICATIONS ---
     @JavascriptInterface
-    public void configureSensors(boolean airWave, boolean deskTap, boolean autoNight, boolean flipFaceDown) {
-        activity.configureSensors(airWave, deskTap, autoNight, flipFaceDown);
+    public void configureSensors(boolean airWave, boolean deskTap, boolean unusedNight, boolean flipFaceDown) {
+        activity.configureSensors(airWave, deskTap, unusedNight, flipFaceDown);
     }
 
     @JavascriptInterface
