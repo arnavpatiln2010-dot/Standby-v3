@@ -24,15 +24,16 @@
     <div id="texture-overlay"></div>
     <div id="time-atmosphere-overlay"></div>
     <div id="sunrise-overlay"></div>
-    <div id="aod-dim-overlay"></div>
 
-    <!-- Edge Rim & Matte Dynamic Island -->
+    <!-- Edge Lighting Rim & Full-Madness Matte Dynamic Island -->
     <div id="charging-rim" class="charging-rim-overlay"></div>
-    <div id="charging-pill" class="charging-badge-pill hidden"></div>
-    <div id="camera-wake-zone" title="Touch near camera for Dynamic Island"></div>
-    <div id="dynamic-island" class="dynamic-island island-hidden"></div>
+    <div id="camera-wake-zone" class="di-align-center" title="Touch near camera for Dynamic Island"></div>
+    <div id="dynamic-island" class="dynamic-island island-hidden di-finish-satin di-size-standard di-align-center"></div>
     <div id="bottom-wake-zone"></div>
     <div id="standby-toast" class="standby-toast hidden"></div>
+
+    <!-- Free-Roaming Interactive Desk Companion -->
+    <div id="desk-companion-mount" class="desk-companion-mount hidden"></div>
 
     <!-- 4 Corner Zones -->
     <div id="corner-tl" class="corner-zone top-left"></div>
@@ -75,7 +76,6 @@
                 <div class="vertical-slide-viewport">
                     <div id="right-slide-1" class="panel-slide slide-current">
                         <div id="clock-stage" class="clock-stage"></div>
-                        <div id="desk-companion-mount" class="desk-companion-mount hidden"></div>
                         <div id="ambient-notification-bar" class="ambient-notif-bar"></div>
                     </div>
                     <div id="right-slide-2" class="panel-slide slide-below">
@@ -97,7 +97,9 @@
         <div class="modal-card glass-surface">
             <div class="modal-header">
                 <h3 id="modal-title">Track Details</h3>
-                <button id="close-track-modal" class="lux-icon-btn">✕</button>
+                <button id="close-track-modal" class="lux-icon-btn" aria-label="Close">
+                    <svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+                </button>
             </div>
             <div id="modal-body-content" class="modal-body"></div>
         </div>
@@ -108,28 +110,28 @@
         <div id="sp-sheet-card" class="sp-sheet-card glass-surface"></div>
     </div>
 
-    <!-- Global Overview HUD -->
+    <!-- Redesigned Long-Press Command Deck (2-Row Layout) -->
     <div id="global-overview-hud" class="overview-hud hidden">
         <div class="overview-top-bar">
-            <span class="overview-chip">GLOBAL OVERVIEW · STANDBY</span>
-            <button id="exit-overview-btn" class="lux-btn lux-btn-accent">Resume Active View</button>
+            <span class="overview-chip">STANDBY · COMMAND DECK</span>
+            <button id="exit-overview-btn" class="lux-btn lux-btn-accent">Resume</button>
         </div>
         <div id="overview-toolbar" class="overview-toolbar glass-surface"></div>
     </div>
 
-    <!-- Settings Studio -->
+    <!-- Redesigned Matte-Satin Settings Studio -->
     <div id="settings-centre-modal" class="settings-backdrop hidden">
         <div class="settings-window glass-surface">
             <aside class="settings-sidebar" id="settings-sidebar"></aside>
             <main class="settings-main">
                 <header class="settings-header">
                     <div>
-                        <h2 id="settings-section-title">Appearance Studio</h2>
-                        <p id="settings-section-desc">Live preview every material, layout, font, and colour change.</p>
+                        <h2 id="settings-section-title">Quick Guide</h2>
+                        <p id="settings-section-desc">Clean controls with instant preview.</p>
                     </div>
                     <button id="close-settings-btn" class="lux-btn lux-btn-accent">Done</button>
                 </header>
-                <div class="settings-live-preview-wrap">
+                <div id="settings-preview-wrap" class="settings-live-preview-wrap hidden">
                     <div class="live-preview-label">LIVE PREVIEW</div>
                     <div id="settings-live-preview" class="settings-live-preview"></div>
                 </div>
@@ -143,12 +145,11 @@
         (function () {
             window.__standbyBootErrors = [];
             window.__appJsMissing = false;
-            function recordBootError(msg) { window.__standbyBootErrors.push(String(msg)); }
             window.addEventListener('error', function (ev) {
-                recordBootError((ev && ev.message) ? (ev.message + ' (' + (ev.filename || 'unknown') + ':' + (ev.lineno || 0) + ')') : 'Unknown script error');
+                window.__standbyBootErrors.push((ev && ev.message) ? (ev.message + ' (' + (ev.filename || 'unknown') + ':' + (ev.lineno || 0) + ')') : 'Script error');
             });
             window.addEventListener('unhandledrejection', function (ev) {
-                recordBootError(ev && ev.reason ? (ev.reason.stack || ev.reason.message || String(ev.reason)) : 'Unhandled promise rejection');
+                window.__standbyBootErrors.push(ev && ev.reason ? (ev.reason.stack || ev.reason.message || String(ev.reason)) : 'Promise rejection');
             });
             setTimeout(function () {
                 var splash = document.getElementById('boot-splash');
@@ -160,8 +161,8 @@
                     setTimeout(function () { if (splash) splash.style.display = 'none'; }, 600);
                     if (window.__appJsMissing || window.__standbyBootErrors.length > 0) {
                         var banner = document.createElement('div');
-                        banner.style.cssText = 'position:fixed;inset:20px;z-index:99999;background:rgba(12,12,18,0.95);color:#fff;border:1px solid rgba(255,120,120,0.6);border-radius:18px;padding:20px;font-family:monospace;font-size:13px;overflow:auto;display:flex;flex-direction:column;gap:12px;';
-                        banner.innerHTML = '<div style="color:#ff9d91;font-weight:700;font-size:15px;">' + (window.__appJsMissing ? 'BOOT ERROR: app.js missing.' : 'BOOT ERROR:') + '</div><pre style="white-space:pre-wrap;color:#e2e4ec;">' + window.__standbyBootErrors.join('\n').replace(/</g, '&lt;') + '</pre><button onclick="this.parentElement.remove()" style="align-self:flex-start;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:#222;color:#fff;">Dismiss</button>';
+                        banner.style.cssText = 'position:fixed;inset:20px;z-index:99999;background:rgba(10,11,15,0.96);color:#fff;border:1px solid rgba(255,120,120,0.6);border-radius:20px;padding:20px;font-family:monospace;font-size:13px;overflow:auto;display:flex;flex-direction:column;gap:12px;';
+                        banner.innerHTML = '<div style="color:#ff9d91;font-weight:700;">' + (window.__appJsMissing ? 'BOOT ERROR: app.js missing.' : 'BOOT ERROR:') + '</div><pre style="white-space:pre-wrap;color:#e2e4ec;">' + window.__standbyBootErrors.join('\n').replace(/</g, '&lt;') + '</pre><button onclick="this.parentElement.remove()" style="align-self:flex-start;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:#222;color:#fff;">Dismiss</button>';
                         document.body.appendChild(banner);
                     }
                 }
