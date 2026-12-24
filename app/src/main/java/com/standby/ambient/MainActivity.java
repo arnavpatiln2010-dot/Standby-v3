@@ -121,10 +121,18 @@ public class MainActivity extends AppCompatActivity {
         webView.loadUrl("file:///android_asset/www/index.html");
     }
 
-    public void configureSensors(boolean airWave, boolean deskTap, boolean unusedNight, boolean flipFaceDown) {
+    public void configureSensors(boolean airWave, boolean deskTap, boolean parallax, boolean flipFaceDown) {
         runOnUiThread(() -> {
             if (sensorManager != null) {
-                sensorManager.configure(airWave, deskTap, unusedNight, flipFaceDown);
+                sensorManager.configure(airWave, deskTap, parallax, flipFaceDown);
+            }
+        });
+    }
+
+    public void setSensorTuning(float waveSens, float tapSens, boolean debugStream) {
+        runOnUiThread(() -> {
+            if (sensorManager != null) {
+                sensorManager.setSensorTuning(waveSens, tapSens, debugStream);
             }
         });
     }
