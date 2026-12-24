@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
+import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
@@ -80,6 +81,11 @@ public class StandByJavascriptBridge {
     }
 
     @JavascriptInterface
+    public void setSensorTuning(float waveSens, float tapSens, boolean debugStream) {
+        activity.setSensorTuning(waveSens, tapSens, debugStream);
+    }
+
+    @JavascriptInterface
     public String startWebRemote() {
         return activity.startWebRemote();
     }
@@ -116,10 +122,27 @@ public class StandByJavascriptBridge {
                     hasCellularOnly = !hasWifiOrEth && caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR);
                 }
             }
+            String audioOut = "Speaker";
+            try {
+                AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
+                if (am != null) {
+                    for (AudioDeviceInfo dev : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                        int t = dev.getType();
+                        if (t == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) {
+                            audioOut = dev.getProductName() != null ? dev.getProductName().toString() : "Bluetooth";
+                            break;
+                        } else if (t == AudioDeviceInfo.TYPE_WIRED_HEADSET || t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_USB_HEADSET) {
+                            audioOut = "Headphones";
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+
             obj.put("url", url != null ? url : "");
             obj.put("ip", StandByWebRemoteServer.getPreferredLocalIpv4() != null ? StandByWebRemoteServer.getPreferredLocalIpv4() : "");
             obj.put("hasWifi", hasWifiOrEth);
             obj.put("cellularOnly", hasCellularOnly);
+            obj.put("audioOutput", audioOut);
         } catch (Exception ignored) {}
         return obj.toString();
     }
