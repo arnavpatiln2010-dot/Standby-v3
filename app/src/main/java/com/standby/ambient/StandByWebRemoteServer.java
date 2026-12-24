@@ -74,7 +74,7 @@ public class StandByWebRemoteServer {
     }
 
     public String getServerUrl() {
-        String ip = getLocalIpv4();
+        String ip = getPreferredLocalIpv4();
         return ip != null ? ("http://" + ip + ":" + port) : "";
     }
 
@@ -113,10 +113,6 @@ public class StandByWebRemoteServer {
         return fallback;
     }
 
-    private String getLocalIpv4() {
-        return getPreferredLocalIpv4();
-    }
-
     private String readLineAscii(InputStream in) throws Exception {
         ByteArrayOutputStream buf = new ByteArrayOutputStream();
         int prev = -1, cur;
@@ -126,7 +122,6 @@ public class StandByWebRemoteServer {
                 int len = (prev == '\r' && arr.length > 0) ? arr.length - 1 : arr.length;
                 return new String(arr, 0, len, StandardCharsets.US_ASCII);
             }
-            // Reject TLS ClientHello (0x16) quickly if browser mistakenly used https://
             if (buf.size() == 0 && cur == 0x16) return null;
             buf.write(cur);
             prev = cur;
@@ -196,37 +191,40 @@ public class StandByWebRemoteServer {
 
     private String buildRemoteHtml() {
         return "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1'>"
-            + "<title>StandBy Remote</title><style>"
-            + ":root{--acc:#C7A7FF;--ice:#A8D8FF;--bg:#05060a;--card:linear-gradient(155deg,rgba(26,28,38,.92),rgba(12,13,19,.96));}"
+            + "<title>StandBy visionOS Remote</title><style>"
+            + ":root{--acc:#C7A7FF;--ice:#A8D8FF;}"
             + "*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}"
-            + "body{margin:0;padding:18px 16px 36px;background:radial-gradient(circle at 20% 0%,rgba(199,167,255,.14),transparent 48%),radial-gradient(circle at 90% 90%,rgba(168,216,255,.1),transparent 45%),var(--bg);color:#f4f5fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:520px;margin-inline:auto;}"
+            + "body{margin:0;padding:18px 16px 40px;background:radial-gradient(circle at 18% 8%,rgba(140,180,255,.16),transparent 45%),radial-gradient(circle at 88% 85%,rgba(199,167,255,.14),transparent 45%),#06070c;color:#f6f7fb;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;max-width:520px;margin-inline:auto;}"
             + ".top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:0 4px;}"
-            + ".brand{font-size:12px;letter-spacing:.26em;font-weight:700;color:var(--acc);}"
-            + ".pill{font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#cfd4e4;}"
-            + ".card{background:var(--card);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 42px rgba(0,0,0,.75);border-radius:22px;padding:16px;margin-bottom:12px;}"
+            + ".brand{font-size:12px;letter-spacing:.22em;font-weight:700;color:#fff;opacity:.9;}"
+            + ".pill{font-size:11px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#eef2ff;backdrop-filter:blur(20px);}"
+            + ".card{background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.04));backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 18px 42px rgba(0,0,0,.6);border-radius:26px;padding:16px;margin-bottom:13px;}"
             + ".now{display:flex;align-items:center;gap:12px;}"
-            + ".disc{width:48px;height:48px;border-radius:14px;background:radial-gradient(circle at 30% 30%,var(--acc),#241d3a);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0;box-shadow:0 8px 20px rgba(199,167,255,.28);}"
-            + ".ntitle{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}"
-            + ".nart{font-size:12px;color:#9ea4b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}"
+            + ".disc{width:50px;height:50px;border-radius:16px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.4),rgba(168,216,255,.22));border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;}"
+            + ".ntitle{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}"
+            + ".nart{font-size:12px;color:rgba(255,255,255,.7);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}"
             + ".meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--ice);}"
-            + "h2{margin:0 0 10px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#9aa1b8;}"
+            + "h2{margin:0 0 10px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.65);}"
             + ".row{display:flex;gap:8px;flex-wrap:wrap;}"
             + ".grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}"
-            + "button{flex:1;min-width:74px;padding:11px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;transition:transform .12s,background .2s;}"
+            + "button{flex:1;min-width:74px;padding:11px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.22);transition:transform .14s,background .2s;}"
             + "button:active{transform:scale(.94);}"
-            + "button.acc{background:linear-gradient(135deg,rgba(199,167,255,.38),rgba(117,230,247,.22));border-color:rgba(199,167,255,.65);}"
-            + "button.on{background:rgba(199,167,255,.24);border-color:var(--acc);color:#fff;}"
-            + ".slrow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:#cfd4e4;}"
-            + ".slrow span:first-child{width:76px;}"
-            + "input[type=range]{flex:1;accent-color:var(--acc);}"
-            + "input[type=text]{width:100%;padding:11px 13px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.45);color:#fff;font-size:13px;outline:none;margin-bottom:8px;}"
-            + "#st{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(20,22,30,.95);border:1px solid rgba(199,167,255,.45);font-size:12px;color:#A8E6CF;opacity:0;transition:opacity .25s;pointer-events:none;}"
+            + "button.acc{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45);color:#fff;}"
+            + "button.on{background:rgba(168,216,255,.28);border-color:#A8D8FF;}"
+            + ".slrow{display:flex;align-items:center;gap:10px;margin-top:11px;font-size:12px;color:rgba(255,255,255,.85);}"
+            + ".slrow span:first-child{width:84px;}"
+            + "input[type=range]{flex:1;accent-color:#FFFFFF;}"
+            + "input[type=text]{width:100%;padding:11px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:13px;outline:none;margin-bottom:8px;}"
+            + "#st{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:999px;background:rgba(24,26,36,.95);border:1px solid rgba(255,255,255,.28);font-size:12px;color:#fff;opacity:0;transition:opacity .25s;pointer-events:none;}"
             + "#st.show{opacity:1;}"
             + "</style></head><body>"
-            + "<div class='top'><span class='brand'>STANDBY REMOTE</span><span class='pill' id='batt'>--%</span></div>"
-            + "<div class='card'><div class='now'><div class='disc' id='disc'>♫</div><div style='min-width:0;flex:1;'><div class='ntitle' id='t-title'>Connecting...</div><div class='nart' id='t-art'>StandBy Desk Hub</div></div></div>"
-            + "<div class='meta'><span id='m-ws'>Layout: --</span><span>·</span><span id='m-pomo'>Focus: 25:00</span></div></div>"
-            + "<div class='card'><h2>Music &amp; Audio</h2><div class='row'>"
+            + "<div class='top'><span class='brand'>STANDBY · SPATIAL</span><span class='pill' id='batt'>--%</span></div>"
+            + "<div class='card'><div class='now'><div class='disc'>♫</div><div style='min-width:0;flex:1;'><div class='ntitle' id='t-title'>Connecting...</div><div class='nart' id='t-art'>StandBy Spatial Hub</div></div></div>"
+            + "<div class='meta'><span id='m-ws'>Mode: --</span><span>·</span><span id='m-env'>Env: --</span><span>·</span><span id='m-pomo'>Focus: 25:00</span></div></div>"
+            + "<div class='card'><h2>visionOS Spatial Controls</h2><div class='row'>"
+            + "<button class='acc' onclick=\"cmd('toggle_orbs')\">Orb Home View</button><button onclick=\"cmd('swap_focus')\">Swap Z-Focus</button><button onclick=\"cmd('next_env')\">Next Environment</button>"
+            + "</div><div class='slrow'><span>Immersion</span><input id='imm' type='range' min='0' max='100' value='75' oninput=\"deb('immersion',this.value)\"/><span id='imm-v'>75%</span></div></div>"
+            + "<div class='card'><h2>Music &amp; Display</h2><div class='row'>"
             + "<button onclick=\"cmd('prev')\">Prev</button><button class='acc' id='pp-btn' onclick=\"cmd('playpause')\">Play / Pause</button><button onclick=\"cmd('next')\">Next</button>"
             + "</div><div class='row' style='margin-top:8px;'>"
             + "<button id='shuf-btn' onclick=\"cmd('shuffle')\">Shuffle</button><button id='rep-btn' onclick=\"cmd('repeat')\">Repeat</button><button id='lk-btn' onclick=\"cmd('like')\">Like ♥</button><button onclick=\"cmd('lyrics')\">Lyrics</button>"
@@ -236,22 +234,22 @@ public class StandByWebRemoteServer {
             + "<button onclick=\"cmd('nav','music')\">Player</button><button onclick=\"cmd('nav','spotify')\">Spotify</button><button onclick=\"cmd('nav','clock')\">Clock</button>"
             + "<button onclick=\"cmd('nav','stopwatch')\">Stopwatch</button><button onclick=\"cmd('nav','pomodoro')\">Pomodoro</button><button onclick=\"cmd('nav','history')\">History</button>"
             + "</div><div class='row' style='margin-top:8px;'>"
-            + "<button class='acc' onclick=\"cmd('next_layout')\">Next Layout ✦</button><button onclick=\"cmd('next_music_layout')\">Music Style</button><button onclick=\"cmd('next_clock_layout')\">Clock Face</button>"
+            + "<button class='acc' onclick=\"cmd('next_layout')\">Next UI Mode ✦</button><button onclick=\"cmd('next_music_layout')\">Music Style</button><button onclick=\"cmd('next_clock_layout')\">Clock Face</button>"
             + "</div></div>"
-            + "<div class='card'><h2>Focus, Stopwatch &amp; Room</h2><div class='row'>"
+            + "<div class='card'><h2>Focus, Timer &amp; Room</h2><div class='row'>"
             + "<button class='acc' onclick=\"cmd('pomo_toggle')\">Focus Play/Pause</button><button onclick=\"cmd('pomo_reset')\">Focus Reset</button><button onclick=\"cmd('sw_toggle')\">SW Start/Pause</button><button onclick=\"cmd('sw_lap')\">Lap</button>"
             + "</div><div class='row' style='margin-top:8px;'>"
-            + "<button id='dim-btn' onclick=\"cmd('toggle_aod')\">OLED Dim</button><button id='rain-btn' onclick=\"cmd('toggle_rain')\">Rain Mix</button><button onclick=\"cmd('wake_island')\">Wake Island</button>"
+            + "<button id='dim-btn' onclick=\"cmd('toggle_aod')\">Frost Dim</button><button id='rain-btn' onclick=\"cmd('toggle_rain')\">Rain Mix</button><button onclick=\"cmd('wake_island')\">Wake Island</button>"
             + "</div></div>"
             + "<div class='card'><h2>Desk Sticky Note</h2>"
-            + "<input type='text' id='note' placeholder='Write a reminder for your Dynamic Island...'/>"
-            + "<div class='row'><button class='acc' onclick=\"cmd('sticky',document.getElementById('note').value)\">Pin Sticky Note</button><button onclick=\"cmd('sticky','')\">Clear Note</button></div></div>"
+            + "<input type='text' id='note' placeholder='Write a reminder for your Island &amp; Spatial Pin...'/>"
+            + "<div class='row'><button class='acc' onclick=\"cmd('sticky',document.getElementById('note').value)\">Pin Note</button><button onclick=\"cmd('sticky','')\">Clear Note</button></div></div>"
             + "<div id='st'></div>"
             + "<script>var tm=null,stEl=document.getElementById('st'),busySl=false;"
             + "function toast(m){stEl.textContent=m;stEl.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>stEl.classList.remove('show'),1700);}"
             + "function cmd(a,p=''){fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a,payload:String(p)})}).then(()=>{toast('Sent: '+a.replace(/_/g,' '));setTimeout(sync,180);}).catch(()=>toast('Connection lost'));}"
-            + "var dbs={};function deb(a,v){busySl=true;document.getElementById(a==='volume'?'vol-v':'br-v').textContent=v+'%';clearTimeout(dbs[a]);dbs[a]=setTimeout(()=>{busySl=false;cmd(a,v);},140);}"
-            + "function sync(){fetch('/api/state').then(r=>r.json()).then(d=>{if(!d||!d.title)return;document.getElementById('t-title').textContent=d.title;document.getElementById('t-art').textContent=d.artist||'StandBy';document.getElementById('pp-btn').textContent=d.isPlaying?'Pause ❚❚':'Play ▶';document.getElementById('batt').textContent=(d.battery||100)+'%'+(d.charging?' ⚡':'');document.getElementById('m-ws').textContent='Layout: '+(d.workspace||'Original');document.getElementById('m-pomo').textContent=(d.pomoPhase||'FOCUS')+': '+(d.pomoTime||'25:00');document.getElementById('shuf-btn').classList.toggle('on',!!d.shuffle);document.getElementById('lk-btn').classList.toggle('on',!!d.liked);document.getElementById('dim-btn').classList.toggle('on',!!d.aod);document.getElementById('rain-btn').classList.toggle('on',!!d.rain);if(!busySl&&typeof d.volume==='number'){document.getElementById('vol').value=d.volume;document.getElementById('vol-v').textContent=d.volume+'%';}}).catch(()=>{});}"
+            + "var dbs={};function deb(a,v){busySl=true;var lbl=a==='volume'?'vol-v':(a==='immersion'?'imm-v':'br-v');document.getElementById(lbl).textContent=v+'%';clearTimeout(dbs[a]);dbs[a]=setTimeout(()=>{busySl=false;cmd(a,v);},130);}"
+            + "function sync(){fetch('/api/state').then(r=>r.json()).then(d=>{if(!d||!d.title)return;document.getElementById('t-title').textContent=d.title;document.getElementById('t-art').textContent=d.artist||'StandBy';document.getElementById('pp-btn').textContent=d.isPlaying?'Pause ❚❚':'Play ▶';document.getElementById('batt').textContent=(d.battery||100)+'%'+(d.charging?' ⚡':'');document.getElementById('m-ws').textContent='Mode: '+(d.workspace||'visionOS');document.getElementById('m-env').textContent='Env: '+(d.environment||'Classic');document.getElementById('m-pomo').textContent=(d.pomoPhase||'FOCUS')+': '+(d.pomoTime||'25:00');document.getElementById('shuf-btn').classList.toggle('on',!!d.shuffle);document.getElementById('lk-btn').classList.toggle('on',!!d.liked);document.getElementById('dim-btn').classList.toggle('on',!!d.aod);document.getElementById('rain-btn').classList.toggle('on',!!d.rain);if(!busySl){if(typeof d.volume==='number'){document.getElementById('vol').value=d.volume;document.getElementById('vol-v').textContent=d.volume+'%';}if(typeof d.immersion==='number'){document.getElementById('imm').value=d.immersion;document.getElementById('imm-v').textContent=d.immersion+'%';}}}).catch(()=>{});}"
             + "sync();setInterval(sync,1500);</script></body></html>";
     }
 }
