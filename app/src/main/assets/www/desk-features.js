@@ -40,11 +40,20 @@
     ];
 
     SB.CORNER_ANIMATIONS = [
-        { id: 'SONAR', name: 'Sonar Ripple' },
-        { id: 'LOCKON', name: 'HUD Lock-On' },
-        { id: 'DROPLET', name: 'Liquid Droplet' },
-        { id: 'EDGE_TRACE', name: 'Edge Laser Trace' },
-        { id: 'SPARK', name: 'Micro-Spark Burst' }
+        { id: 'RECOIL', name: 'Kinetic Recoil Nudge' },
+        { id: 'CHEVRON', name: 'Double-Chevron Glide' },
+        { id: 'MORPH', name: 'Bracket → Arrow Morph' },
+        { id: 'DRAW', name: 'Precision Stroke Draw' },
+        { id: 'ROTATE', name: 'Cockpit Micro-Rotate' },
+        { id: 'BREATHE', name: 'Subtle Breathing Drift' }
+    ];
+
+    SB.BOOT_ANIMATIONS = [
+        { id: 'SHEEN', name: 'Quiet Aluminum Sheen', desc: 'Apple / Braun style subtle silver sweep' },
+        { id: 'HOROLOGY', name: 'Horology Single-Tick', desc: 'Watch hand glides cleanly to real time' },
+        { id: 'RACK_FOCUS', name: 'Cinema Rack-Focus', desc: 'Soft emerald blur pulls into crisp focus' },
+        { id: 'APERTURE', name: 'Aperture Iris Reveal', desc: 'Leica hairline frame opens into app' },
+        { id: 'CONTINUITY', name: 'Editorial Continuity', desc: 'Clean centered logo dissolves smoothly' }
     ];
 
     SB.WeatherData = { tempC: null, code: 0, desc: 'Clear', aqi: null };
@@ -66,12 +75,10 @@
         if (!ambMasterGain) { ambMasterGain = audioCtx.createGain(); ambMasterGain.gain.value = 1.0; ambMasterGain.connect(audioCtx.destination); }
     }
 
-    // 1.5 Calm Synthesized Tune when Focus or Break ends
     SB.playCalmChime = function (kind) {
         try {
             ensureAudioCtx();
             const now = audioCtx.currentTime;
-            // Warm rising Cmaj9 chime on Focus End; peaceful descending G5->D5->C5 bell on Break End
             const notes = kind === 'break_end'
                 ? [783.99, 587.33, 523.25]
                 : [523.25, 659.25, 783.99, 987.77];
@@ -146,16 +153,21 @@
     };
 
     function formatPomo(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
-    SB.togglePomodoro = function () { pomo.running = !pomo.running; SB.renderPomodoroStage(); };
+    SB.togglePomodoro = function () { pomo.running = !pomo.running; document.body.classList.toggle('pomo-active', pomo.running); SB.renderPomodoroStage(); };
     SB.cyclePomodoroLayout = function (d = 1) {
         if (SB.State.navigation && SB.State.navigation.layoutLocked) return;
         if (!SB.State.pomodoro) SB.State.pomodoro = { layoutIndex: 0 };
         const len = SB.POMODORO_LAYOUTS.length;
         SB.State.pomodoro.layoutIndex = ((SB.State.pomodoro.layoutIndex || 0) + d + len) % len;
-        SB.haptic();
-        SB.renderPomodoroStage();
-        SB.saveState();
+        SB.haptic(); SB.renderPomodoroStage(); SB.saveState();
     };
+
+    function mindfulnessLotusHTML() {
+        return `<svg viewBox="0 0 120 120" class="vision-lotus-svg">
+            ${Array.from({ length: 8 }).map((_, i) => `<ellipse cx="60" cy="34" rx="14" ry="26" fill="rgba(168,216,255,0.22)" stroke="rgba(168,230,207,0.55)" stroke-width="1" transform="rotate(${i * 45} 60 60)"/>`).join('')}
+            <circle cx="60" cy="60" r="10" fill="rgba(199,167,255,0.35)"/>
+        </svg>`;
+    }
 
     SB.renderPomodoroStage = function () {
         const stage = document.getElementById('pomodoro-stage'); if (!stage) return;
@@ -167,14 +179,23 @@
         const lIdx = (SB.State.pomodoro.layoutIndex || 0) % SB.POMODORO_LAYOUTS.length;
         const lid = SB.POMODORO_LAYOUTS[lIdx].id;
         const locked = SB.State.navigation && SB.State.navigation.layoutLocked;
+        const hideBg = !!(SB.State.display && SB.State.display.hideRightBg);
+        const showLotus = pomo.phase === 'BREAK' && (!SB.State.vision || SB.State.vision.mindfulnessLotus !== false);
 
-        const cornerBtn = locked ? '' : `<button class="layout-corner-btn" id="pomo-next-l" title="Switch Focus Layout">${SB.SVG.layout}<span>${lIdx + 1}/${SB.POMODORO_LAYOUTS.length}</span></button>`;
+        const cornerBtn = (locked || hideBg) ? '' : `<button class="layout-corner-btn" id="pomo-next-l" title="Switch Focus Layout">${SB.SVG.layout}<span>${lIdx + 1}/${SB.POMODORO_LAYOUTS.length}</span></button>`;
+        const bgBtn = SB.rightBgBtnHTML ? SB.rightBgBtnHTML() : '';
         const presetsRow = `<div class="pomo-preset-row">${SB.POMO_PRESETS.map((p, i) => `<button class="sp-chip ${pomo.presetIdx === i ? 'active' : ''}" data-pp="${i}">${p.label}</button>`).join('')}</div>`;
         const ctrlRow = `<div class="pomo-ctrl-row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="lux-btn lux-btn-accent" id="pomo-pp">${pomo.running ? 'Pause' : 'Start'}</button><button class="lux-btn" id="pomo-rst">Reset</button><button class="lux-btn" id="pomo-swp">${pomo.phase === 'FOCUS' ? 'Break' : 'Focus'}</button></div>`;
         const mixerCard = `<div class="control-group pomo-mixer-box" style="width:100%;margin-bottom:0;padding:12px 14px;"><div style="font-size:10px;letter-spacing:0.14em;color:var(--accent-ice);margin-bottom:6px;">AMBIENT SOUND MIXER</div>${[['rain', 'Rain'], ['brown', 'Brown Noise'], ['crackle', 'Vinyl Crackle'], ['ocean', 'Ocean Waves']].map(([k, lbl]) => `<div class="control-row" style="margin-bottom:6px;font-size:12px;"><span>${lbl}</span><input type="range" min="0" max="100" value="${amb[k] || 0}" data-amb="${k}" style="width:120px;"/></div>`).join('')}</div>`;
 
         let coreHtml = '';
-        if (lid === 'FLIP_FOCUS_DESK') {
+        if (showLotus) {
+            coreHtml = `
+                <div class="pomo-hero-wrap" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                    <div class="pomo-lotus-wrap">${mindfulnessLotusHTML()}<div id="pomo-digits" class="clock-digits pomo-digits-md" style="position:relative;z-index:2;">${formatPomo(pomo.remainingSec)}</div></div>
+                    <span style="font-size:10px;letter-spacing:0.18em;color:#A8E6CF;">BREATHE · BREAK</span>
+                </div>`;
+        } else if (lid === 'FLIP_FOCUS_DESK') {
             const [pm, ps] = formatPomo(pomo.remainingSec).split(':');
             coreHtml = `
                 <div class="pomo-hero-wrap" style="text-align:center;">
@@ -217,17 +238,19 @@
                 </div>`;
         }
 
-        stage.innerHTML = `${cornerBtn}<div class="pomo-top-label" style="width:100%;text-align:right;font-size:10.5px;letter-spacing:0.16em;color:var(--accent-primary);">${SB.POMODORO_LAYOUTS[lIdx].name.toUpperCase()}</div>${presetsRow}${coreHtml}${ctrlRow}${mixerCard}`;
+        stage.innerHTML = `${cornerBtn}${bgBtn}<div class="pomo-top-label" style="width:100%;text-align:right;font-size:10.5px;letter-spacing:0.16em;color:var(--accent-primary);">${SB.POMODORO_LAYOUTS[lIdx].name.toUpperCase()}</div>${presetsRow}${coreHtml}${ctrlRow}${mixerCard}`;
 
         const nl = document.getElementById('pomo-next-l');
         if (nl) nl.onclick = (e) => { e.stopPropagation(); SB.cyclePomodoroLayout(1); };
+        const rb = stage.querySelector('[data-rbg]');
+        if (rb && SB.toggleRightPanelBg) rb.onclick = SB.toggleRightPanelBg;
         stage.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => {
             pomo.presetIdx = parseInt(b.dataset.pp, 10); pomo.running = false; pomo.phase = 'FOCUS';
             pomo.remainingSec = SB.POMO_PRESETS[pomo.presetIdx].focusMin * 60; SB.haptic(); SB.renderPomodoroStage();
         });
         document.getElementById('pomo-pp').onclick = () => { SB.haptic(); SB.togglePomodoro(); };
-        document.getElementById('pomo-rst').onclick = () => { pomo.running = false; pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60; SB.haptic(); SB.renderPomodoroStage(); };
-        document.getElementById('pomo-swp').onclick = () => { pomo.running = false; pomo.phase = pomo.phase === 'FOCUS' ? 'BREAK' : 'FOCUS'; pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60; SB.haptic(); SB.renderPomodoroStage(); };
+        document.getElementById('pomo-rst').onclick = () => { pomo.running = false; document.body.classList.remove('pomo-active'); pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60; SB.haptic(); SB.renderPomodoroStage(); };
+        document.getElementById('pomo-swp').onclick = () => { pomo.running = false; document.body.classList.remove('pomo-active'); pomo.phase = pomo.phase === 'FOCUS' ? 'BREAK' : 'FOCUS'; pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60; SB.haptic(); SB.renderPomodoroStage(); };
         stage.querySelectorAll('[data-amb]').forEach(sl => sl.oninput = (e) => { SB.setSoundLayer(sl.dataset.amb, parseInt(e.target.value, 10)); SB.saveState(); });
     };
 
@@ -319,7 +342,7 @@
         if (!islandExpanded) {
             const shieldOn = !!(SB.State.island && SB.State.island.focusShield);
             const splitBubble = pomo.running
-                ? `<div class="di-detached-bubble" title="Focus Active"><span id="di-split-pomo">${formatPomo(pomo.remainingSec)}</span></div>`
+                ? `<div class="di-detached-bubble"><span id="di-split-pomo">${formatPomo(pomo.remainingSec)}</span></div>`
                 : (b.isCharging ? `<div class="di-detached-bubble di-charge-bubble">${I.bolt}<span>${b.watts > 0 ? b.watts + 'W' : b.percentage + '%'}</span></div>` : '');
 
             el.innerHTML = `
@@ -435,11 +458,14 @@
                 SB.Playback.progressMs = pos; SB.spotifySeek(pos); patchIslandLiveValues(); SB.haptic();
             };
             const clrSticky = document.getElementById('di-clr-sticky');
-            if (clrSticky) clrSticky.onclick = () => { SB.State.desk.stickyNote = ''; SB.saveState(); SB.renderDynamicIsland(true); };
+            if (clrSticky) clrSticky.onclick = () => {
+                SB.State.desk.stickyNote = ''; SB.saveState();
+                SB.renderDynamicIsland(true);
+                if (SB.renderFloatingWidgets) SB.renderFloatingWidgets();
+            };
         }
     };
 
-    // Offline ISO-18004 QR Code SVG Generator (Versions 2-L / 3-L / 4-L)
     SB.generateQrSvg = function (text) {
         try {
             const bytes = Array.from(new TextEncoder().encode(String(text || '')));
@@ -529,14 +555,13 @@
                 up = !up;
             }
 
-            // Format info: EC Level L (01), Mask 0 (000) -> BCH(15,5) ^ 0x5412
             const fmtBase = 8;
             let fd = fmtBase << 10;
             for (let i = 4; i >= 0; i--) if ((fd >> (i + 10)) & 1) fd ^= (0x537 << i);
             const fmt = ((fmtBase << 10) | fd) ^ 0x5412;
             const fBit = i => (fmt >> i) & 1;
-            const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
-            const c2 = [[n-1,8],[n-2,8],[n-3,8],[n-4,8],[n-5,8],[n-6,8],[n-7,8],[8,n-8],[8,n-7],[8,n-6],[8,n-5],[8,n-4],[8,n-3],[8,n-2],[8,n-1]];
+            const c1 = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
+            const c2 = [[n - 1, 8], [n - 2, 8], [n - 3, 8], [n - 4, 8], [n - 5, 8], [n - 6, 8], [n - 7, 8], [8, n - 8], [8, n - 7], [8, n - 6], [8, n - 5], [8, n - 4], [8, n - 3], [8, n - 2], [8, n - 1]];
             for (let i = 0; i < 15; i++) {
                 const bit = fBit(14 - i);
                 mod[c1[i][0]][c1[i][1]] = bit;
@@ -545,7 +570,7 @@
 
             let rects = '';
             for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (mod[r][c] === 1) rects += `<rect x="${c + 2}" y="${r + 2}" width="1" height="1"/>`;
-            return `<svg viewBox="0 0 ${n + 4} ${n + 4}" style="width:128px;height:128px;background:#FFF;border-radius:14px;padding:4px;" shape-rendering="crispEdges"><g fill="#0A0B10">${rects}</g></svg>`;
+            return `<svg viewBox="0 0 ${n + 4} ${n + 4}" style="width:124px;height:124px;background:#FFF;border-radius:14px;padding:4px;" shape-rendering="crispEdges"><g fill="#0A0B10">${rects}</g></svg>`;
         } catch (e) { return ''; }
     };
 
@@ -567,6 +592,7 @@
                 SB.WeatherData.desc = wc >= 80 ? 'Storm' : (wc >= 51 ? 'Rain' : (wc >= 45 ? 'Fog' : (wc >= 1 ? 'Cloudy' : 'Clear')));
             }
             if (aRes && aRes.current) SB.WeatherData.aqi = aRes.current.us_aqi;
+            if (SB.renderFloatingWidgets) SB.renderFloatingWidgets();
         } catch (e) {}
     };
 
@@ -622,8 +648,9 @@
 
     SB.syncSensorsNative = function () {
         const s = (SB.State.sensors) || {};
+        const needTilt = !!(s.gyroParallax || (SB.State.vision && SB.State.vision.dynamicRim));
         if (window.AndroidBridge && window.AndroidBridge.configureSensors) {
-            window.AndroidBridge.configureSensors(!!s.airWave, !!s.deskTap, !!s.gyroParallax, !!s.flipFaceDown);
+            window.AndroidBridge.configureSensors(!!s.airWave, !!s.deskTap, needTilt, !!s.flipFaceDown);
         }
         if (!s.gyroParallax) {
             document.documentElement.style.setProperty('--tilt-x', '0px');
@@ -633,17 +660,30 @@
 
     window.onNativeSensorEvent = function (type, val) {
         if (type === 'AIR_DOUBLE_WAVE' || type === 'AIR_WAVE') {
-            SB.handleMusicCommand('next'); SB.wakeDynamicIsland(4500); SB.showToast('Double Wave: Next Track');
+            if (SB.State.display && SB.State.display.aodMode) {
+                SB.State.display.aodMode = false; SB.applyVisualStyles();
+            }
+            SB.handleMusicCommand('next'); SB.wakeDynamicIsland(4500); SB.showToast('Double Wave: Next Song');
         } else if (type === 'AIR_HOLD_BACK') {
-            SB.handleMusicCommand('prev'); SB.wakeDynamicIsland(4500); SB.showToast('Wave Hold: Previous Track');
+            SB.handleMusicCommand('prev'); SB.wakeDynamicIsland(4500); SB.showToast('Wave Hold: Previous Song');
         } else if (type === 'DESK_TAP') {
+            if (SB.State.display && SB.State.display.aodMode) {
+                SB.State.display.aodMode = false; SB.applyVisualStyles();
+            }
             SB.handleMusicCommand('playpause'); SB.wakeDynamicIsland(3800); SB.showToast('Desk Tap: Play / Pause');
         } else if (type === 'PARALLAX_XY') {
-            if (!(SB.State.sensors && SB.State.sensors.gyroParallax)) return;
             const px = (Math.floor(val / 10000) / 500) - 1;
             const py = ((val % 10000) / 500) - 1;
-            document.documentElement.style.setProperty('--tilt-x', (px * 10).toFixed(2) + 'px');
-            document.documentElement.style.setProperty('--tilt-y', (py * 8).toFixed(2) + 'px');
+            if (SB.State.sensors && SB.State.sensors.gyroParallax) {
+                document.documentElement.style.setProperty('--tilt-x', (px * 10).toFixed(2) + 'px');
+                document.documentElement.style.setProperty('--tilt-y', (py * 8).toFixed(2) + 'px');
+                document.documentElement.style.setProperty('--tilt-orn-x', (px * 15).toFixed(2) + 'px');
+                document.documentElement.style.setProperty('--tilt-orn-y', (py * 12).toFixed(2) + 'px');
+            }
+            if (SB.State.vision && SB.State.vision.dynamicRim) {
+                const ang = Math.round(128 + px * 42 + py * 26);
+                document.documentElement.style.setProperty('--rim-angle', ang + 'deg');
+            }
         } else if (type === 'FLIP_DOWN') {
             flipWasPlaying = !!(SB.Playback && SB.Playback.isPlaying);
             if (flipWasPlaying) SB.handleMusicCommand('pause');
@@ -660,8 +700,10 @@
         if (!(SB.State.webRemote && SB.State.webRemote.enabled)) return;
         if (!window.AndroidBridge || !window.AndroidBridge.pushWebRemoteState) return;
         try {
-            const wsId = (SB.State.workspace && SB.State.workspace.layoutId) || 'ORIGINAL';
+            const wsId = (SB.State.workspace && SB.State.workspace.layoutId) || 'VISION_OS';
             const wsObj = (SB.WORKSPACE_LAYOUTS || []).find(l => l.id === wsId);
+            const envId = (SB.State.vision && SB.State.vision.environment) || 'CLASSIC_GLASS';
+            const envObj = (SB.VISION_ENVIRONMENTS || []).find(e => e.id === envId);
             const vol = window.AndroidBridge.getMediaVolumePercent ? window.AndroidBridge.getMediaVolumePercent() : 60;
             window.AndroidBridge.pushWebRemoteState(JSON.stringify({
                 title: SB.Playback.title,
@@ -670,9 +712,11 @@
                 shuffle: !!SB.Playback.shuffle,
                 liked: !!SB.Playback.liked,
                 volume: vol,
+                immersion: (SB.State.vision && typeof SB.State.vision.immersion === 'number') ? SB.State.vision.immersion : 78,
                 battery: SB.BatteryInfo ? SB.BatteryInfo.percentage : 100,
                 charging: !!(SB.BatteryInfo && SB.BatteryInfo.isCharging),
                 workspace: wsObj ? wsObj.name : wsId,
+                environment: envObj ? envObj.name : envId,
                 pomoPhase: pomo.phase,
                 pomoTime: formatPomo(pomo.remainingSec),
                 aod: !!(SB.State.display && SB.State.display.aodMode),
@@ -696,6 +740,23 @@
             const pct = Math.max(5, Math.min(100, parseInt(payload, 10) || 70));
             SB.State.display.brightness = pct / 100;
             SB.applyVisualStyles(); SB.saveState();
+        } else if (action === 'immersion') {
+            const pct = Math.max(0, Math.min(100, parseInt(payload, 10) || 75));
+            if (!SB.State.vision) SB.State.vision = {};
+            SB.State.vision.immersion = pct;
+            document.documentElement.style.setProperty('--vision-immersion', (pct / 100).toFixed(2));
+            SB.saveState();
+        } else if (action === 'toggle_orbs') {
+            if (SB.toggleOrbHomeView) SB.toggleOrbHomeView();
+        } else if (action === 'swap_focus') {
+            if (SB.swapVisionFocus) SB.swapVisionFocus();
+        } else if (action === 'next_env') {
+            if (!SB.State.vision) SB.State.vision = {};
+            const list = SB.VISION_ENVIRONMENTS || [];
+            const idx = (list.findIndex(x => x.id === (SB.State.vision.environment || 'CLASSIC_GLASS')) + 1) % list.length;
+            SB.State.vision.environment = list[idx].id;
+            SB.applyWorkspaceLayout(); SB.saveState();
+            SB.showToast('World: ' + list[idx].name);
         } else if (action === 'nav') {
             if (payload === 'music') SB.switchNavigation('left', 1);
             else if (payload === 'spotify') SB.switchNavigation('left', 2);
@@ -704,7 +765,7 @@
             else if (payload === 'pomodoro') SB.switchNavigation('right', 3);
             else if (payload === 'history') SB.switchNavigation('right', 4);
         } else if (action === 'next_layout') {
-            const cur = (SB.State.workspace && SB.State.workspace.layoutId) || 'ORIGINAL';
+            const cur = (SB.State.workspace && SB.State.workspace.layoutId) || 'VISION_OS';
             const idx = (SB.WORKSPACE_LAYOUTS.findIndex(x => x.id === cur) + 1) % SB.WORKSPACE_LAYOUTS.length;
             const nextL = SB.WORKSPACE_LAYOUTS[idx];
             if (SB.animateLayoutTransition) SB.animateLayoutTransition(() => SB.setWorkspaceLayout(nextL.id), nextL.name);
@@ -723,7 +784,7 @@
         } else if (action === 'pomo_toggle') {
             SB.switchNavigation('right', 3); SB.togglePomodoro();
         } else if (action === 'pomo_reset') {
-            pomo.running = false;
+            pomo.running = false; document.body.classList.remove('pomo-active');
             const pr = SB.POMO_PRESETS[pomo.presetIdx];
             pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60;
             SB.renderPomodoroStage();
@@ -754,6 +815,7 @@
             SB.saveState();
             islandTab = 'main';
             SB.wakeDynamicIsland(8000);
+            if (SB.renderFloatingWidgets) SB.renderFloatingWidgets();
             SB.showToast(SB.State.desk.stickyNote ? 'Sticky Note pinned' : 'Sticky Note cleared');
         }
         setTimeout(pushRemoteTelemetry, 120);
@@ -768,11 +830,11 @@
                 const wasFocus = pomo.phase === 'FOCUS';
                 if (wasFocus) {
                     pomo.sessionsDone++;
-                    SB.showToast('Focus session complete! Time for a break');
+                    SB.showToast('Focus complete! Take a calm break');
                     SB.playCalmChime('focus_end');
                     SB.flashEdgeNotification('pomo_focus');
                 } else {
-                    SB.showToast('Break complete! Ready to focus');
+                    SB.showToast('Break complete! Ready for focus');
                     SB.playCalmChime('break_end');
                     SB.flashEdgeNotification('pomo_break');
                 }
@@ -796,6 +858,10 @@
                 sleepTimer.active = false;
                 if (SB.Playback.isPlaying) SB.handleMusicCommand('pause');
                 Object.keys(ambNodes).forEach(k => SB.setSoundLayer(k, 0));
+                if (SB.State.vision && SB.State.vision.frostSleep) {
+                    SB.State.display.aodMode = true;
+                    SB.applyVisualStyles();
+                }
                 SB.showToast('Sleep Timer Complete');
             }
         }
@@ -844,7 +910,6 @@
             camZone.addEventListener('touchstart', wake, { passive: true });
         }
 
-        // Swipe Left/Right on Dynamic Island pill to skip/prev; Swipe Down to expand
         const diEl = document.getElementById('dynamic-island');
         if (diEl) {
             let sx = 0, sy = 0;
@@ -861,6 +926,18 @@
                 }
             }, { passive: true });
         }
+
+        // VisionOS Gaze-style radial touch bloom on any button/card
+        document.addEventListener('pointerdown', (e) => {
+            if (!(SB.State.vision && SB.State.vision.gazeBloom)) return;
+            const target = e.target.closest('.glass-surface, .v-orn-btn, .vision-orb-btn, .lux-btn, .ctrl-btn, .studio-card');
+            if (!target) return;
+            const rect = target.getBoundingClientRect();
+            target.style.setProperty('--bloom-x', (((e.clientX - rect.left) / rect.width) * 100).toFixed(1) + '%');
+            target.style.setProperty('--bloom-y', (((e.clientY - rect.top) / rect.height) * 100).toFixed(1) + '%');
+            target.classList.add('gaze-blooming');
+            setTimeout(() => target.classList.remove('gaze-blooming'), 420);
+        }, { passive: true });
 
         document.addEventListener('click', () => {
             if (islandExpanded) { islandExpanded = false; SB.wakeDynamicIsland(3500); }
