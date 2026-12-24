@@ -144,38 +144,31 @@
 
     SB.DEFAULT_STATE = {
         workspace: { layoutId: 'VISION_OS', pipPrimary: 'left', visionFocus: 'left' },
-        vision: {
-            environment: 'CLASSIC_GLASS', immersion: 78, crownDial: true, cornerResize: true,
-            dynamicRim: true, spatialArt: true, gazeBloom: true, magneticOrbs: true,
-            eyeSight: true, floatingPills: true, mindfulnessLotus: true, frostSleep: true
-        },
-        sensors: { airWave: true, deskTap: true, gyroParallax: true, flipFaceDown: false },
+        vision: { environment: 'CLASSIC_GLASS', immersion: 78, crownDial: true, cornerResize: true, dynamicRim: true, spatialArt: true, gazeBloom: true, magneticOrbs: true, eyeSight: true, floatingPills: true, mindfulnessLotus: true, frostSleep: true },
+        island: { finish: 'satin', size: 'standard', align: 'center', visibility: 'camera', autoHideSec: 6, focusShield: false, carousel: true, radialFan: true, gooeySplit: true, chargingMorph: true, liquidSpill: true },
+        privacy: { enabled: false, mode: 'SELECTIVE', strength: 18 },
+        sensors: { airWave: true, deskTap: true, gyroParallax: true, flipFaceDown: false, waveSens: 1.0, tapSens: 1.0 },
+        gestureMap: { doubleWave: 'next', waveHold: 'prev', deskTap: 'playpause', twoFinger: 'playpause' },
         weather: { city: 'Mumbai', lat: 19.076, lon: 72.8777, lastCity: '' },
         alarm: { enabled: false, time: '07:00' },
         ambientSounds: { rain: 0, brown: 0, crackle: 0, ocean: 0 },
         webRemote: { enabled: false },
         desk: { stickyNote: '', timetable: [] },
-        island: { finish: 'satin', size: 'standard', align: 'center', visibility: 'camera', autoHideSec: 6, focusShield: false },
-        navigation: {
-            activePanel: 'left', leftSlide: 1, rightSlide: 1, panelWidthPct: 92,
-            gesturesEnabled: true, cornerSensitivity: 'MEDIUM', cornerAnim: 'RECOIL',
-            showCornerIndicators: true, haptics: 'LIGHT', animSpeed: 0.4,
-            layoutLocked: false, forceSinglePanelOnTablet: false
-        },
+        navigation: { activePanel: 'left', leftSlide: 1, rightSlide: 1, panelWidthPct: 92, gesturesEnabled: true, cornerSensitivity: 'MEDIUM', cornerAnim: 'RECOIL', showCornerIndicators: true, haptics: 'LIGHT', animSpeed: 0.4, layoutLocked: false, forceSinglePanelOnTablet: false },
         music: { layoutIndex: 0, backgroundStyle: 'EXTRACTED_COLOR_BLUR', bgBlur: 'MEDIUM', artworkExpanded: false, hideTemplate: false, hidePhoto: false, showLyrics: false, showVolume: false },
-        material: { styleId: 'LIQUID_GLASS', alpha: 0.36, blur: 24, borderAlpha: 0.55, specular: 0.62, shadow: 0.44, accentColor: '#C7A7FF' },
+        material: { styleId: 'LIQUID_GLASS', buttonPack: 'LIQUID_GLASS', alpha: 0.36, blur: 24, borderAlpha: 0.55, specular: 0.62, shadow: 0.44, accentColor: '#C7A7FF' },
         clock: { layoutIndex: 12, use24Hour: false, showSeconds: false, fontWeight: 600, digitSpacingEm: 0.02, opacity: 1.0, dateFormat: 'FULL' },
-        pomodoro: { layoutIndex: 0 },
+        pomodoro: { layoutIndex: 0, spatial3D: true },
         fonts: { appFont: 'Space Grotesk', unifyAll: true, clock: 'Space Grotesk', title: 'Space Grotesk', artist: 'Space Grotesk', date: 'Space Grotesk', secondary: 'Space Grotesk', controls: 'Space Grotesk', colorClock: '#FFFFFF', colorTitle: '#FFFFFF', colorArtist: '#BFC2CC', colorDate: '#C7A7FF', colorSecondary: '#9EA3B2' },
         stopwatch: { layoutIndex: 8 },
         scenes: { activeSceneId: 'MUSIC_SCENE', autoTimeAtmosphere: true, customScenes: [] },
         notifications: { enabled: true, privacyMode: 'ICON_ONLY', blockedPackages: [] },
-        display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, chargingGlow: true, hideLeftBg: false, hideRightBg: false, livingEffect: 'OFF', oledOrbit: true, chargeAlarmPct: 0, bootAnim: 'SHEEN' },
+        display: { brightness: -1, orientation: 'AUTO', aodMode: false, reducedBrightness: false, reducedMotion: false, performanceMode: false, hideLeftBg: false, hideRightBg: false, livingEffect: 'OFF', oledOrbit: true, bootAnim: 'SHEEN', showHardwarePill: true, gestureUndo: true },
         overviewToolbar: [
             { id: 'guide', label: 'Guide', svg: 'alerts' }, { id: 'workspace', label: 'Screen Mode', svg: 'layout' },
-            { id: 'widgets', label: 'Widget Styles', svg: 'music' }, { id: 'theme_glass', label: 'Theme & Glass', svg: 'scenes' },
-            { id: 'animations', label: 'Animations', svg: 'display' }, { id: 'pomodoro', label: 'Focus', svg: 'timers' },
-            { id: 'remote_desk', label: 'Remote & Notes', svg: 'clock' }, { id: 'gestures', label: 'Settings', svg: 'settings' }
+            { id: 'widgets', label: 'Widget Styles', svg: 'music' }, { id: 'theme_glass', label: 'Theme & Buttons', svg: 'scenes' },
+            { id: 'island', label: 'Island', svg: 'display' }, { id: 'privacy', label: 'Privacy Frost', svg: 'eyeOff' },
+            { id: 'gestures', label: 'Sensors', svg: 'timers' }, { id: 'remote_desk', label: 'Remote', svg: 'settings' }
         ],
         spotify: { clientId: '', accessToken: '', refreshToken: '', tokenExpiry: 0, codeVerifier: '' }
     };
@@ -254,26 +247,8 @@
         SB.applyVisualStyles(); SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); SB.saveState();
     }
 
-    function updateChargingGlow() {
-        const rim = document.getElementById('charging-rim'); if (!rim) return;
-        const batt = SB.BatteryInfo || { percentage: 100, isCharging: false };
-        const show = !!(batt.isCharging && SB.State.display.chargingGlow);
-        if (show) document.documentElement.style.setProperty('--edge-color', 'rgba(96,239,160,0.48)');
-        rim.classList.toggle('active', show);
-    }
-
-    function toggleLeftPanelBg(e) {
-        if (e) e.stopPropagation();
-        SB.State.display.hideLeftBg = !SB.State.display.hideLeftBg;
-        SB.haptic(); SB.applyVisualStyles(); SB.renderMusicPlayer(); SB.saveState();
-    }
-    function toggleRightPanelBg(e) {
-        if (e) e.stopPropagation();
-        SB.State.display.hideRightBg = !SB.State.display.hideRightBg;
-        SB.haptic(); SB.applyVisualStyles(); renderClockStage(); renderStopwatchStage(true);
-        if (SB.renderPomodoroStage) SB.renderPomodoroStage();
-        SB.saveState();
-    }
+    function toggleLeftPanelBg(e) { if (e) e.stopPropagation(); SB.State.display.hideLeftBg = !SB.State.display.hideLeftBg; SB.haptic(); SB.applyVisualStyles(); SB.renderMusicPlayer(); SB.saveState(); }
+    function toggleRightPanelBg(e) { if (e) e.stopPropagation(); SB.State.display.hideRightBg = !SB.State.display.hideRightBg; SB.haptic(); SB.applyVisualStyles(); renderClockStage(); renderStopwatchStage(true); if (SB.renderPomodoroStage) SB.renderPomodoroStage(); SB.saveState(); }
     function leftBgBtnHTML() { return `<div class="left-util-bar"><button class="lux-icon-btn ${SB.State.display.hideLeftBg ? 'active-state' : ''}" data-lbg="1" title="Hide Card Background">${SB.SVG.bgToggle}</button></div>`; }
     function rightBgBtnHTML() { return `<div class="right-util-bar"><button class="lux-icon-btn ${SB.State.display.hideRightBg ? 'active-state' : ''}" data-rbg="1" title="Hide Card Background">${SB.SVG.bgToggle}</button></div>`; }
     SB.toggleLeftPanelBg = toggleLeftPanelBg; SB.toggleRightPanelBg = toggleRightPanelBg; SB.rightBgBtnHTML = rightBgBtnHTML;
@@ -294,8 +269,7 @@
         r.style.setProperty('--anim-speed', (SB.State.display.reducedMotion ? 0.05 : n.animSpeed) + 's');
         r.style.setProperty('--panel-width-pct', n.panelWidthPct + '%');
 
-        const masterId = f.appFont || f.clock || 'Space Grotesk';
-        const masterStack = resolveFontStack(masterId);
+        const masterId = f.appFont || f.clock || 'Space Grotesk', masterStack = resolveFontStack(masterId);
         r.style.setProperty('--font-app', masterStack);
         ['--font-clock', '--font-title', '--font-artist', '--font-date', '--font-secondary', '--font-controls'].forEach(v => r.style.setProperty(v, masterStack));
 
@@ -308,6 +282,9 @@
 
         SB.MATERIAL_STYLES.forEach(ms => document.body.classList.remove('mat-' + ms.id));
         document.body.classList.add('mat-' + (m.styleId || 'LIQUID_GLASS'));
+
+        (SB.BUTTON_PACKS || []).forEach(bp => document.body.classList.remove('btn-pack-' + bp.id));
+        document.body.classList.add('btn-pack-' + (m.buttonPack || 'LIQUID_GLASS'));
 
         ['RECOIL', 'CHEVRON', 'MORPH', 'DRAW', 'ROTATE', 'BREATHE'].forEach(a => document.body.classList.remove('arrow-anim-' + a));
         document.body.classList.add('arrow-anim-' + (n.cornerAnim || 'RECOIL'));
@@ -330,6 +307,8 @@
             if (window.AndroidBridge.setWindowBrightness) window.AndroidBridge.setWindowBrightness(SB.State.display.aodMode ? 0.04 : SB.State.display.brightness);
             if (window.AndroidBridge.setScreenOrientation) window.AndroidBridge.setScreenOrientation(SB.State.display.orientation);
         }
+        if (SB.applyPrivacyDisplay) SB.applyPrivacyDisplay();
+        if (SB.renderHardwarePill) SB.renderHardwarePill();
     };
 
     const canvas = document.getElementById('atmosphere-canvas'), ctx = canvas ? canvas.getContext('2d') : null;
@@ -447,8 +426,7 @@
         tb.innerHTML = SB.State.overviewToolbar.map(i => `<button class="toolbar-item" data-ov="${i.id}">${SB.SVG[i.svg] || SB.SVG.settings}<span>${i.label}</span></button>`).join('');
         tb.querySelectorAll('.toolbar-item').forEach(btn => btn.addEventListener('click', (e) => {
             e.stopPropagation(); const act = btn.dataset.ov; closeGlobalOverview();
-            if (act === 'pomodoro') SB.switchNavigation('right', 3);
-            else SB.openSettings(act);
+            SB.openSettings(act);
         }));
     }
     function closeGlobalOverview() {
@@ -735,7 +713,6 @@
         const secAngle = ((st.elapsedMs % 60000) / 60000) * 360;
         let bestLapMs = st.laps.length ? Math.min(...st.laps.map(l => l.lapMs)) : 0;
         let html = '';
-
         switch (lid) {
             case 'CHRONOGRAPH_PRO': html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:34px;position:relative;width:176px;height:176px;border-radius:50%;border:2px solid rgba(255,255,255,0.16);display:flex;flex-direction:column;align-items:center;justify-content:center;">${Array.from({ length: 12 }).map((_, i) => `<div style="position:absolute;inset:5px;transform:rotate(${i * 30}deg);"><div style="width:2px;height:7px;background:rgba(199,167,255,0.6);margin:0 auto;"></div></div>`).join('')}<div style="position:absolute;inset:10px;transform:rotate(${secAngle}deg);"><div style="width:2px;height:12px;background:#75E6F7;margin:0 auto;border-radius:2px;box-shadow:0 0 8px #75E6F7;"></div></div><div class="clock-digits" style="font-size:26px;">${mainStr}</div><div style="font-size:10px;color:var(--accent-ice);margin-top:4px;">LAP ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`; break;
             case 'ORBITAL_TIMER': html = `<div class="glass-surface sw-shell" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">${hdr}<div style="margin-top:36px;position:relative;width:166px;height:166px;border-radius:50%;border:1px dashed rgba(199,167,255,0.45);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="position:absolute;inset:0;transform:rotate(${secAngle}deg);"><div style="width:12px;height:12px;border-radius:50%;background:var(--accent-primary);margin:-6px auto 0;box-shadow:0 0 14px var(--accent-primary);"></div></div><div class="clock-digits" style="font-size:27px;">${mainStr}</div><div style="font-size:10px;color:var(--color-secondary);margin-top:4px;">Lap: ${lapStr}</div></div>${lapsHTML(st.laps)}${swCtrlsHTML(st)}</div>`; break;
@@ -801,18 +778,19 @@
         document.getElementById('n-dism').onclick = (e) => { e.stopPropagation(); if (window.AndroidBridge && window.AndroidBridge.dismissNotification) window.AndroidBridge.dismissNotification(top.id); setTimeout(refreshNotifications, 250); };
     }
 
-    // PROPERLY SORTED, PLAIN-ENGLISH SETTINGS WITH INDIVIDUAL PREVIEWS
     const SECTIONS = [
         { id: 'guide', group: 'Start', t: 'Quick Guide', icon: 'alerts', desc: 'Simple guide to every gesture, window and feature.' },
-        { id: 'workspace', group: 'Design', t: 'Screen Mode', icon: 'layout', desc: 'Pick how the whole app is laid out on your screen.' },
-        { id: 'widgets', group: 'Design', t: 'Widget Styles', icon: 'music', desc: 'Choose individual looks for Music, Clock, Stopwatch & Focus.' },
-        { id: 'theme_glass', group: 'Design', t: 'Theme, Fonts & Glass', icon: 'scenes', desc: 'Font, colors, card material, backgrounds & Vision Pro world.' },
-        { id: 'animations', group: 'Design', t: 'Animations & Effects', icon: 'display', desc: 'Startup logo style, corner arrows & spatial motion.' },
-        { id: 'gestures', group: 'Controls', t: 'Air & Touch Controls', icon: 'alerts', desc: 'Hand wave, double-tap desk, flip pause & corner buttons.' },
-        { id: 'focus_alarm', group: 'Controls', t: 'Alarm & Sleep', icon: 'clock', desc: 'Sunrise wake-up alarm & sleep timer fade-out.' },
-        { id: 'remote_desk', group: 'Controls', t: 'Phone Remote & Notes', icon: 'display', desc: 'Control from your phone browser & pin desk reminders.' },
-        { id: 'spotify_alerts', group: 'System', t: 'Spotify & Alerts', icon: 'music', desc: 'Connect Spotify and allow offline track mirroring.' },
-        { id: 'display', group: 'System', t: 'Screen & Battery', icon: 'timers', desc: 'Brightness, orientation, dim mode & battery health.' },
+        { id: 'workspace', group: 'Design', t: 'Screen Mode', icon: 'layout', desc: 'Pick how the whole app is arranged across your tablet.' },
+        { id: 'widgets', group: 'Design', t: 'Widget Styles', icon: 'music', desc: 'Pick individual faces for Music, Clock, Stopwatch & Focus.' },
+        { id: 'theme_glass', group: 'Design', t: 'Theme, Buttons & Glass', icon: 'scenes', desc: 'Fonts, Button Packs, World, Card Glass & Backgrounds.' },
+        { id: 'island', group: 'Design', t: 'Dynamic Island', icon: 'display', desc: 'Style, Carousel, Radial Fan, Gooey Split & Charging Morph.' },
+        { id: 'animations', group: 'Design', t: 'Animations & Motion', icon: 'scenes', desc: 'Startup logo, corner arrows & visionOS spatial effects.' },
+        { id: 'privacy', group: 'Controls', t: 'Privacy Display', icon: 'eyeOff', desc: 'S26-style frosted privacy shield with touch-to-peek lens.' },
+        { id: 'gestures', group: 'Controls', t: 'Sensors, Tester & Remap', icon: 'timers', desc: 'Live wave/tap tester, sensitivity tuning & gesture actions.' },
+        { id: 'focus_alarm', group: 'Controls', t: 'Alarm & Sleep', icon: 'clock', desc: 'Sunrise wake-up alarm & sleep fade-out timer.' },
+        { id: 'remote_desk', group: 'Controls', t: 'Phone Remote & Notes', icon: 'display', desc: 'Co-pilot phone remote QR, sticky notes & city weather.' },
+        { id: 'spotify_alerts', group: 'System', t: 'Spotify & Alerts', icon: 'music', desc: 'Connect Spotify and allow offline song mirroring.' },
+        { id: 'display', group: 'System', t: 'Screen & Telemetry', icon: 'display', desc: 'Brightness, orientation, hardware pill & card backgrounds.' },
         { id: 'backup', group: 'System', t: 'Speed & Reset', icon: 'settings', desc: 'Performance options, backup & factory reset.' }
     ];
 
@@ -832,12 +810,15 @@
         renderSettingsUI();
     };
     function closeSettings() {
-        isSettingsOpen = false; syncCornerVisibility();
+        isSettingsOpen = false; SB.isSensorTesterOpen = false; SB.syncSensorsNative(); syncCornerVisibility();
         document.getElementById('settings-centre-modal').classList.add('hidden');
         SB.saveState();
     }
 
     function renderSettingsUI() {
+        SB.isSensorTesterOpen = (activeSettingsId === 'gestures');
+        SB.syncSensorsNative();
+
         const sb = document.getElementById('settings-sidebar');
         let lastGrp = '';
         sb.innerHTML = SECTIONS.map(s => {
@@ -860,8 +841,8 @@
         } else if (activeSettingsId === 'workspace') {
             const curWs = (st.workspace && st.workspace.layoutId) || 'VISION_OS';
             body.innerHTML = `
-                ${curWs === 'FULLSCREEN_PIP' ? `<div class="control-group"><div class="control-row"><div><strong>Full-Screen Main Card</strong><div class="s-hint">Swap which screen is large vs. small corner PiP.</div></div><button class="lux-btn lux-btn-accent" id="ws-pip-swap">Swap Main ↔ Mini</button></div></div>` : ''}
-                ${curWs === 'VISION_OS' ? `<div class="control-group"><div class="control-row"><div><strong>Front Window in 3D View</strong><div class="s-hint">Choose whether Music or Clock sits closer to you.</div></div><button class="lux-btn lux-btn-accent" id="ws-vis-swap">Swap Front Window</button></div></div>` : ''}
+                ${curWs === 'FULLSCREEN_PIP' ? `<div class="control-group"><div class="control-row"><div><strong>Full-Screen Main Card</strong><div class="s-hint">Swap which screen is large vs. corner PiP.</div></div><button class="lux-btn lux-btn-accent" id="ws-pip-swap">Swap Main ↔ Mini</button></div></div>` : ''}
+                ${curWs === 'VISION_OS' ? `<div class="control-group"><div class="control-row"><div><strong>Front Window in 3D View</strong><div class="s-hint">Bring Music or Clock closer to you.</div></div><button class="lux-btn lux-btn-accent" id="ws-vis-swap">Swap Front Window</button></div></div>` : ''}
                 <div class="studio-grid">${(SB.WORKSPACE_LAYOUTS || []).map((l, i) => `<div class="studio-card pv-card ${curWs === l.id ? 'selected' : ''}" data-wsl="${l.id}">${pvWrap(lPv, 'workspace', l.id)}<div class="pv-title">#${i + 1} · ${l.name}</div><div class="pv-sub">${l.desc}</div></div>`).join('')}</div>`;
             body.querySelectorAll('[data-wsl]').forEach(c => c.onclick = () => {
                 if (SB.animateLayoutTransition) SB.animateLayoutTransition(() => SB.setWorkspaceLayout(c.dataset.wsl));
@@ -875,7 +856,7 @@
             const tabs = [['music', 'Music (16)'], ['clock', 'Clock (22)'], ['stopwatch', 'Stopwatch (18)'], ['pomodoro', 'Focus (4)']];
             let subHtml = '';
             if (widgetSubTab === 'music') {
-                subHtml = `<div class="control-group"><div class="control-row"><div><strong>Hide Album Cover</strong><div class="s-hint">Shows larger song title instead of album photo.</div></div>${luxToggle('m-hp', st.music.hidePhoto)}</div></div>
+                subHtml = `<div class="control-group"><div class="control-row"><div><strong>Hide Album Cover</strong><div class="s-hint">Shows larger song title instead of cover photo.</div></div>${luxToggle('m-hp', st.music.hidePhoto)}</div></div>
                     <div class="studio-grid">${SB.MUSIC_LAYOUTS.map((l, i) => `<div class="studio-card pv-card ${st.music.layoutIndex === i ? 'selected' : ''}" data-ml="${i}">${pvWrap(wPv, 'music', l.id)}<div class="pv-title">#${i + 1} · ${l.name}</div></div>`).join('')}</div>`;
             } else if (widgetSubTab === 'clock') {
                 subHtml = `<div class="control-group"><div class="control-row"><span>24-Hour Time</span>${luxToggle('c-24', st.clock.use24Hour)}</div><div class="control-row"><span>Show Seconds</span>${luxToggle('c-sec', st.clock.showSeconds)}</div><div class="control-row"><span>Date Style</span><select id="c-df" class="glass-select"><option value="FULL" ${st.clock.dateFormat === 'FULL' ? 'selected' : ''}>Full</option><option value="COMPACT" ${st.clock.dateFormat === 'COMPACT' ? 'selected' : ''}>Short</option><option value="ISO" ${st.clock.dateFormat === 'ISO' ? 'selected' : ''}>Numeric</option></select></div><div class="control-row"><span>Thickness</span><input type="range" id="c-wt" min="200" max="700" step="100" value="${st.clock.fontWeight}"/></div></div>
@@ -902,41 +883,38 @@
                 body.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { if (!st.pomodoro) st.pomodoro = {}; st.pomodoro.layoutIndex = parseInt(x.dataset.pl, 10); if (SB.renderPomodoroStage) SB.renderPomodoroStage(); SB.saveState(); renderSettingsUI(); });
             }
         } else if (activeSettingsId === 'theme_glass') {
-            const masterFont = st.fonts.appFont || st.fonts.clock || 'Space Grotesk';
-            const v = st.vision || {}, curEnv = v.environment || 'CLASSIC_GLASS';
+            const masterFont = st.fonts.appFont || st.fonts.clock || 'Space Grotesk', v = st.vision || {}, curEnv = v.environment || 'CLASSIC_GLASS', curBp = st.material.buttonPack || 'LIQUID_GLASS';
             body.innerHTML = `
                 <div class="control-group">
-                    <div class="s-card-title">1. FONT &amp; COLOURS</div>
-                    <div class="control-row"><div><strong>App Font</strong><div class="s-hint">Changes typography cleanly across the entire app.</div></div><select id="f-master" class="glass-select">${SB.FONT_CHOICES.map(f => `<option value="${f.id}" ${masterFont === f.id ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
+                    <div class="s-card-title">1. WHOLE-APP BUTTON PACKS (6)</div>
+                    <div class="studio-grid" style="margin-bottom:0;">${(SB.BUTTON_PACKS || []).map(bp => `<div class="studio-card pv-card ${curBp === bp.id ? 'selected' : ''}" data-bp="${bp.id}">${pvWrap(lPv, 'btnpack', bp.id)}<div class="pv-title">${bp.name}</div><div class="pv-sub">${bp.desc}</div></div>`).join('')}</div>
+                </div>
+                <div class="control-group">
+                    <div class="s-card-title">2. FONT &amp; COLOURS</div>
+                    <div class="control-row"><div><strong>App Font</strong><div class="s-hint">Updates typography across every screen and button.</div></div><select id="f-master" class="glass-select">${SB.FONT_CHOICES.map(f => `<option value="${f.id}" ${masterFont === f.id ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
                     <div class="control-row"><span>Accent Colour</span></div>${swatchesHTML('accentColor', st.material.accentColor)}
                     <div class="control-row" style="margin-top:10px;"><span>Clock Colour</span></div>${swatchesHTML('colorClock', st.fonts.colorClock)}
                 </div>
                 <div class="control-group">
-                    <div class="s-card-title">2. VISIONOS WORLD &amp; IMMERSION</div>
-                    <div class="control-row"><div><strong>Environment Immersion (${v.immersion || 78}%)</strong><div class="s-hint">Controls how visible the background world is behind windows.</div></div><input type="range" id="v-im" min="0" max="100" value="${v.immersion || 78}"/></div>
+                    <div class="s-card-title">3. VISIONOS WORLD &amp; IMMERSION</div>
+                    <div class="control-row"><div><strong>World Immersion (${v.immersion || 78}%)</strong><div class="s-hint">Controls background world depth behind windows.</div></div><input type="range" id="v-im" min="0" max="100" value="${v.immersion || 78}"/></div>
                     <div class="studio-grid" style="margin-top:12px;margin-bottom:0;">${(SB.VISION_ENVIRONMENTS || []).map(e => `<div class="studio-card pv-card ${curEnv === e.id ? 'selected' : ''}" data-env="${e.id}">${pvWrap(lPv, 'env', e.id)}<div class="pv-title">${e.name}</div><div class="pv-sub">${e.desc}</div></div>`).join('')}</div>
                 </div>
                 <div class="control-group">
-                    <div class="s-card-title">3. CARD SURFACE &amp; TRANSPARENCY</div>
+                    <div class="s-card-title">4. CARD SURFACE &amp; TRANSPARENCY</div>
                     <div class="control-row"><span>Card Transparency</span><input type="range" id="m-a" min="0.1" max="0.95" step="0.02" value="${st.material.alpha}"/></div>
                     <div class="control-row"><span>Edge Rim Glow</span><input type="range" id="m-br" min="0.05" max="1" step="0.05" value="${st.material.borderAlpha}"/></div>
                     <div class="studio-grid" style="margin-top:12px;margin-bottom:0;">${SB.MATERIAL_STYLES.map(m => `<div class="studio-card pv-card ${st.material.styleId === m.id ? 'selected' : ''}" data-mt="${m.id}">${pvWrap(wPv, 'material', m.id)}<div class="pv-title">${m.name}</div></div>`).join('')}</div>
                 </div>
                 <div class="control-group">
-                    <div class="s-card-title">4. BACKGROUND TEXTURE</div>
+                    <div class="s-card-title">5. BACKGROUND TEXTURE &amp; PRESETS</div>
                     <div class="control-row"><span>Time-of-Day Tint</span>${luxToggle('c-atmo', st.scenes.autoTimeAtmosphere)}</div>
-                    <div class="studio-grid" style="margin-top:10px;margin-bottom:0;">${SB.BACKGROUND_STYLES.map(b => `<div class="studio-card pv-card ${st.music.backgroundStyle === b.id ? 'selected' : ''}" data-bg="${b.id}">${pvWrap(wPv, 'bg', b.id)}<div class="pv-title">${b.name}</div></div>`).join('')}</div>
-                </div>
-                <div class="control-group">
-                    <div class="s-card-title">5. QUICK ROOM PRESETS</div>
+                    <div class="studio-grid" style="margin-top:10px;">${SB.BACKGROUND_STYLES.map(b => `<div class="studio-card pv-card ${st.music.backgroundStyle === b.id ? 'selected' : ''}" data-bg="${b.id}">${pvWrap(wPv, 'bg', b.id)}<div class="pv-title">${b.name}</div></div>`).join('')}</div>
                     <div class="studio-grid" style="margin-bottom:10px;">${SB.BUILTIN_SCENES.map(s => `<div class="studio-card ${st.scenes.activeSceneId === s.id ? 'selected' : ''}" data-sc="${s.id}"><strong>${s.name}</strong><div class="s-hint">${s.desc}</div></div>`).join('')}</div>
                     <button class="lux-btn lux-btn-accent" id="add-sc">+ Save Current Look</button>
                 </div>`;
-            document.getElementById('f-master').onchange = e => {
-                const val = e.target.value; st.fonts.appFont = val;
-                ['clock', 'title', 'artist', 'date', 'secondary', 'controls'].forEach(k => st.fonts[k] = val);
-                SB.applyVisualStyles(); SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); SB.saveState();
-            };
+            body.querySelectorAll('[data-bp]').forEach(c => c.onclick = () => { st.material.buttonPack = c.dataset.bp; SB.applyVisualStyles(); SB.saveState(); renderSettingsUI(); });
+            document.getElementById('f-master').onchange = e => { const val = e.target.value; st.fonts.appFont = val; ['clock', 'title', 'artist', 'date', 'secondary', 'controls'].forEach(k => st.fonts[k] = val); SB.applyVisualStyles(); SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); SB.saveState(); };
             bindSwatches(body);
             document.getElementById('v-im').oninput = e => { st.vision.immersion = parseInt(e.target.value, 10); SB.applyWorkspaceLayout(); };
             body.querySelectorAll('[data-env]').forEach(c => c.onclick = () => { st.vision.environment = c.dataset.env; SB.applyWorkspaceLayout(); SB.saveState(); renderSettingsUI(); });
@@ -947,35 +925,55 @@
             body.querySelectorAll('[data-bg]').forEach(x => x.onclick = () => { st.music.backgroundStyle = x.dataset.bg; SB.applyVisualStyles(); SB.saveState(); renderSettingsUI(); });
             body.querySelectorAll('[data-sc]').forEach(x => x.onclick = () => { applyScene(x.dataset.sc); renderSettingsUI(); });
             document.getElementById('add-sc').onclick = () => { st.scenes.customScenes.push({ id: 'CUSTOM_' + Date.now(), name: 'Preset ' + (st.scenes.customScenes.length + 1), musicLayout: st.music.layoutIndex, clockLayout: st.clock.layoutIndex, swLayout: st.stopwatch.layoutIndex, materialId: st.material.styleId, bgStyle: st.music.backgroundStyle, accent: st.material.accentColor }); SB.saveState(); SB.showToast('Preset saved ✓'); };
+        } else if (activeSettingsId === 'island') {
+            const isl = st.island || {};
+            body.innerHTML = `
+                <div class="control-group">
+                    <div class="s-card-title">APPEARANCE &amp; POSITION</div>
+                    <div class="control-row"><span>Finish</span><select id="i-fin" class="glass-select"><option value="satin" ${isl.finish === 'satin' ? 'selected' : ''}>Satin</option><option value="matte" ${isl.finish === 'matte' ? 'selected' : ''}>Matte</option><option value="glass" ${isl.finish === 'glass' ? 'selected' : ''}>Glass</option><option value="stealth" ${isl.finish === 'stealth' ? 'selected' : ''}>Stealth</option></select></div>
+                    <div class="control-row"><span>Size</span><select id="i-sz" class="glass-select"><option value="compact" ${isl.size === 'compact' ? 'selected' : ''}>Compact</option><option value="standard" ${isl.size === 'standard' ? 'selected' : ''}>Standard</option><option value="wide" ${isl.size === 'wide' ? 'selected' : ''}>Wide</option></select></div>
+                    <div class="control-row"><span>Position</span><select id="i-al" class="glass-select"><option value="center" ${isl.align === 'center' ? 'selected' : ''}>Center</option><option value="left" ${isl.align === 'left' ? 'selected' : ''}>Left</option><option value="right" ${isl.align === 'right' ? 'selected' : ''}>Right</option></select></div>
+                    <div class="control-row"><span>Visibility</span><select id="i-vis" class="glass-select"><option value="camera" ${isl.visibility === 'camera' ? 'selected' : ''}>Auto-Hide (Tap Top)</option><option value="always" ${isl.visibility === 'always' ? 'selected' : ''}>Always Visible</option></select></div>
+                    <div class="control-row"><span>Auto-Hide Delay (${isl.autoHideSec || 6}s)</span><input type="range" id="i-sec" min="3" max="20" step="1" value="${isl.autoHideSec || 6}"/></div>
+                </div>
+                <div class="control-group">
+                    <div class="s-card-title">CRAZY ISLAND FEATURES</div>
+                    <div class="control-row"><div><strong>Swipeable Multi-Page Carousel</strong><div class="s-hint">Swipe up/down on pill: Music ↔ Sun/Moon ↔ Telemetry ↔ Note.</div></div>${luxToggle('i-car', isl.carousel !== false)}</div>
+                    <div class="control-row"><div><strong>Hold-and-Glide Radial Fan</strong><div class="s-hint">Hold pill 0.4s &amp; slide onto Privacy, Dim, Orbs or Focus.</div></div>${luxToggle('i-fan', isl.radialFan !== false)}</div>
+                    <div class="control-row"><div><strong>Gooey Focus Split Bubble</strong><div class="s-hint">Live Focus timer buds out beside the Island cleanly.</div></div>${luxToggle('i-goo', isl.gooeySplit !== false)}</div>
+                    <div class="control-row"><div><strong>Charging Morph Inside Island</strong><div class="s-hint">Stretches cleanly for 4s with wattage &amp; ETA when plugged in.</div></div>${luxToggle('i-chg', isl.chargingMorph !== false)}</div>
+                    <div class="control-row"><div><strong>Top-Bezel Liquid Color Spill</strong><div class="s-hint">Soft ambient album glow spills downward from the top bezel.</div></div>${luxToggle('i-spl', isl.liquidSpill !== false)}</div>
+                    <div class="control-row"><div><strong>Focus Shield (Vault Alerts)</strong><div class="s-hint">Silently holds incoming alerts in the Vault tab.</div></div>${luxToggle('i-shd', !!isl.focusShield)}</div>
+                </div>`;
+            const updIsl = () => { SB.applyIslandClasses(); SB.wakeDynamicIsland(5000); SB.saveState(); };
+            document.getElementById('i-fin').onchange = e => { st.island.finish = e.target.value; updIsl(); };
+            document.getElementById('i-sz').onchange = e => { st.island.size = e.target.value; updIsl(); };
+            document.getElementById('i-al').onchange = e => { st.island.align = e.target.value; updIsl(); };
+            document.getElementById('i-vis').onchange = e => { st.island.visibility = e.target.value; updIsl(); };
+            document.getElementById('i-sec').oninput = e => { st.island.autoHideSec = parseInt(e.target.value, 10); SB.saveState(); };
+            [['i-car', 'carousel'], ['i-fan', 'radialFan'], ['i-goo', 'gooeySplit'], ['i-chg', 'chargingMorph'], ['i-spl', 'liquidSpill'], ['i-shd', 'focusShield']].forEach(([eid, key]) => {
+                document.getElementById(eid).onchange = e => { st.island[key] = e.target.checked; updIsl(); };
+            });
         } else if (activeSettingsId === 'animations') {
             const v = st.vision || {}, curBoot = st.display.bootAnim || 'SHEEN', curArr = st.navigation.cornerAnim || 'RECOIL', fx = st.display.livingEffect || 'OFF';
             body.innerHTML = `
+                <div class="control-group"><div class="s-card-title">1. STARTUP LOGO ANIMATION</div><div class="studio-grid" style="margin-bottom:0;">${(SB.BOOT_ANIMATIONS || []).map(b => `<div class="studio-card pv-card ${curBoot === b.id ? 'selected' : ''}" data-ba="${b.id}">${pvWrap(lPv, 'boot', b.id)}<div class="pv-title">${b.name}</div><div class="pv-sub">${b.desc}</div></div>`).join('')}</div></div>
+                <div class="control-group"><div class="s-card-title">2. CORNER ARROW ANIMATION</div><div class="studio-grid" style="margin-bottom:0;">${(SB.CORNER_ANIMATIONS || []).map(a => `<div class="studio-card pv-card ${curArr === a.id ? 'selected' : ''}" data-ca="${a.id}">${pvWrap(lPv, 'arrow', a.id)}<div class="pv-title">${a.name}</div></div>`).join('')}</div></div>
                 <div class="control-group">
-                    <div class="s-card-title">1. STARTUP LOGO ANIMATION</div>
-                    <div class="studio-grid" style="margin-bottom:0;">${(SB.BOOT_ANIMATIONS || []).map(b => `<div class="studio-card pv-card ${curBoot === b.id ? 'selected' : ''}" data-ba="${b.id}">${pvWrap(lPv, 'boot', b.id)}<div class="pv-title">${b.name}</div><div class="pv-sub">${b.desc}</div></div>`).join('')}</div>
-                </div>
-                <div class="control-group">
-                    <div class="s-card-title">2. CORNER ARROW ANIMATION</div>
-                    <div class="studio-grid" style="margin-bottom:0;">${(SB.CORNER_ANIMATIONS || []).map(a => `<div class="studio-card pv-card ${curArr === a.id ? 'selected' : ''}" data-ca="${a.id}">${pvWrap(lPv, 'arrow', a.id)}<div class="pv-title">${a.name}</div></div>`).join('')}</div>
-                </div>
-                <div class="control-group">
-                    <div class="s-card-title">3. VISIONOS SPATIAL EFFECTS</div>
-                    <div class="control-row"><div><strong>3D Tilt Depth</strong><div class="s-hint">Windows shift slightly in 3D when tilting the tablet.</div></div>${luxToggle('vx-par', !!(st.sensors && st.sensors.gyroParallax))}</div>
-                    <div class="control-row"><div><strong>Light-Catching Glass Rims</strong><div class="s-hint">Specular edge reflections glide with tablet angle.</div></div>${luxToggle('vx-rim', !!v.dynamicRim)}</div>
-                    <div class="control-row"><div><strong>Touch Light Bloom</strong><div class="s-hint">Soft pearlescent glow blooms where you tap buttons.</div></div>${luxToggle('vx-gz', !!v.gazeBloom)}</div>
-                    <div class="control-row"><div><strong>3D Layered Album Art</strong><div class="s-hint">Adds glass sheen and depth around album artwork.</div></div>${luxToggle('vx-art', !!v.spatialArt)}</div>
-                    <div class="control-row"><div><strong>Magnetic Orb Spring Wave</strong><div class="s-hint">Orbs lift smoothly when sliding your finger over Home View.</div></div>${luxToggle('vx-orb', !!v.magneticOrbs)}</div>
-                    <div class="control-row"><div><strong>Digital Crown Immersion Dial</strong><div class="s-hint">Shows the right-edge world dimmer slider in visionOS mode.</div></div>${luxToggle('vx-crn', !!v.crownDial)}</div>
-                    <div class="control-row"><div><strong>Corner Window Resizing</strong><div class="s-hint">Drag bottom-right corner arcs to resize floating windows.</div></div>${luxToggle('vx-rsz', !!v.cornerResize)}</div>
-                    <div class="control-row"><div><strong>EyeSight Focus &amp; Music Ripples</strong><div class="s-hint">Calm glowing perimeter pulse during music or focus.</div></div>${luxToggle('vx-eye', !!v.eyeSight)}</div>
-                    <div class="control-row"><div><strong>Floating Mini-Widgets</strong><div class="s-hint">Shows weather, sticky note &amp; next schedule pills in space.</div></div>${luxToggle('vx-flt', !!v.floatingPills)}</div>
+                    <div class="s-card-title">3. VISIONOS SPATIAL MOTION</div>
+                    <div class="control-row"><div><strong>3D Tilt Depth</strong><div class="s-hint">Windows shift smoothly with tablet tilt.</div></div>${luxToggle('vx-par', !!(st.sensors && st.sensors.gyroParallax))}</div>
+                    <div class="control-row"><div><strong>Light-Catching Glass Rims</strong><div class="s-hint">Specular edge reflections glide with tilt angle.</div></div>${luxToggle('vx-rim', !!v.dynamicRim)}</div>
+                    <div class="control-row"><div><strong>Touch Light Bloom</strong><div class="s-hint">Soft radial glow blooms where you tap buttons.</div></div>${luxToggle('vx-gz', !!v.gazeBloom)}</div>
+                    <div class="control-row"><div><strong>3D Layered Album Art</strong><div class="s-hint">Adds glass sheen and depth on cover artwork.</div></div>${luxToggle('vx-art', !!v.spatialArt)}</div>
+                    <div class="control-row"><div><strong>Magnetic Orb Spring Wave</strong><div class="s-hint">Orbs lift smoothly when sliding across Home View.</div></div>${luxToggle('vx-orb', !!v.magneticOrbs)}</div>
+                    <div class="control-row"><div><strong>Digital Crown Immersion Dial</strong><div class="s-hint">Shows the right-edge world dimmer in visionOS mode.</div></div>${luxToggle('vx-crn', !!v.crownDial)}</div>
+                    <div class="control-row"><div><strong>Corner Window Resizing</strong><div class="s-hint">Drag bottom-right corner arcs to resize windows.</div></div>${luxToggle('vx-rsz', !!v.cornerResize)}</div>
+                    <div class="control-row"><div><strong>EyeSight Focus Pulse</strong><div class="s-hint">Calm cyan perimeter glow while Pomodoro Focus runs.</div></div>${luxToggle('vx-eye', !!v.eyeSight)}</div>
+                    <div class="control-row"><div><strong>Floating Mini-Widgets</strong><div class="s-hint">Shows weather, Sun/Moon &amp; sticky note pills in space.</div></div>${luxToggle('vx-flt', !!v.floatingPills)}</div>
                     <div class="control-row"><div><strong>Mindfulness Break Lotus</strong><div class="s-hint">Blooming breathing flower during Pomodoro breaks.</div></div>${luxToggle('vx-lot', !!v.mindfulnessLotus)}</div>
-                    <div class="control-row"><div><strong>Frost Glass Sleep Fade</strong><div class="s-hint">Softly mists into quiet dim clock when Sleep Timer ends.</div></div>${luxToggle('vx-frs', !!v.frostSleep)}</div>
+                    <div class="control-row"><div><strong>Frost Glass Sleep Fade</strong><div class="s-hint">Softly dims to quiet clock when Sleep Timer ends.</div></div>${luxToggle('vx-frs', !!v.frostSleep)}</div>
                 </div>
-                <div class="control-group">
-                    <div class="s-card-title">4. LIVE BACKGROUND PARTICLES</div>
-                    <div class="studio-grid" style="margin-bottom:0;">${(SB.LIVING_EFFECTS || []).map(e => `<div class="studio-card ${fx === e.id ? 'selected' : ''}" data-fx="${e.id}"><strong>${e.name}</strong></div>`).join('')}</div>
-                </div>`;
+                <div class="control-group"><div class="s-card-title">4. LIVE BACKGROUND PARTICLES</div><div class="studio-grid" style="margin-bottom:0;">${(SB.LIVING_EFFECTS || []).map(e => `<div class="studio-card ${fx === e.id ? 'selected' : ''}" data-fx="${e.id}"><strong>${e.name}</strong></div>`).join('')}</div></div>`;
             body.querySelectorAll('[data-ba]').forEach(c => c.onclick = () => { st.display.bootAnim = c.dataset.ba; SB.saveState(); renderSettingsUI(); SB.showToast('Startup style saved'); });
             body.querySelectorAll('[data-ca]').forEach(c => c.onclick = () => { st.navigation.cornerAnim = c.dataset.ca; SB.applyVisualStyles(); SB.saveState(); renderSettingsUI(); });
             body.querySelectorAll('[data-fx]').forEach(c => c.onclick = () => { st.display.livingEffect = c.dataset.fx; SB.saveState(); renderSettingsUI(); });
@@ -983,53 +981,96 @@
             [['vx-rim', 'dynamicRim'], ['vx-gz', 'gazeBloom'], ['vx-art', 'spatialArt'], ['vx-orb', 'magneticOrbs'], ['vx-crn', 'crownDial'], ['vx-rsz', 'cornerResize'], ['vx-eye', 'eyeSight'], ['vx-flt', 'floatingPills'], ['vx-lot', 'mindfulnessLotus'], ['vx-frs', 'frostSleep']].forEach(([eid, key]) => {
                 document.getElementById(eid).onchange = e => { st.vision[key] = e.target.checked; SB.applyWorkspaceLayout(); SB.renderMusicPlayer(); if (SB.renderPomodoroStage) SB.renderPomodoroStage(); SB.syncSensorsNative(); SB.saveState(); };
             });
-        } else if (activeSettingsId === 'gestures') {
-            const s = st.sensors || {}, n = st.navigation;
+        } else if (activeSettingsId === 'privacy') {
+            const p = st.privacy || { enabled: false, mode: 'SELECTIVE', strength: 18 };
             body.innerHTML = `
                 <div class="control-group">
-                    <div class="s-card-title">HAND &amp; DESK SENSORS</div>
-                    <div class="control-row"><div><strong>Wave Hand Over Camera</strong><div class="s-hint">Double wave (3–8 cm over top camera) = Next · Hold 1s = Previous.</div></div>${luxToggle('sn-w', !!s.airWave)}</div>
-                    <div class="control-row"><div><strong>Double-Tap Desk</strong><div class="s-hint">Tap twice gently on your desk to Play or Pause music.</div></div>${luxToggle('sn-t', !!s.deskTap)}</div>
-                    <div class="control-row"><div><strong>Flip Face-Down to Pause</strong><div class="s-hint">Pauses music when placed face-down; resumes when lifted.</div></div>${luxToggle('sn-f', !!s.flipFaceDown)}</div>
+                    <div class="s-card-title">S26-STYLE FROSTED PRIVACY DISPLAY</div>
+                    <div class="control-row"><div><strong>Enable Frosted Privacy</strong><div class="s-hint">Protects screen with frosted crystal glass instead of black.</div></div>${luxToggle('pr-en', !!p.enabled)}</div>
+                    <div class="control-row"><div><strong>Privacy Mode</strong><div class="s-hint">Selective frosts Alerts, Notes &amp; Spotify while keeping Clock clear.</div></div><select id="pr-md" class="glass-select"><option value="SELECTIVE" ${p.mode === 'SELECTIVE' ? 'selected' : ''}>Selective (Alerts, Notes &amp; Spotify)</option><option value="FULL" ${p.mode === 'FULL' ? 'selected' : ''}>Full Screen Frost</option></select></div>
+                    <div class="control-row"><div><strong>Frost Strength (${p.strength || 18}px)</strong><div class="s-hint">Hold &amp; drag your finger anywhere on frosted areas to peek clearly!</div></div><input type="range" id="pr-st" min="8" max="28" step="1" value="${p.strength || 18}"/></div>
+                </div>`;
+            document.getElementById('pr-en').onchange = e => { st.privacy.enabled = e.target.checked; SB.applyPrivacyDisplay(); SB.saveState(); };
+            document.getElementById('pr-md').onchange = e => { st.privacy.mode = e.target.value; SB.applyPrivacyDisplay(); SB.saveState(); };
+            document.getElementById('pr-st').oninput = e => { st.privacy.strength = parseInt(e.target.value, 10); SB.applyPrivacyDisplay(); };
+        } else if (activeSettingsId === 'gestures') {
+            const s = st.sensors || {}, n = st.navigation, gm = st.gestureMap || {};
+            const actOpts = (cur) => (SB.GESTURE_ACTIONS || []).map(a => `<option value="${a.id}" ${cur === a.id ? 'selected' : ''}>${a.name}</option>`).join('');
+            body.innerHTML = `
+                <div class="control-group">
+                    <div class="s-card-title">LIVE SENSOR TESTER &amp; CALIBRATOR</div>
+                    <p class="s-hint" style="margin-bottom:10px;">Wave over your top camera bezel or tap your desk right now to test live levels.</p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
+                        <div style="padding:10px;border-radius:12px;background:rgba(0,0,0,0.3);"><div style="font-size:11px;color:var(--accent-ice);margin-bottom:5px;">Camera Light Level</div><div class="progress-rail" style="height:8px;"><div id="st-lux-bar" class="progress-fill" style="width:60%;"></div></div></div>
+                        <div style="padding:10px;border-radius:12px;background:rgba(0,0,0,0.3);"><div style="font-size:11px;color:var(--accent-primary);margin-bottom:5px;">Desk Tap Vibration</div><div class="progress-rail" style="height:8px;"><div id="st-tap-bar" class="progress-fill" style="width:10%;"></div></div></div>
+                    </div>
+                    <div id="st-det-badge" style="font-size:12px;font-weight:600;color:#A7F3D0;min-height:18px;">Listening to sensors...</div>
                 </div>
                 <div class="control-group">
-                    <div class="s-card-title">SCREEN CORNERS &amp; LOCKS</div>
-                    <div class="control-row"><div><strong>Show Corner Arrows</strong><div class="s-hint">Displays the quick-jump arrows in all 4 screen corners.</div></div>${luxToggle('n-i', n.showCornerIndicators)}</div>
-                    <div class="control-row"><div><strong>Lock Layout Buttons</strong><div class="s-hint">Prevents accidental layout changes on panels.</div></div>${luxToggle('n-l', n.layoutLocked)}</div>
+                    <div class="s-card-title">SENSITIVITY &amp; SAFETY</div>
+                    <div class="control-row"><div><strong>Wave Hand Over Camera</strong><div class="s-hint">Double wave = Trigger 1 · Hold ~1s = Trigger 2.</div></div>${luxToggle('sn-w', !!s.airWave)}</div>
+                    <div class="control-row"><span>Wave Sensitivity</span><input type="range" id="sn-ws" min="0.5" max="1.5" step="0.1" value="${s.waveSens || 1.0}"/></div>
+                    <div class="control-row"><div><strong>Double-Tap Desk</strong><div class="s-hint">Tap twice gently beside the tablet.</div></div>${luxToggle('sn-t', !!s.deskTap)}</div>
+                    <div class="control-row"><span>Desk Tap Sensitivity</span><input type="range" id="sn-ts" min="0.5" max="1.5" step="0.1" value="${s.tapSens || 1.0}"/></div>
+                    <div class="control-row"><div><strong>Flip Face-Down to Pause</strong><div class="s-hint">Pauses music when placed face-down; resumes when lifted.</div></div>${luxToggle('sn-f', !!s.flipFaceDown)}</div>
+                    <div class="control-row"><div><strong>3-Second Gesture Undo Pill</strong><div class="s-hint">Lets you undo accidental skips or layout jumps in one tap.</div></div>${luxToggle('sn-un', st.display.gestureUndo !== false)}</div>
+                </div>
+                <div class="control-group">
+                    <div class="s-card-title">IF THIS → DO THAT (GESTURE REMAPPER)</div>
+                    <div class="control-row"><span>Double Wave</span><select id="gm-dw" class="glass-select">${actOpts(gm.doubleWave || 'next')}</select></div>
+                    <div class="control-row"><span>Wave &amp; Hold (~1s)</span><select id="gm-wh" class="glass-select">${actOpts(gm.waveHold || 'prev')}</select></div>
+                    <div class="control-row"><span>Double-Tap Desk</span><select id="gm-dt" class="glass-select">${actOpts(gm.deskTap || 'playpause')}</select></div>
+                    <div class="control-row"><span>2-Finger Screen Tap</span><select id="gm-tf" class="glass-select">${actOpts(gm.twoFinger || 'playpause')}</select></div>
+                </div>
+                <div class="control-group">
+                    <div class="s-card-title">CORNER ARROWS &amp; LAYOUT LOCK</div>
+                    <div class="control-row"><span>Show Corner Arrows</span>${luxToggle('n-i', n.showCornerIndicators)}</div>
+                    <div class="control-row"><span>Lock Layout Buttons</span>${luxToggle('n-l', n.layoutLocked)}</div>
                     <div class="control-row"><span>Corner Touch Area</span><select id="n-s" class="glass-select"><option value="LOW" ${n.cornerSensitivity === 'LOW' ? 'selected' : ''}>Small</option><option value="MEDIUM" ${n.cornerSensitivity === 'MEDIUM' ? 'selected' : ''}>Medium</option><option value="HIGH" ${n.cornerSensitivity === 'HIGH' ? 'selected' : ''}>Large</option></select></div>
                     <div class="control-row"><span>Panel Width (${n.panelWidthPct}%)</span><input type="range" id="n-w" min="72" max="100" step="2" value="${n.panelWidthPct}"/></div>
                 </div>`;
+            window.onSensorTesterSample = (luxP, tapP) => {
+                const lb = document.getElementById('st-lux-bar'), tb = document.getElementById('st-tap-bar');
+                if (lb) lb.style.width = luxP + '%';
+                if (tb) tb.style.width = tapP + '%';
+            };
+            window.onSensorTesterDetected = (msg) => {
+                const b = document.getElementById('st-det-badge');
+                if (b) { b.textContent = msg; setTimeout(() => { if (b) b.textContent = 'Listening to sensors...'; }, 2200); }
+            };
             const syncS = () => { SB.syncSensorsNative(); SB.saveState(); };
             document.getElementById('sn-w').onchange = e => { st.sensors.airWave = e.target.checked; syncS(); };
+            document.getElementById('sn-ws').oninput = e => { st.sensors.waveSens = parseFloat(e.target.value); syncS(); };
             document.getElementById('sn-t').onchange = e => { st.sensors.deskTap = e.target.checked; syncS(); };
+            document.getElementById('sn-ts').oninput = e => { st.sensors.tapSens = parseFloat(e.target.value); syncS(); };
             document.getElementById('sn-f').onchange = e => { st.sensors.flipFaceDown = e.target.checked; syncS(); };
+            document.getElementById('sn-un').onchange = e => { st.display.gestureUndo = e.target.checked; SB.saveState(); };
+            [['gm-dw', 'doubleWave'], ['gm-wh', 'waveHold'], ['gm-dt', 'deskTap'], ['gm-tf', 'twoFinger']].forEach(([id, k]) => {
+                document.getElementById(id).onchange = e => { if (!st.gestureMap) st.gestureMap = {}; st.gestureMap[k] = e.target.value; SB.saveState(); };
+            });
             document.getElementById('n-i').onchange = e => { n.showCornerIndicators = e.target.checked; SB.applyVisualStyles(); SB.saveState(); };
             document.getElementById('n-l').onchange = e => { n.layoutLocked = e.target.checked; SB.renderMusicPlayer(); renderClockStage(); renderStopwatchStage(true); SB.saveState(); };
             document.getElementById('n-s').onchange = e => { n.cornerSensitivity = e.target.value; SB.applyVisualStyles(); SB.saveState(); };
             document.getElementById('n-w').oninput = e => { n.panelWidthPct = parseInt(e.target.value, 10); SB.applyVisualStyles(); };
         } else if (activeSettingsId === 'focus_alarm') {
             const al = st.alarm || { enabled: false, time: '07:00' };
-            body.innerHTML = `
-                <div class="control-group"><div class="control-row"><div><strong>Pomodoro Focus &amp; Sound Mixer</strong><div class="s-hint">Calm end chimes + Rain, Ocean, Brown Noise &amp; Crackle.</div></div><button class="lux-btn lux-btn-accent" id="go-pomo">Open Focus</button></div></div>
-                <div class="control-group"><div class="control-row"><div><strong>Sunrise Wake Alarm</strong><div class="s-hint">Warms the screen gently 15 mins before wake-up time.</div></div>${luxToggle('al-en', !!al.enabled)}</div><div class="control-row"><span>Wake Time</span><input type="time" id="al-tm" class="glass-input" value="${SB.escapeHtml(al.time || '07:00')}"/></div></div>
-                <div class="control-group"><div class="s-card-title">SLEEP FADE-OUT TIMER</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${[0, 15, 30, 45, 60].map(m => `<button class="lux-btn" data-slp="${m}">${m === 0 ? 'Off' : m + ' min'}</button>`).join('')}</div></div>`;
+            body.innerHTML = `<div class="control-group"><div class="control-row"><div><strong>Pomodoro Focus &amp; 360° Sound Mixer</strong><div class="s-hint">Calm end chimes + 3D orbiting Rain, Ocean &amp; Noise.</div></div><button class="lux-btn lux-btn-accent" id="go-pomo">Open Focus</button></div></div><div class="control-group"><div class="control-row"><div><strong>Sunrise Wake Alarm</strong><div class="s-hint">Warms the screen gently 15 mins before wake-up time.</div></div>${luxToggle('al-en', !!al.enabled)}</div><div class="control-row"><span>Wake Time</span><input type="time" id="al-tm" class="glass-input" value="${SB.escapeHtml(al.time || '07:00')}"/></div></div><div class="control-group"><div class="s-card-title">SLEEP FADE-OUT TIMER</div><div style="display:flex;gap:8px;flex-wrap:wrap;">${[0, 15, 30, 45, 60].map(m => `<button class="lux-btn" data-slp="${m}">${m === 0 ? 'Off' : m + ' min'}</button>`).join('')}</div></div>`;
             document.getElementById('go-pomo').onclick = () => { closeSettings(); SB.switchNavigation('right', 3); };
             document.getElementById('al-en').onchange = e => { st.alarm.enabled = e.target.checked; SB.saveState(); };
             document.getElementById('al-tm').onchange = e => { st.alarm.time = e.target.value; SB.saveState(); };
             body.querySelectorAll('[data-slp]').forEach(b => b.onclick = () => SB.setSleepTimer(parseInt(b.dataset.slp, 10)));
         } else if (activeSettingsId === 'remote_desk') {
-            const wr = st.webRemote || { enabled: false }, dk = st.desk || { stickyNote: '', timetable: [] }, w = st.weather || { city: 'Mumbai' };
+            const wr = st.webRemote || { enabled: false }, dk = st.desk || { stickyNote: '', timetable: [] }, w = st.weather || { city: 'Mumbai' }, astro = SB.getAstroInfo ? SB.getAstroInfo() : null;
             let diag = { url: '', hasWifi: true, cellularOnly: false };
             if (window.AndroidBridge && window.AndroidBridge.getNetworkDiagnosticsJson) { try { diag = JSON.parse(window.AndroidBridge.getNetworkDiagnosticsJson()); } catch (e) {} }
-            else if (window.AndroidBridge && window.AndroidBridge.getWebRemoteUrl) diag.url = window.AndroidBridge.getWebRemoteUrl();
             const qrSvg = (wr.enabled && diag.url && SB.generateQrSvg) ? SB.generateQrSvg(diag.url) : '';
             body.innerHTML = `
                 <div class="control-group">
-                    <div class="control-row"><div><strong>Phone Browser Remote</strong><div class="s-hint">${wr.enabled ? (diag.url ? `Open <strong style="color:var(--accent-ice);">${SB.escapeHtml(diag.url)}</strong> (use <b>http://</b>, not https://)` : 'No Wi-Fi IP found — connect both devices to the same Wi-Fi.') : 'Turn ON to control StandBy from your phone.'}</div>${wr.enabled && diag.cellularOnly ? `<div class="s-hint" style="color:#FF9D91;">Tablet is on mobile data only. Connect both devices to Wi-Fi / Hotspot.</div>` : ''}</div>${luxToggle('wr-en', !!wr.enabled)}</div>
-                    ${qrSvg ? `<div style="display:flex;align-items:center;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">${qrSvg}<div style="display:flex;flex-direction:column;gap:8px;"><div class="s-hint">Scan QR with your phone camera to open the remote over <strong>http://</strong>.</div><button class="lux-btn" id="wr-copy" style="align-self:flex-start;">Copy Link</button></div></div>` : ''}
+                    <div class="control-row"><div><strong>Co-Pilot Phone Remote (With Live Lyrics)</strong><div class="s-hint">${wr.enabled ? (diag.url ? `Open <strong style="color:var(--accent-ice);">${SB.escapeHtml(diag.url)}</strong> (use <b>http://</b>, not https://)` : 'No Wi-Fi IP found — connect both devices to same Wi-Fi.') : 'Turn ON to mirror art &amp; lyrics and control from your phone.'}</div>${wr.enabled && diag.cellularOnly ? `<div class="s-hint" style="color:#FF9D91;">Tablet is on mobile data only. Connect both devices to Wi-Fi / Hotspot.</div>` : ''}</div>${luxToggle('wr-en', !!wr.enabled)}</div>
+                    ${qrSvg ? `<div style="display:flex;align-items:center;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">${qrSvg}<div style="display:flex;flex-direction:column;gap:8px;"><div class="s-hint">Scan QR to open your live Co-Pilot remote over <strong>http://</strong>.</div><button class="lux-btn" id="wr-copy" style="align-self:flex-start;">Copy Link</button></div></div>` : ''}
                 </div>
                 <div class="control-group"><div class="s-card-title">DESK STICKY NOTE</div><div style="display:flex;gap:8px;"><input id="dk-st" class="glass-input" style="flex:1;" value="${SB.escapeHtml(dk.stickyNote || '')}" placeholder="Shown inside Dynamic Island &amp; Spatial Pin..."/><button class="lux-btn lux-btn-accent" id="dk-st-s">Pin</button></div></div>
-                <div class="control-group"><div class="s-card-title">WEATHER CITY</div><div style="display:flex;gap:8px;"><input id="w-city" class="glass-input" style="flex:1;" value="${SB.escapeHtml(w.city || '')}" placeholder="City name"/><button class="lux-btn lux-btn-accent" id="w-save">Save</button></div></div>
+                <div class="control-group"><div class="s-card-title">CITY WEATHER &amp; ASTRONOMY</div><div style="display:flex;gap:8px;margin-bottom:8px;"><input id="w-city" class="glass-input" style="flex:1;" value="${SB.escapeHtml(w.city || '')}" placeholder="City name"/><button class="lux-btn lux-btn-accent" id="w-save">Save</button></div>${astro ? `<div class="s-hint">Sunrise: ${astro.sunriseStr} · Sunset: ${astro.sunsetStr} · Moon: ${astro.moonName} (${astro.illumPct}%)</div>` : ''}</div>
                 <div class="control-group"><div class="s-card-title">DAILY SCHEDULE (${dk.timetable.length})</div><div style="display:flex;gap:8px;margin-bottom:8px;"><input type="time" id="tt-t" class="glass-input" value="18:00"/><input id="tt-n" class="glass-input" style="flex:1;" placeholder="Class / Workout"/><button class="lux-btn lux-btn-accent" id="tt-add">Add</button></div>${dk.timetable.map((x, i) => `<div class="control-row"><span><strong>${SB.escapeHtml(x.time)}</strong> · ${SB.escapeHtml(x.title)}</span><button class="lux-icon-btn" style="width:26px;height:26px;" data-dtt="${i}">✕</button></div>`).join('')}</div>`;
             document.getElementById('wr-en').onchange = e => { st.webRemote.enabled = e.target.checked; if (window.AndroidBridge) { e.target.checked ? window.AndroidBridge.startWebRemote() : window.AndroidBridge.stopWebRemote(); } SB.saveState(); renderSettingsUI(); };
             const cpBtn = document.getElementById('wr-copy'); if (cpBtn && diag.url) cpBtn.onclick = async () => { try { await navigator.clipboard.writeText(diag.url); SB.showToast('Copied ' + diag.url); } catch (e) {} };
@@ -1039,9 +1080,7 @@
             body.querySelectorAll('[data-dtt]').forEach(b => b.onclick = () => { st.desk.timetable.splice(parseInt(b.dataset.dtt, 10), 1); SB.saveState(); if (SB.renderFloatingWidgets) SB.renderFloatingWidgets(); renderSettingsUI(); });
         } else if (activeSettingsId === 'spotify_alerts') {
             const ok = window.AndroidBridge && window.AndroidBridge.isNotificationAccessGranted && window.AndroidBridge.isNotificationAccessGranted();
-            body.innerHTML = `
-                <div class="control-group"><div class="s-card-title">SPOTIFY ACCOUNT</div><p class="s-hint" style="margin-bottom:10px;">Redirect URI: <code>standby://spotify-callback</code></p><div class="control-row"><span>Client ID</span><input id="sp-cid" class="glass-input" style="min-width:210px;" value="${SB.escapeHtml(st.spotify.clientId)}"/></div><div style="display:flex;gap:10px;margin-top:10px;"><button class="lux-btn lux-btn-accent" id="sp-go">Connect Spotify</button><button class="lux-btn lux-btn-danger" id="sp-out">Disconnect</button></div></div>
-                <div class="control-group"><div class="s-card-title">OFFLINE MIRRORING &amp; ALERTS</div><div class="control-row"><div><strong>Notification Access</strong><div class="s-hint">Lets StandBy show offline Spotify songs &amp; edge glow alerts.</div></div><button class="lux-btn lux-btn-accent" id="n-perm">${ok ? 'Granted ✓' : 'Allow Access'}</button></div><div class="control-row"><span>Show Alert Pill</span>${luxToggle('n-en', st.notifications.enabled)}</div><div class="control-row"><span>Privacy Detail</span><select id="n-pr" class="glass-select"><option value="ICON_ONLY" ${st.notifications.privacyMode === 'ICON_ONLY' ? 'selected' : ''}>Count Only</option><option value="TITLE_ONLY" ${st.notifications.privacyMode === 'TITLE_ONLY' ? 'selected' : ''}>App + Title</option><option value="FULL" ${st.notifications.privacyMode === 'FULL' ? 'selected' : ''}>Full Text</option></select></div></div>`;
+            body.innerHTML = `<div class="control-group"><div class="s-card-title">SPOTIFY ACCOUNT</div><p class="s-hint" style="margin-bottom:10px;">Redirect URI: <code>standby://spotify-callback</code></p><div class="control-row"><span>Client ID</span><input id="sp-cid" class="glass-input" style="min-width:210px;" value="${SB.escapeHtml(st.spotify.clientId)}"/></div><div style="display:flex;gap:10px;margin-top:10px;"><button class="lux-btn lux-btn-accent" id="sp-go">Connect Spotify</button><button class="lux-btn lux-btn-danger" id="sp-out">Disconnect</button></div></div><div class="control-group"><div class="s-card-title">OFFLINE MIRRORING &amp; ALERTS</div><div class="control-row"><div><strong>Notification Access</strong><div class="s-hint">Mirrors offline Spotify tracks &amp; notification edge alerts.</div></div><button class="lux-btn lux-btn-accent" id="n-perm">${ok ? 'Granted ✓' : 'Allow Access'}</button></div><div class="control-row"><span>Show Alert Pill</span>${luxToggle('n-en', st.notifications.enabled)}</div><div class="control-row"><span>Privacy Detail</span><select id="n-pr" class="glass-select"><option value="ICON_ONLY" ${st.notifications.privacyMode === 'ICON_ONLY' ? 'selected' : ''}>Count Only</option><option value="TITLE_ONLY" ${st.notifications.privacyMode === 'TITLE_ONLY' ? 'selected' : ''}>App + Title</option><option value="FULL" ${st.notifications.privacyMode === 'FULL' ? 'selected' : ''}>Full Text</option></select></div></div>`;
             document.getElementById('sp-go').onclick = () => { st.spotify.clientId = document.getElementById('sp-cid').value.trim(); SB.saveState(); SB.startSpotifyPKCE(); };
             document.getElementById('sp-out').onclick = () => { st.spotify.accessToken = ''; st.spotify.refreshToken = ''; SB.Playback.connected = false; SB.saveState(); renderSettingsUI(); };
             document.getElementById('n-perm').onclick = () => window.AndroidBridge && window.AndroidBridge.openNotificationAccessSettings();
@@ -1049,11 +1088,10 @@
             document.getElementById('n-pr').onchange = e => { st.notifications.privacyMode = e.target.value; renderAmbientNotifications(); SB.saveState(); };
         } else if (activeSettingsId === 'display') {
             const d = st.display, b = SB.BatteryInfo || { percentage: 100, tempC: 30, currentMa: 0, watts: 0 };
-            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Live Battery</span><strong>${b.percentage}% · ${b.tempC}°C · ${b.currentMa}mA (${b.watts}W)</strong></div><div class="control-row"><span>Full Charge Chime</span><select id="d-ca" class="glass-select"><option value="0" ${!d.chargeAlarmPct ? 'selected' : ''}>Off</option><option value="80" ${d.chargeAlarmPct === 80 ? 'selected' : ''}>80%</option><option value="90" ${d.chargeAlarmPct === 90 ? 'selected' : ''}>90%</option><option value="100" ${d.chargeAlarmPct === 100 ? 'selected' : ''}>100%</option></select></div><div class="control-row"><span>Hide Left Card Background</span>${luxToggle('d-lbg', !!d.hideLeftBg)}</div><div class="control-row"><span>Hide Right Card Background</span>${luxToggle('d-rbg', !!d.hideRightBg)}</div><div class="control-row"><span>Charging Edge Glow</span>${luxToggle('d-chg', d.chargingGlow)}</div><div class="control-row"><span>Burn-In Guard (Pixel Orbit)</span>${luxToggle('d-orb', !!d.oledOrbit)}</div><div class="control-row"><span>Brightness</span><input type="range" id="d-br" min="-0.05" max="1" step="0.05" value="${d.brightness}"/></div><div class="control-row"><span>Night Dim Mode</span>${luxToggle('d-aod', d.aodMode)}</div><div class="control-row"><span>Rotation</span><select id="d-or" class="glass-select"><option value="AUTO" ${d.orientation === 'AUTO' ? 'selected' : ''}>Auto</option><option value="LANDSCAPE" ${d.orientation === 'LANDSCAPE' ? 'selected' : ''}>Landscape</option><option value="PORTRAIT" ${d.orientation === 'PORTRAIT' ? 'selected' : ''}>Portrait</option></select></div></div>`;
-            document.getElementById('d-ca').onchange = e => { d.chargeAlarmPct = parseInt(e.target.value, 10); SB.saveState(); };
+            body.innerHTML = `<div class="control-group"><div class="control-row"><span>Live Battery Health</span><strong>${b.percentage}% · ${b.tempC}°C · ${b.currentMa}mA (${b.watts}W)</strong></div><div class="control-row"><div><strong>Hardware &amp; Wi-Fi Status Pill</strong><div class="s-hint">Shows Wi-Fi, Speaker/Bluetooth, Battery &amp; Watts at top.</div></div>${luxToggle('d-hw', d.showHardwarePill !== false)}</div><div class="control-row"><span>Hide Left Card Background</span>${luxToggle('d-lbg', !!d.hideLeftBg)}</div><div class="control-row"><span>Hide Right Card Background</span>${luxToggle('d-rbg', !!d.hideRightBg)}</div><div class="control-row"><span>Burn-In Guard (Pixel Orbit)</span>${luxToggle('d-orb', !!d.oledOrbit)}</div><div class="control-row"><span>Brightness</span><input type="range" id="d-br" min="-0.05" max="1" step="0.05" value="${d.brightness}"/></div><div class="control-row"><span>Night Dim Mode</span>${luxToggle('d-aod', d.aodMode)}</div><div class="control-row"><span>Rotation</span><select id="d-or" class="glass-select"><option value="AUTO" ${d.orientation === 'AUTO' ? 'selected' : ''}>Auto</option><option value="LANDSCAPE" ${d.orientation === 'LANDSCAPE' ? 'selected' : ''}>Landscape</option><option value="PORTRAIT" ${d.orientation === 'PORTRAIT' ? 'selected' : ''}>Portrait</option></select></div></div>`;
+            document.getElementById('d-hw').onchange = e => { d.showHardwarePill = e.target.checked; SB.applyVisualStyles(); SB.saveState(); };
             document.getElementById('d-lbg').onchange = () => toggleLeftPanelBg();
             document.getElementById('d-rbg').onchange = () => toggleRightPanelBg();
-            document.getElementById('d-chg').onchange = e => { d.chargingGlow = e.target.checked; updateChargingGlow(); SB.saveState(); };
             document.getElementById('d-orb').onchange = e => { d.oledOrbit = e.target.checked; SB.saveState(); };
             document.getElementById('d-br').oninput = e => { d.brightness = parseFloat(e.target.value); SB.applyVisualStyles(); };
             document.getElementById('d-aod').onchange = e => { d.aodMode = e.target.checked; SB.applyVisualStyles(); SB.updateTimeAtmosphere(); SB.saveState(); };
@@ -1072,16 +1110,7 @@
         const mode = (SB.State.display && SB.State.display.bootAnim) || 'SHEEN';
         const now = new Date(), handDeg = ((now.getHours() % 12) * 30 + now.getMinutes() * 0.5).toFixed(1);
         sp.className = 'boot-mode-' + mode;
-        sp.innerHTML = `
-            <div class="boot-stage">
-                <div class="boot-frame-lines"></div>
-                <div class="boot-logo-wrap">
-                    <img src="standby_logo.png" alt="StandBy" class="splash-logo"/>
-                    <div class="boot-sheen-bar"></div>
-                    ${mode === 'HOROLOGY' ? `<div class="boot-clock-hand" style="--target-deg:${handDeg}deg;"></div><div class="boot-center-cap"></div>` : ''}
-                </div>
-            </div>
-            <div class="splash-wordmark boot-wordmark">STANDBY</div>`;
+        sp.innerHTML = `<div class="boot-stage"><div class="boot-frame-lines"></div><div class="boot-logo-wrap"><img src="standby_logo.png" alt="StandBy" class="splash-logo"/><div class="boot-sheen-bar"></div>${mode === 'HOROLOGY' ? `<div class="boot-clock-hand" style="--target-deg:${handDeg}deg;"></div><div class="boot-center-cap"></div>` : ''}</div></div><div class="splash-wordmark boot-wordmark">STANDBY</div>`;
         setTimeout(() => { sp.classList.add('boot-exit'); setTimeout(() => sp.remove(), 600); }, 1450);
     }
 
@@ -1093,7 +1122,7 @@
         if (isOverviewOpen) { closeGlobalOverview(); return true; }
         return false;
     };
-    window.onNativeResume = function () { refreshNotifications(); renderStopwatchStage(true); if (SB.updateBatteryTelemetry) SB.updateBatteryTelemetry(); updateChargingGlow(); SB.pollSpotify(); };
+    window.onNativeResume = function () { refreshNotifications(); renderStopwatchStage(true); if (SB.updateBatteryTelemetry) SB.updateBatteryTelemetry(); SB.pollSpotify(); };
 
     function bootStandBy() {
         SB.loadState();
@@ -1109,13 +1138,12 @@
         renderClockStage();
         renderStopwatchStage(true);
         refreshNotifications();
-        updateChargingGlow();
         SB.renderAtmosphereLoop();
         SB.pollSpotify();
         setInterval(() => { renderClockStage(); if (SB.Playback.isPlaying && SB.Playback.progressMs < SB.Playback.durationMs) { SB.Playback.progressMs += 1000; SB.updateLiveProgressDOM(); } }, 1000);
         setInterval(() => { if (getSwStatus().running) renderStopwatchStage(false); }, 50);
         setInterval(() => { SB.pollSpotify(); }, 2000);
-        setInterval(() => { if (SB.updateBatteryTelemetry) SB.updateBatteryTelemetry(); updateChargingGlow(); }, 4000);
+        setInterval(() => { if (SB.updateBatteryTelemetry) SB.updateBatteryTelemetry(); }, 4000);
         setInterval(SB.updateTimeAtmosphere, 60000);
     }
 
