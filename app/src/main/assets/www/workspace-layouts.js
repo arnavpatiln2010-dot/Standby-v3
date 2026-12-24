@@ -1,7 +1,23 @@
 (function (SB) {
     'use strict';
 
+    SB.VISION_ENVIRONMENTS = [
+        { id: 'CLASSIC_GLASS', name: 'visionOS Classic Glass', desc: 'Luminous frosted glass over aurora depth' },
+        { id: 'MOUNT_HOOD', name: 'Mount Hood Mist', desc: 'Alpine emerald & twilight fog drifting slowly' },
+        { id: 'MOONLIGHT', name: 'Moonlight Crater', desc: 'Nocturnal silver lunar rim & quiet stars' },
+        { id: 'HALEAKALA', name: 'Haleakala Dawn', desc: 'Warm amber horizon glow through smoked glass' },
+        { id: 'BORA_BORA', name: 'Bora Bora Lagoon', desc: 'Deep bioluminescent teal & indigo water' },
+        { id: 'THEATER', name: 'Cinema Theater', desc: 'Pitch-dark room focus with softly lit glass' }
+    ];
+
     SB.WORKSPACE_LAYOUTS = [
+        { id: 'VISION_OS', name: 'visionOS Spatial (Pro)', desc: 'Detached ornament rail, 3D Z-depth windows, grabber bars & orb launcher' },
+        { id: 'COVERFLOW_3D', name: '3D Coverflow Carousel', desc: 'Swipe sideways through angled 3D glass cards' },
+        { id: 'HORIZON_TIDE', name: 'Living Horizon Tide', desc: 'Audio-swaying ambient landscape + sky clock' },
+        { id: 'DOT_MATRIX_LED', name: 'Dot-Matrix LED Studio', desc: 'Micro-dot hardware matrix & matte switches' },
+        { id: 'KINETIC_POSTER', name: 'Kinetic Poster Type', desc: 'Zero-chrome giant editorial motion type (tap to reveal)' },
+        { id: 'STUDIO_BLUEPRINT', name: 'Architectural Blueprint', desc: '1px coordinate crosshairs & technical telemetry' },
+        { id: 'DIETER_DESK_PAD', name: 'Tactile Braun Desk Pad', desc: 'Recessed matte physical keys with tactile depth' },
         { id: 'ORIGINAL', name: 'Original StandBy', desc: 'Classic dual-panel desk view' },
         { id: 'SPATIAL_BENTO', name: 'Spatial Bento + Dock', desc: 'Asymmetric split & disappearing bottom dock' },
         { id: 'TACTILE_CONSOLE', name: 'Tactile Desk Console', desc: 'Matte hardware deck, orange rims & LED tags' },
@@ -23,6 +39,7 @@
     let dockHideTimer = null;
     let toastTimer = null;
     let transitionTimer = null;
+    let coverflowIdx = 0;
 
     SB.showToast = function (msg) {
         const el = document.getElementById('standby-toast');
@@ -30,15 +47,14 @@
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     };
 
-    // Smooth 3D spatial glide animation when switching layouts (Remote & In-App)
     SB.animateLayoutTransition = function (switchFn, label) {
         const ws = document.getElementById('workspace-container');
         if (!ws || (SB.State.display && SB.State.display.reducedMotion)) {
             if (switchFn) switchFn();
-            if (label) SB.showToast('Layout: ' + label);
+            if (label) SB.showToast('Mode: ' + label);
             return;
         }
         clearTimeout(transitionTimer);
@@ -48,9 +64,9 @@
             if (switchFn) switchFn();
             ws.classList.remove('ws-glide-out');
             ws.classList.add('ws-glide-in');
-            if (label) SB.showToast('Layout: ' + label);
+            if (label) SB.showToast('Mode: ' + label);
             setTimeout(() => ws.classList.remove('ws-glide-in'), 480);
-        }, 180);
+        }, 170);
     };
 
     function showDockAndResetTimer() {
@@ -75,154 +91,123 @@
     }
 
     function navigateByKey(key) {
-        if (key === 'music') SB.switchNavigation('left', 1);
-        else if (key === 'spotify') SB.switchNavigation('left', 2);
-        else if (key === 'clock') SB.switchNavigation('right', 1);
-        else if (key === 'stopwatch') SB.switchNavigation('right', 2);
-        else if (key === 'pomodoro') SB.switchNavigation('right', 3);
+        if (key === 'music') { coverflowIdx = 0; SB.switchNavigation('left', 1); }
+        else if (key === 'spotify') { coverflowIdx = 1; SB.switchNavigation('left', 2); }
+        else if (key === 'clock') { coverflowIdx = 2; SB.switchNavigation('right', 1); }
+        else if (key === 'stopwatch') { coverflowIdx = 3; SB.switchNavigation('right', 2); }
+        else if (key === 'pomodoro') { coverflowIdx = 4; SB.switchNavigation('right', 3); }
         else if (key === 'history') SB.switchNavigation('right', 4);
         else if (key === 'settings') SB.openSettings('appearance');
         else if (key === 'swap_pip') {
             SB.State.workspace.pipPrimary = SB.State.workspace.pipPrimary === 'left' ? 'right' : 'left';
-            SB.applyWorkspaceLayout();
-            SB.saveState();
+            SB.applyWorkspaceLayout(); SB.saveState();
         }
     }
 
-    SB.applyWorkspaceLayout = function () {
-        const ws = SB.State.workspace || { layoutId: 'ORIGINAL', pipPrimary: 'left' };
-        const lid = ws.layoutId || 'ORIGINAL';
-        SB.WORKSPACE_LAYOUTS.forEach(l => document.body.classList.remove('layout-' + l.id));
-        document.body.classList.add('layout-' + lid);
-
-        const topBar = document.getElementById('layout-top-bar');
-        const leftRail = document.getElementById('layout-left-rail');
-        const rightRail = document.getElementById('layout-right-rail');
-        const bottomDock = document.getElementById('layout-bottom-dock');
-        const lp = document.getElementById('left-panel');
-        const rp = document.getElementById('right-panel');
-
-        [topBar, leftRail, rightRail, bottomDock].forEach(el => { if (el) el.classList.add('hidden'); });
-        document.body.classList.remove('has-bottom-dock', 'dock-auto-hidden');
-        if (lp) lp.classList.remove('pip-primary', 'pip-mini');
-        if (rp) rp.classList.remove('pip-primary', 'pip-mini');
-        document.querySelectorAll('.panel-slide.quad-expanded').forEach(s => s.classList.remove('quad-expanded'));
-
-        const cur = getNavTargetKey();
-        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const w = SB.WeatherData || {}, b = SB.BatteryInfo || { percentage: 100 };
-
-        if (['TACTILE_CONSOLE', 'DESKTOP_OS_DOCK', 'MASTHEAD_THREE_COL', 'HORIZONTAL_CINEMA', 'FULLSCREEN_PIP', 'SWISS_EDITORIAL', 'TAB_SINGLE_STAGE', 'L_SHAPED_FRAME'].includes(lid) && topBar) {
-            topBar.classList.remove('hidden');
-            const segs = lid === 'TAB_SINGLE_STAGE'
-                ? `<div style="display:flex;gap:4px;">${[['music', 'Music'], ['spotify', 'Spotify'], ['clock', 'Clock'], ['stopwatch', 'Timer'], ['pomodoro', 'Focus']].map(([k, lbl]) => `<button class="dock-pill-btn ${cur === k ? 'active' : ''}" data-lnav="${k}">${lbl}</button>`).join('')}</div>`
-                : `<span style="letter-spacing:0.16em;font-size:10.5px;color:var(--accent-primary);">${lid === 'TACTILE_CONSOLE' ? '01 // CONSOLE' : lid.replace(/_/g, ' ')}</span>`;
-            const pipBtn = lid === 'FULLSCREEN_PIP' ? `<button class="dock-pill-btn active" data-lnav="swap_pip">Swap PiP</button>` : '';
-            topBar.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><strong>${nowStr}</strong>${w.tempC !== null ? `<span style="color:var(--accent-ice);">${Math.round(w.tempC)}°C</span>` : ''}</div>${segs}<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--color-secondary);">${b.percentage}%</span>${pipBtn}<button class="dock-pill-btn" data-lnav="settings">Settings</button></div>`;
+    function ensureEl(id, cls, parent) {
+        let el = document.getElementById(id);
+        if (!el) {
+            el = document.createElement('div');
+            el.id = id;
+            el.className = cls;
+            (parent || document.body).appendChild(el);
         }
+        return el;
+    }
 
-        if (lid === 'COCKPIT_COMMAND' && leftRail) {
-            leftRail.classList.remove('hidden');
-            leftRail.innerHTML = `
-                <div style="display:flex;flex-direction:column;gap:8px;">
-                    <button class="rail-btn ${cur === 'music' ? 'active' : ''}" data-lnav="music" title="Music">${SB.SVG.music}</button>
-                    <button class="rail-btn ${cur === 'spotify' ? 'active' : ''}" data-lnav="spotify" title="Spotify">${SB.SVG.queue}</button>
-                    <button class="rail-btn ${cur === 'clock' ? 'active' : ''}" data-lnav="clock" title="Clock">${SB.SVG.clock}</button>
-                    <button class="rail-btn ${cur === 'stopwatch' ? 'active' : ''}" data-lnav="stopwatch" title="Stopwatch">${SB.SVG.timers}</button>
-                    <button class="rail-btn ${cur === 'pomodoro' ? 'active' : ''}" data-lnav="pomodoro" title="Pomodoro">${SB.SVG.scenes}</button>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:8px;">
-                    <button class="rail-btn" data-lnav="settings" title="Settings">${SB.SVG.settings}</button>
-                </div>`;
-        }
+    // Create VisionOS Detached Ornament Rail, Crown Immersion Dial, Floating Pills & Window Grabbers
+    function ensureVisionChrome() {
+        ensureEl('vision-ornament-rail', 'vision-ornament-rail hidden');
+        ensureEl('vision-crown-dial', 'vision-crown-dial hidden');
+        ensureEl('vision-floating-widgets', 'vision-floating-widgets hidden');
+        ensureEl('vision-coverflow-bar', 'vision-coverflow-bar hidden');
 
-        if (lid === 'L_SHAPED_FRAME' && rightRail) {
-            rightRail.classList.remove('hidden');
-            rightRail.innerHTML = `
-                <div style="text-align:center;">
-                    <div class="clock-digits" style="font-size:28px;">${nowStr}</div>
-                    <div style="font-size:10px;color:var(--accent-primary);margin-top:4px;letter-spacing:0.12em;">L-FRAME STUDIO</div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
-                    ${[['music', 'Now Playing'], ['spotify', 'Spotify App'], ['clock', 'Hero Clock'], ['stopwatch', 'Stopwatch'], ['pomodoro', 'Pomodoro']].map(([k, lbl]) => `<button class="dock-pill-btn ${cur === k ? 'active' : ''}" style="width:100%;justify-content:center;" data-lnav="${k}">${lbl}</button>`).join('')}
-                </div>
-                <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
-                    <button class="dock-pill-btn" style="justify-content:center;" data-lnav="settings">Settings</button>
-                </div>`;
-        }
-
-        // Note: TAB_SINGLE_STAGE intentionally excluded here so only the top switcher shows
-        if (['SPATIAL_BENTO', 'AMOLED_STEALTH', 'CINEMA_AMBIENT', 'DESKTOP_OS_DOCK', 'HORIZONTAL_CINEMA', 'RADIAL_ORBITAL', 'VERTICAL_TOWER'].includes(lid) && bottomDock) {
-            bottomDock.classList.remove('hidden');
-            document.body.classList.add('has-bottom-dock');
-            if (lid === 'DESKTOP_OS_DOCK') {
-                bottomDock.innerHTML = `
-                    <button class="os-app-icon ${cur === 'music' ? 'active' : ''}" data-lnav="music" title="Music">${SB.SVG.music}</button>
-                    <button class="os-app-icon ${cur === 'spotify' ? 'active' : ''}" data-lnav="spotify" title="Spotify">${SB.SVG.queue}</button>
-                    <button class="os-app-icon ${cur === 'clock' ? 'active' : ''}" data-lnav="clock" title="Clock">${SB.SVG.clock}</button>
-                    <button class="os-app-icon ${cur === 'stopwatch' ? 'active' : ''}" data-lnav="stopwatch" title="Stopwatch">${SB.SVG.timers}</button>
-                    <button class="os-app-icon ${cur === 'pomodoro' ? 'active' : ''}" data-lnav="pomodoro" title="Pomodoro">${SB.SVG.scenes}</button>
-                    <button class="os-app-icon" data-lnav="settings" title="Settings">${SB.SVG.settings}</button>`;
-            } else {
-                bottomDock.innerHTML = `
-                    <button class="dock-pill-btn ${cur === 'music' ? 'active' : ''}" data-lnav="music">Player</button>
-                    <button class="dock-pill-btn ${cur === 'spotify' ? 'active' : ''}" data-lnav="spotify">Spotify</button>
-                    <button class="dock-pill-btn ${cur === 'clock' ? 'active' : ''}" data-lnav="clock">Clock</button>
-                    <button class="dock-pill-btn ${cur === 'stopwatch' ? 'active' : ''}" data-lnav="stopwatch">Timer</button>
-                    <button class="dock-pill-btn ${cur === 'pomodoro' ? 'active' : ''}" data-lnav="pomodoro">Focus</button>
-                    <button class="dock-pill-btn" data-lnav="settings">Settings</button>`;
+        ['left', 'right'].forEach(side => {
+            const panel = document.getElementById(side + '-panel');
+            if (!panel) return;
+            if (!panel.querySelector('.vision-window-chrome')) {
+                const bar = document.createElement('div');
+                bar.className = 'vision-window-chrome';
+                bar.innerHTML = `<button class="vision-close-dot" data-vclose="${side}" title="Hide/Show Window">×</button><div class="vision-grabber-bar" data-vgrab="${side}" title="Tap to Bring Forward"></div>`;
+                panel.appendChild(bar);
+                bar.querySelector('[data-vgrab]').onclick = (e) => {
+                    e.stopPropagation();
+                    SB.swapVisionFocus(side);
+                };
+                bar.querySelector('[data-vclose]').onclick = (e) => {
+                    e.stopPropagation();
+                    if (side === 'left' && SB.toggleLeftPanelBg) SB.toggleLeftPanelBg();
+                    if (side === 'right' && SB.toggleRightPanelBg) SB.toggleRightPanelBg();
+                };
             }
-            showDockAndResetTimer();
-        }
-
-        if (lid === 'FULLSCREEN_PIP' && lp && rp) {
-            const primLeft = ws.pipPrimary !== 'right';
-            lp.classList.add(primLeft ? 'pip-primary' : 'pip-mini');
-            rp.classList.add(primLeft ? 'pip-mini' : 'pip-primary');
-        }
-
-        document.querySelectorAll('[data-lnav]').forEach(btn => {
-            btn.onclick = (e) => {
-                e.stopPropagation();
-                SB.haptic();
-                showDockAndResetTimer();
-                navigateByKey(btn.dataset.lnav);
-            };
+            if (!panel.querySelector('.vision-resize-arc')) {
+                const arc = document.createElement('div');
+                arc.className = 'vision-resize-arc';
+                arc.title = 'Drag to Resize Window';
+                panel.appendChild(arc);
+                let resizing = false, startX = 0, startY = 0, baseW = 100, baseH = 100;
+                const onMove = (ev) => {
+                    if (!resizing) return;
+                    const t = (ev.touches && ev.touches[0]) || ev;
+                    const dw = ((t.clientX - startX) / window.innerWidth) * 140;
+                    const dh = ((t.clientY - startY) / window.innerHeight) * 140;
+                    const nw = Math.max(72, Math.min(108, baseW + dw));
+                    const nh = Math.max(72, Math.min(104, baseH + dh));
+                    panel.style.setProperty('--vwin-scale-x', (nw / 100).toFixed(3));
+                    panel.style.setProperty('--vwin-scale-y', (nh / 100).toFixed(3));
+                };
+                const onEnd = () => {
+                    if (!resizing) return;
+                    resizing = false;
+                    document.removeEventListener('pointermove', onMove);
+                    document.removeEventListener('pointerup', onEnd);
+                };
+                arc.addEventListener('pointerdown', (ev) => {
+                    if (!(SB.State.vision && SB.State.vision.cornerResize)) return;
+                    ev.stopPropagation();
+                    resizing = true;
+                    startX = ev.clientX; startY = ev.clientY;
+                    baseW = parseFloat(panel.style.getPropertyValue('--vwin-scale-x') || '1') * 100;
+                    baseH = parseFloat(panel.style.getPropertyValue('--vwin-scale-y') || '1') * 100;
+                    document.addEventListener('pointermove', onMove);
+                    document.addEventListener('pointerup', onEnd);
+                });
+                arc.addEventListener('dblclick', (ev) => {
+                    ev.stopPropagation();
+                    panel.style.removeProperty('--vwin-scale-x');
+                    panel.style.removeProperty('--vwin-scale-y');
+                    SB.showToast('Window size reset');
+                });
+            }
         });
-    };
+    }
 
-    SB.setWorkspaceLayout = function (query) {
-        const q = String(query || '').trim().toLowerCase();
-        let found = SB.WORKSPACE_LAYOUTS.find(l => l.id.toLowerCase() === q || l.name.toLowerCase() === q);
-        if (!found) found = SB.WORKSPACE_LAYOUTS.find(l => l.name.toLowerCase().includes(q) || l.id.toLowerCase().replace(/_/g, ' ').includes(q));
-        if (!found) {
-            const num = parseInt(q, 10);
-            if (!isNaN(num) && SB.WORKSPACE_LAYOUTS[num]) found = SB.WORKSPACE_LAYOUTS[num];
-        }
-        if (!found) return null;
-        SB.State.workspace.layoutId = found.id;
+    SB.swapVisionFocus = function (targetSide) {
+        if (!SB.State.workspace) SB.State.workspace = {};
+        const cur = SB.State.workspace.visionFocus || 'left';
+        SB.State.workspace.visionFocus = targetSide || (cur === 'left' ? 'right' : 'left');
+        SB.haptic();
         SB.applyWorkspaceLayout();
         SB.saveState();
-        return found;
     };
 
-    SB.initWorkspaceLayouts = function () {
-        if (!SB.State.workspace) SB.State.workspace = { layoutId: 'ORIGINAL', pipPrimary: 'left' };
-        document.querySelectorAll('#workspace-container .panel-slide').forEach(slide => {
-            slide.addEventListener('dblclick', () => {
-                if ((SB.State.workspace && SB.State.workspace.layoutId) === 'BENTO_QUAD') {
-                    slide.classList.toggle('quad-expanded');
-                    SB.haptic();
-                }
-            });
-        });
-        const bwz = document.getElementById('bottom-wake-zone');
-        if (bwz) {
-            bwz.addEventListener('touchstart', showDockAndResetTimer, { passive: true });
-            bwz.addEventListener('click', showDockAndResetTimer);
+    function applyCoverflowState() {
+        const lp = document.getElementById('left-panel');
+        const rp = document.getElementById('right-panel');
+        if (!lp || !rp) return;
+        const map = [
+            { side: 'left', slide: 1, label: 'Music' },
+            { side: 'left', slide: 2, label: 'Spotify' },
+            { side: 'right', slide: 1, label: 'Clock' },
+            { side: 'right', slide: 2, label: 'Stopwatch' },
+            { side: 'right', slide: 3, label: 'Focus' }
+        ];
+        const item = map[coverflowIdx] || map[0];
+        if (item.side === 'left') {
+            SB.State.navigation.activePanel = 'left';
+            SB.State.navigation.leftSlide = item.slide;
+        } else {
+            SB.State.navigation.activePanel = 'right';
+            SB.State.navigation.rightSlide = item.slide;
         }
-        document.addEventListener('touchstart', showDockAndResetTimer, { passive: true });
-        document.addEventListener('mousedown', showDockAndResetTimer, { passive: true });
-        SB.applyWorkspaceLayout();
-    };
-})(window.SB = window.SB || {});
+        lp.classList.toggle('cf-center', item.
