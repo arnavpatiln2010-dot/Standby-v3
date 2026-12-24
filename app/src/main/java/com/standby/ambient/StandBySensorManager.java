@@ -23,6 +23,14 @@ public class StandBySensorManager implements SensorEventListener {
     private boolean parallaxEnabled = false;
     private boolean flipFaceDownEnabled = false;
 
+    // Live tuning & Settings tester stream
+    private float waveSensitivity = 1.0f; // 0.5..1.5
+    private float tapSensitivity = 1.0f;  // 0.5..1.5
+    private boolean debugStream = false;
+    private long lastDebugEmitTime = 0L;
+    private float lastLux = 0f;
+    private float peakTapDelta = 0f;
+
     // Proximity wave state
     private boolean wasNear = false;
     private long nearStartTime = 0L;
@@ -79,16 +87,27 @@ public class StandBySensorManager implements SensorEventListener {
         start();
     }
 
+    public void setSensorTuning(float waveSens, float tapSens, boolean debug) {
+        this.waveSensitivity = clamp(waveSens, 0.5f, 1.5f);
+        this.tapSensitivity = clamp(tapSens, 0.5f, 1.5f);
+        boolean restartNeeded = (this.debugStream != debug);
+        this.debugStream = debug;
+        if (restartNeeded) {
+            stop();
+            start();
+        }
+    }
+
     public void start() {
         if (sensorManager == null) return;
-        if (airWaveEnabled) {
+        if (airWaveEnabled || debugStream) {
             if (proximitySensor != null) {
                 sensorManager.registerListener(this, proximitySensor, SensorManager.SENSOR_DELAY_UI);
             } else if (lightSensor != null) {
                 sensorManager.registerListener(this, lightSensor, SensorManager.SENSOR_DELAY_UI);
             }
         }
-        if ((airWaveEnabled || deskTapEnabled || parallaxEnabled || flipFaceDownEnabled) && accelSensor != null) {
+        if ((airWaveEnabled || deskTapEnabled || parallaxEnabled || flipFaceDownEnabled || debugStream) && accelSensor != null) {
             sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_GAME);
         }
     }
@@ -98,14 +117,11 @@ public class StandBySensorManager implements SensorEventListener {
     }
 
     private void processWaveRelease(long now, long durMs, float value) {
-        // Smart Context Lock: ignore if tablet was moved recently or in cooldown
         if (now - lastTabletMoveTime < 1200L || now - lastWaveTriggerTime < 900L) {
             firstWaveTime = 0L;
             return;
         }
-
-        // Quick wave (70ms - 440ms) -> counts toward Double Wave (Next Song)
-        if (durMs >= 70L && durMs <= 440L) {
+        if (durMs >= 70L && durMs <= 460L) {
             if (firstWaveTime == 0L || (now - firstWaveTime) > 1300L) {
                 firstWaveTime = now;
             } else if ((now - firstWaveTime) >= 140L) {
@@ -113,9 +129,7 @@ public class StandBySensorManager implements SensorEventListener {
                 lastWaveTriggerTime = now;
                 callback.onSensorEvent("AIR_DOUBLE_WAVE", value);
             }
-        }
-        // Wave & Hold (650ms - 1450ms) -> Previous ("Back") Song
-        else if (durMs >= 650L && durMs <= 1450L) {
+        } else if (durMs >= 650L && durMs <= 1450L) {
             firstWaveTime = 0L;
             lastWaveTriggerTime = now;
             callback.onSensorEvent("AIR_HOLD_BACK", durMs);
@@ -134,50 +148,55 @@ public class StandBySensorManager implements SensorEventListener {
         long now = System.currentTimeMillis();
         int type = event.sensor.getType();
 
-        if (type == Sensor.TYPE_PROXIMITY && airWaveEnabled) {
+        if (type == Sensor.TYPE_PROXIMITY && (airWaveEnabled || debugStream)) {
             float dist = event.values[0];
             float maxR = event.sensor.getMaximumRange();
             boolean isNear = dist < maxR && dist < 5.0f;
-            if (isNear && !wasNear) {
-                wasNear = true;
-                nearStartTime = now;
-            } else if (!isNear && wasNear) {
-                wasNear = false;
-                processWaveRelease(now, now - nearStartTime, dist);
-            } else if (wasNear && (now - nearStartTime) > 1600L) {
-                // Cancel if covered > 1.6s (long hold removed)
-                wasNear = false;
-                firstWaveTime = 0L;
+            lastLux = isNear ? 5f : 100f;
+            if (airWaveEnabled) {
+                if (isNear && !wasNear) {
+                    wasNear = true;
+                    nearStartTime = now;
+                } else if (!isNear && wasNear) {
+                    wasNear = false;
+                    processWaveRelease(now, now - nearStartTime, dist);
+                } else if (wasNear && (now - nearStartTime) > 1600L) {
+                    wasNear = false;
+                    firstWaveTime = 0L;
+                }
             }
-        } else if (type == Sensor.TYPE_LIGHT && airWaveEnabled && proximitySensor == null) {
+        } else if (type == Sensor.TYPE_LIGHT && (airWaveEnabled || debugStream) && proximitySensor == null) {
             float lux = event.values[0];
             if (baselineLux < 0f) {
                 baselineLux = Math.max(lux, 8f);
                 return;
             }
+            lastLux = baselineLux > 1f ? clamp((lux / baselineLux) * 100f, 0f, 100f) : 100f;
 
-            // Require >= 12 lux room baseline & deep 72% drop to block accidental shadows
-            if (!inShadow) {
-                if (baselineLux >= 12f && lux < baselineLux * 0.28f && (now - lastTabletMoveTime) > 1000L) {
-                    inShadow = true;
-                    shadowStartTime = now;
+            if (airWaveEnabled) {
+                float dropRatio = clamp(0.28f * waveSensitivity, 0.14f, 0.48f);
+                if (!inShadow) {
+                    if (baselineLux >= 12f && lux < baselineLux * dropRatio && (now - lastTabletMoveTime) > 1000L) {
+                        inShadow = true;
+                        shadowStartTime = now;
+                    } else {
+                        baselineLux = 0.90f * baselineLux + 0.10f * Math.max(lux, 8f);
+                    }
                 } else {
-                    baselineLux = 0.90f * baselineLux + 0.10f * Math.max(lux, 8f);
+                    long dur = now - shadowStartTime;
+                    if (dur > 1600L) {
+                        inShadow = false;
+                        firstWaveTime = 0L;
+                        baselineLux = Math.max(lux, 8f);
+                        return;
+                    }
+                    if (lux > baselineLux * 0.72f) {
+                        inShadow = false;
+                        processWaveRelease(now, dur, lux);
+                    }
                 }
             } else {
-                long dur = now - shadowStartTime;
-                // Room lights turned off / prolonged cover (> 1.6s): reset safely without firing
-                if (dur > 1600L) {
-                    inShadow = false;
-                    firstWaveTime = 0L;
-                    baselineLux = Math.max(lux, 8f);
-                    return;
-                }
-                // Rebound back above 72% of baseline
-                if (lux > baselineLux * 0.72f) {
-                    inShadow = false;
-                    processWaveRelease(now, dur, lux);
-                }
+                baselineLux = 0.90f * baselineLux + 0.10f * Math.max(lux, 8f);
             }
         } else if (type == Sensor.TYPE_ACCELEROMETER) {
             float x = event.values[0], y = event.values[1], z = event.values[2];
@@ -193,16 +212,16 @@ public class StandBySensorManager implements SensorEventListener {
 
             slowMag = 0.94f * slowMag + 0.06f * mag;
             float delta = Math.abs(mag - slowMag);
+            if (delta > peakTapDelta) peakTapDelta = delta;
 
-            // Detect full device pickup / heavy movement to protect Air Wave & Desk Tap
             if (delta > 2.8f) {
                 lastTabletMoveTime = now;
                 firstTapTime = 0L;
             }
 
-            // Double-Tap Desk (Play/Pause)
+            float tapThresh = clamp(0.28f / tapSensitivity, 0.15f, 0.62f);
             if (deskTapEnabled && (now - lastTabletMoveTime) > 450L && (now - lastTapTriggerTime) > 1000L) {
-                if (delta >= 0.28f && delta <= 2.6f) {
+                if (delta >= tapThresh && delta <= 2.6f) {
                     if (firstTapTime == 0L || (now - firstTapTime) > 650L) {
                         firstTapTime = now;
                     } else if ((now - firstTapTime) >= 120L) {
@@ -213,7 +232,6 @@ public class StandBySensorManager implements SensorEventListener {
                 }
             }
 
-            // Spatial Gyro-Parallax (~16fps)
             if (parallaxEnabled && (now - lastParallaxEmitTime) >= 60L) {
                 float nx = clamp(x / 9.81f, -1f, 1f);
                 float ny = clamp(y / 9.81f, -1f, 1f);
@@ -229,7 +247,6 @@ public class StandBySensorManager implements SensorEventListener {
                 }
             }
 
-            // Flip Face-Down / Up
             if (flipFaceDownEnabled) {
                 if (z < -7.4f) {
                     if (faceDownCandidateStart == 0L) faceDownCandidateStart = now;
@@ -244,6 +261,14 @@ public class StandBySensorManager implements SensorEventListener {
                         callback.onSensorEvent("FLIP_UP", z);
                     }
                 }
+            }
+
+            if (debugStream && (now - lastDebugEmitTime) >= 120L) {
+                lastDebugEmitTime = now;
+                int lightVal = Math.round(clamp(lastLux, 0f, 100f));
+                int tapVal = Math.round(clamp((peakTapDelta / 1.0f) * 100f, 0f, 100f));
+                peakTapDelta = 0f;
+                callback.onSensorEvent("SENSOR_DEBUG", lightVal * 1000f + tapVal);
             }
         }
     }
