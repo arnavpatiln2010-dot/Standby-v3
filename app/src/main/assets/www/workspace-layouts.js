@@ -21,7 +21,7 @@
 
     SB.WORKSPACE_LAYOUTS = [
         { id: 'ORIGINAL', name: 'Classic Dual Screen', desc: 'Equal Music & Clock side-by-side panels' },
-        { id: 'COVERFLOW_3D', name: '3D Horizontal Coverflow', desc: 'Swipe sideways through all 5 angled 3D glass cards' },
+        { id: 'COVERFLOW_3D', name: '3D Horizontal Coverflow', desc: 'All 5 slides float & rotate independently in 3D perspective' },
         { id: 'HORIZON_TIDE', name: 'Living Horizon Tide', desc: 'Moving wave landscape + floating sky clock' },
         { id: 'DOT_MATRIX_LED', name: 'Nothing OS Dot-Matrix', desc: 'Pure black dot-matrix grid with Nothing Red accents' },
         { id: 'KINETIC_POSTER', name: 'Kinetic Poster', desc: 'Zero boxes — giant clean type (tap to show controls)' },
@@ -47,7 +47,7 @@
             const pill = (s) => `<div style="border-radius:99px;background:rgba(168,216,255,0.35);${s}"></div>`;
             let inner = '';
             switch (id) {
-                case 'COVERFLOW_3D': inner = `<div style="display:flex;align-items:center;justify-content:center;gap:3px;width:100%;height:100%;padding:4px;">${box('width:22%;height:58%;opacity:0.5;transform:perspective(60px) rotateY(18deg);')}${box('width:46%;height:82%;border-color:#A8D8FF;')}${box('width:22%;height:58%;opacity:0.5;transform:perspective(60px) rotateY(-18deg);')}</div>`; break;
+                case 'COVERFLOW_3D': inner = `<div style="display:flex;align-items:center;justify-content:center;gap:3px;width:100%;height:100%;padding:4px;">${box('width:20%;height:52%;opacity:0.4;transform:perspective(60px) rotateY(24deg);')}${box('width:24%;height:68%;opacity:0.7;transform:perspective(60px) rotateY(16deg);')}${box('width:38%;height:84%;border-color:#A8D8FF;z-index:2;')}${box('width:24%;height:68%;opacity:0.7;transform:perspective(60px) rotateY(-16deg);')}${box('width:20%;height:52%;opacity:0.4;transform:perspective(60px) rotateY(-24deg);')}</div>`; break;
                 case 'HORIZON_TIDE': inner = `<div style="position:relative;width:100%;height:100%;overflow:hidden;"><div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#FFF;">10:42</div><svg viewBox="0 0 120 34" style="position:absolute;bottom:0;left:0;width:100%;height:52%;"><path d="M0 16 Q30 4 60 16 T120 14 L120 34 L0 34 Z" fill="rgba(168,216,255,0.35)"/><path d="M0 22 Q40 12 80 22 T120 18 L120 34 L0 34 Z" fill="rgba(199,167,255,0.32)"/></svg></div>`; break;
                 case 'DOT_MATRIX_LED': inner = `<div style="width:100%;height:100%;background:#000 radial-gradient(rgba(255,255,255,0.24) 1px,transparent 1px);background-size:6px 6px;display:flex;align-items:center;justify-content:space-around;padding:6px;"><div style="width:36%;height:70%;border:1px dotted rgba(255,255,255,0.5);border-radius:6px;display:flex;align-items:center;justify-content:center;"><span style="width:8px;height:8px;border-radius:50%;background:#D71920;"></span></div><div style="font-family:monospace;font-size:13px;font-weight:700;letter-spacing:2px;color:#FFF;">10:42</div></div>`; break;
                 case 'KINETIC_POSTER': inner = `<div style="width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;"><div style="font-size:16px;font-weight:800;letter-spacing:-1px;color:#FFF;">10:42</div><div style="font-size:8px;letter-spacing:2px;color:#C7A7FF;">NOW PLAYING</div></div>`; break;
@@ -85,7 +85,7 @@
         }
 
         if (kind === 'boot') {
-            return `<div class="pv-frame anim-pv-box boot-pv-${id}"><div class="boot-pv-logo"></div></div>`;
+            return `<div class="pv-frame anim-pv-box boot-pv-${id}"><div class="boot-pv-logo"><img src="standby_logo.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;"/><div class="boot-pv-sheen"></div></div></div>`;
         }
 
         if (kind === 'arrow') {
@@ -103,7 +103,7 @@
                 POINTER: `<svg viewBox="0 0 24 24" width="22" height="22" fill="var(--accent-primary)"><polygon points="6,6 18,9 9,18"/></svg>`,
                 BRACKET: `<svg viewBox="0 0 24 24" width="22" height="22" stroke="var(--accent-primary)" fill="none" stroke-width="2.2" stroke-linecap="round"><polyline points="16 6 6 6 6 16"/></svg>`,
                 DOUBLE: `<svg viewBox="0 0 24 24" width="22" height="22" stroke="var(--accent-primary)" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="14 6 6 6 6 14"/><polyline points="19 11 11 11 11 19" opacity="0.6"/></svg>`,
-                DOT: `<svg viewBox="0 0 24 24" width="22" height="22" fill="var(--accent-primary)"><circle cx="7" cy="7" r="2"/><circle cx="12" cy="7" r="1.6"/><circle cx="7" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.4"/><circle cx="16" cy="16" r="1.2"/></svg>`,
+                DOT: `<svg viewBox="0 0 24 24" width="22" height="22" fill="var(--accent-primary)"><circle cx="7" cy="7" r="2.2"/><circle cx="12" cy="7" r="1.8"/><circle cx="7" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.5"/><circle cx="16" cy="16" r="1.4"/></svg>`,
                 CAPSULE: `<div style="width:26px;height:26px;border-radius:99px;background:rgba(199,167,255,0.2);border:1px solid rgba(199,167,255,0.5);display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="14" height="14" stroke="#FFF" fill="none" stroke-width="2.2"><polyline points="15 7 7 7 7 15"/></svg></div>`
             };
             return `<div class="pv-frame">${svgMap[id] || svgMap.CHEVRON}</div>`;
@@ -191,50 +191,86 @@
         return el;
     }
 
-    function syncCoverflowIdxFromState() {
-        const n = SB.State.navigation;
-        if (n.activePanel === 'left') coverflowIdx = n.leftSlide === 2 ? 1 : 0;
-        else coverflowIdx = n.rightSlide === 2 ? 3 : (n.rightSlide >= 3 ? 4 : 2);
-    }
+    // Modal Sheet for Screen Mode Visual Previews (Opened directly from Dynamic Island button!)
+    SB.openScreenModePicker = function () {
+        const modal = ensureEl('screen-mode-picker-modal', 'screen-mode-modal hidden');
+        const curWs = (SB.State.workspace && SB.State.workspace.layoutId) || 'ORIGINAL';
+        modal.classList.remove('hidden');
+        modal.innerHTML = `
+            <div class="screen-mode-card glass-surface">
+                <div class="sm-picker-head">
+                    <div>
+                        <strong style="font-size:16px;">Screen Modes</strong>
+                        <div style="font-size:11px;color:var(--color-secondary);margin-top:2px;">Tap any mode to switch with spatial animation.</div>
+                    </div>
+                    <button class="lux-icon-btn" id="sm-picker-close" style="width:30px;height:30px;">✕</button>
+                </div>
+                <div class="sm-picker-grid">
+                    ${(SB.WORKSPACE_LAYOUTS || []).map((l, i) => `
+                        <div class="studio-card pv-card ${curWs === l.id ? 'selected' : ''}" data-pick-mode="${l.id}">
+                            ${SB.getLayoutPreviewThumb('workspace', l.id)}
+                            <div class="pv-title">#${i + 1} · ${l.name}</div>
+                            <div class="pv-sub">${l.desc}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+        document.getElementById('sm-picker-close').onclick = () => modal.classList.add('hidden');
+        modal.onclick = (e) => { if (e.target === modal) modal.classList.add('hidden'); };
+        modal.querySelectorAll('[data-pick-mode]').forEach(c => c.onclick = () => {
+            const chosen = c.dataset.pickMode;
+            modal.classList.add('hidden');
+            SB.animateLayoutTransition(() => SB.setWorkspaceLayout(chosen), (SB.WORKSPACE_LAYOUTS.find(x => x.id === chosen) || {}).name);
+        });
+    };
+
+    // TRUE 3D COVERFLOW: All 5 slides position and glide independently in 3D perspective
+    const CF_SLIDES = [
+        { id: 'left-slide-1', side: 'left', slide: 1, label: 'Music' },
+        { id: 'left-slide-2', side: 'left', slide: 2, label: 'Spotify' },
+        { id: 'right-slide-1', side: 'right', slide: 1, label: 'Clock' },
+        { id: 'right-slide-2', side: 'right', slide: 2, label: 'Stopwatch' },
+        { id: 'right-slide-3', side: 'right', slide: 3, label: 'Focus' }
+    ];
 
     function applyCoverflowState() {
-        syncCoverflowIdxFromState();
-        const lp = document.getElementById('left-panel'), rp = document.getElementById('right-panel');
-        if (!lp || !rp) return;
-        const map = [
-            { side: 'left', slide: 1, label: 'Music' },
-            { side: 'left', slide: 2, label: 'Spotify' },
-            { side: 'right', slide: 1, label: 'Clock' },
-            { side: 'right', slide: 2, label: 'Stopwatch' },
-            { side: 'right', slide: 3, label: 'Focus' }
-        ];
-        const item = map[coverflowIdx] || map[0];
-        lp.classList.toggle('cf-center', item.side === 'left');
-        lp.classList.toggle('cf-side-left', item.side === 'right');
-        rp.classList.toggle('cf-center', item.side === 'right');
-        rp.classList.toggle('cf-side-right', item.side === 'left');
+        const wsEl = document.getElementById('workspace-container');
+        if (!wsEl) return;
+        CF_SLIDES.forEach((item, idx) => {
+            const slideEl = document.getElementById(item.id);
+            if (!slideEl) return;
+            const diff = idx - coverflowIdx;
+            slideEl.setAttribute('data-cf-pos', String(diff));
+            slideEl.classList.toggle('cf-slide-active', diff === 0);
+            slideEl.onclick = (diff !== 0) ? (e) => {
+                e.stopPropagation();
+                SB.haptic();
+                SB.stepCoverflow(diff);
+            } : null;
+        });
 
         const cfBar = document.getElementById('vision-coverflow-bar');
         if (cfBar) {
             cfBar.classList.remove('hidden');
-            cfBar.innerHTML = map.map((m, idx) => `<button class="dock-pill-btn ${idx === coverflowIdx ? 'active' : ''}" data-cfidx="${idx}">${m.label}</button>`).join('');
+            cfBar.innerHTML = CF_SLIDES.map((m, idx) => `<button class="dock-pill-btn ${idx === coverflowIdx ? 'active' : ''}" data-cfidx="${idx}">${m.label}</button>`).join('');
             cfBar.querySelectorAll('[data-cfidx]').forEach(b => b.onclick = (e) => {
                 e.stopPropagation();
-                coverflowIdx = parseInt(b.dataset.cfidx, 10);
-                const t = map[coverflowIdx];
-                SB.switchNavigation(t.side, t.slide);
+                const targetIdx = parseInt(b.dataset.cfidx, 10);
+                SB.stepCoverflow(targetIdx - coverflowIdx);
             });
         }
     }
 
-    SB.stepCoverflow = function (dir) {
-        const map = [
-            { side: 'left', slide: 1 }, { side: 'left', slide: 2 },
-            { side: 'right', slide: 1 }, { side: 'right', slide: 2 }, { side: 'right', slide: 3 }
-        ];
-        coverflowIdx = (coverflowIdx + dir + map.length) % map.length;
-        const t = map[coverflowIdx];
-        SB.switchNavigation(t.side, t.slide);
+    SB.stepCoverflow = function (step) {
+        coverflowIdx = ((coverflowIdx + step) % CF_SLIDES.length + CF_SLIDES.length) % CF_SLIDES.length;
+        const curItem = CF_SLIDES[coverflowIdx];
+        if (curItem) {
+            SB.State.navigation.activePanel = curItem.side;
+            if (curItem.side === 'left') SB.State.navigation.leftSlide = curItem.slide;
+            else SB.State.navigation.rightSlide = curItem.slide;
+        }
+        applyCoverflowState();
+        SB.saveState();
     };
 
     SB.applyWorkspaceLayout = function () {
@@ -263,9 +299,17 @@
 
         [topBar, leftRail, rightRail, bottomDock, cfBar, horizonLayer, blueprintLayer].forEach(el => { if (el) el.classList.add('hidden'); });
         document.body.classList.remove('has-bottom-dock', 'dock-auto-hidden');
-        if (lp) lp.classList.remove('pip-primary', 'pip-mini', 'cf-center', 'cf-side-left');
-        if (rp) rp.classList.remove('pip-primary', 'pip-mini', 'cf-center', 'cf-side-right');
+        if (lp) lp.classList.remove('pip-primary', 'pip-mini');
+        if (rp) rp.classList.remove('pip-primary', 'pip-mini');
         document.querySelectorAll('.panel-slide.quad-expanded').forEach(s => s.classList.remove('quad-expanded'));
+
+        // Reset slide 3D positions if not in Coverflow
+        if (lid !== 'COVERFLOW_3D') {
+            CF_SLIDES.forEach(item => {
+                const el = document.getElementById(item.id);
+                if (el) { el.removeAttribute('data-cf-pos'); el.classList.remove('cf-slide-active'); el.onclick = null; }
+            });
+        }
 
         const cur = getNavTargetKey(), nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), w = SB.WeatherData || {}, b = SB.BatteryInfo || { percentage: 100 };
 
@@ -290,7 +334,7 @@
             topBar.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><strong>${nowStr}</strong>${w.tempC !== null ? `<span style="color:var(--accent-ice);">${Math.round(w.tempC)}°C</span>` : ''}</div>${segs}<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--color-secondary);">${b.percentage}%</span>${pipBtn}<button class="dock-pill-btn" data-lnav="settings">Settings</button></div>`;
         }
 
-        // Bottom dock ONLY for Desktop OS Dock, Horizontal Cinema, Vertical Tower (NOT Horizon Tide, NOT Dot-Matrix, NOT Tab Single Stage!)
+        // Bottom dock ONLY for Desktop OS Dock, Horizontal Cinema, Vertical Tower (NEVER on Horizon Tide or Dot-Matrix!)
         if (['DESKTOP_OS_DOCK', 'HORIZONTAL_CINEMA', 'VERTICAL_TOWER'].includes(lid) && bottomDock) {
             bottomDock.classList.remove('hidden');
             document.body.classList.add('has-bottom-dock');
@@ -324,11 +368,12 @@
 
     SB.initWorkspaceLayouts = function () {
         if (!SB.State.workspace) SB.State.workspace = { layoutId: 'ORIGINAL', pipPrimary: 'left' };
+
         document.querySelectorAll('#workspace-container .panel-slide').forEach(slide => slide.addEventListener('dblclick', () => {
             if ((SB.State.workspace && SB.State.workspace.layoutId) === 'BENTO_QUAD') { slide.classList.toggle('quad-expanded'); SB.haptic(); }
         }));
 
-        // Horizontal swipe for 3D Coverflow
+        // Seamless 100% horizontal swipe for 3D Coverflow
         const wsEl = document.getElementById('workspace-container');
         if (wsEl) {
             let csx = 0, csy = 0, cst = 0;
@@ -336,7 +381,7 @@
             wsEl.addEventListener('touchend', (e) => {
                 if ((SB.State.workspace && SB.State.workspace.layoutId) !== 'COVERFLOW_3D' || !e.changedTouches[0]) return;
                 const dx = e.changedTouches[0].clientX - csx, dy = e.changedTouches[0].clientY - csy;
-                if (Date.now() - cst < 550 && Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                if (Date.now() - cst < 550 && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
                     SB.stepCoverflow(dx < 0 ? 1 : -1);
                 }
             }, { passive: true });
