@@ -47,9 +47,9 @@
             const pill = (s) => `<div style="border-radius:99px;background:rgba(168,216,255,0.35);${s}"></div>`;
             let inner = '';
             switch (id) {
-                case 'COVERFLOW_3D': inner = `<div style="display:flex;align-items:center;justify-content:center;gap:3px;width:100%;height:100%;padding:4px;">${box('width:20%;height:52%;opacity:0.4;transform:perspective(60px) rotateY(24deg);')}${box('width:24%;height:68%;opacity:0.7;transform:perspective(60px) rotateY(16deg);')}${box('width:38%;height:84%;border-color:#A8D8FF;z-index:2;')}${box('width:24%;height:68%;opacity:0.7;transform:perspective(60px) rotateY(-16deg);')}${box('width:20%;height:52%;opacity:0.4;transform:perspective(60px) rotateY(-24deg);')}</div>`; break;
+                case 'COVERFLOW_3D': inner = `<div style="display:flex;align-items:center;justify-content:center;gap:3px;width:100%;height:100%;padding:4px;">${box('width:18%;height:48%;opacity:0.4;transform:perspective(60px) rotateY(26deg);')}${box('width:22%;height:66%;opacity:0.7;transform:perspective(60px) rotateY(16deg);')}${box('width:36%;height:84%;border-color:#A8D8FF;z-index:2;')}${box('width:22%;height:66%;opacity:0.7;transform:perspective(60px) rotateY(-16deg);')}${box('width:18%;height:48%;opacity:0.4;transform:perspective(60px) rotateY(-26deg);')}</div>`; break;
                 case 'HORIZON_TIDE': inner = `<div style="position:relative;width:100%;height:100%;overflow:hidden;"><div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#FFF;">10:42</div><svg viewBox="0 0 120 34" style="position:absolute;bottom:0;left:0;width:100%;height:52%;"><path d="M0 16 Q30 4 60 16 T120 14 L120 34 L0 34 Z" fill="rgba(168,216,255,0.35)"/><path d="M0 22 Q40 12 80 22 T120 18 L120 34 L0 34 Z" fill="rgba(199,167,255,0.32)"/></svg></div>`; break;
-                case 'DOT_MATRIX_LED': inner = `<div style="width:100%;height:100%;background:#000 radial-gradient(rgba(255,255,255,0.24) 1px,transparent 1px);background-size:6px 6px;display:flex;align-items:center;justify-content:space-around;padding:6px;"><div style="width:36%;height:70%;border:1px dotted rgba(255,255,255,0.5);border-radius:6px;display:flex;align-items:center;justify-content:center;"><span style="width:8px;height:8px;border-radius:50%;background:#D71920;"></span></div><div style="font-family:monospace;font-size:13px;font-weight:700;letter-spacing:2px;color:#FFF;">10:42</div></div>`; break;
+                case 'DOT_MATRIX_LED': inner = `<div style="width:100%;height:100%;background:#000 radial-gradient(rgba(255,255,255,0.24) 1px,transparent 1px);background-size:6px 6px;display:flex;align-items:center;justify-content:space-around;padding:6px;"><div style="width:36%;height:70%;border:1px solid rgba(255,255,255,0.45);border-radius:6px;display:flex;align-items:center;justify-content:center;"><span style="width:8px;height:8px;border-radius:50%;background:#D71920;"></span></div><div style="font-family:monospace;font-size:13px;font-weight:700;letter-spacing:2px;color:#FFF;">10:42</div></div>`; break;
                 case 'KINETIC_POSTER': inner = `<div style="width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;"><div style="font-size:16px;font-weight:800;letter-spacing:-1px;color:#FFF;">10:42</div><div style="font-size:8px;letter-spacing:2px;color:#C7A7FF;">NOW PLAYING</div></div>`; break;
                 case 'STUDIO_BLUEPRINT': inner = `<div style="width:100%;height:100%;background:linear-gradient(rgba(117,230,247,0.16) 1px,transparent 1px),linear-gradient(90deg,rgba(117,230,247,0.16) 1px,transparent 1px);background-size:14px 14px;display:flex;gap:6px;padding:7px;"><div style="flex:1;border:1px solid #75E6F7;"></div><div style="flex:1;border:1px dashed #75E6F7;"></div></div>`; break;
                 case 'DIETER_DESK_PAD': inner = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;height:100%;padding:7px;background:#18191e;"><div style="background:#101115;border-radius:6px;box-shadow:inset 0 2px 4px #000;display:flex;align-items:center;justify-content:center;"><span style="width:10px;height:10px;border-radius:50%;background:#FF6B4A;"></span></div><div style="background:#101115;border-radius:6px;box-shadow:inset 0 2px 4px #000;"></div></div>`; break;
@@ -70,15 +70,15 @@
             const styles = {
                 LIQUID_GLASS: { bg: 'rgba(255,255,255,0.16)', br: 'rgba(255,255,255,0.4)', acc: 'rgba(199,167,255,0.42)', txt: '#FFF', rad: '99px', sh: '0 4px 10px rgba(0,0,0,0.5)' },
                 HARDWARE_ORANGE: { bg: '#1e2027', br: 'rgba(255,255,255,0.14)', acc: '#FF5A36', txt: '#FFF', rad: '7px', sh: '0 3px 0 #090a0d' },
-                SATIN_ICE: { bg: '#11141c', br: 'rgba(168,216,255,0.55)', acc: 'rgba(117,230,247,0.34)', txt: '#E8F7FF', rad: '99px', sh: '0 0 10px rgba(117,230,247,0.28)' },
+                SATIN_ICE: { bg: '#11141c', br: 'rgba(168,216,255,0.55)', acc: 'rgba(117,230,247,0.34)', txt: '#E8F7FF', rad: '12px', sh: '0 0 10px rgba(117,230,247,0.28)' },
                 VELVET_CHAMPAGNE: { bg: '#1a181a', br: 'rgba(232,211,166,0.35)', acc: '#D9BE82', txt: '#14110B', rad: '99px', sh: 'none' },
-                SWISS_HAIRLINE: { bg: 'transparent', br: 'rgba(255,255,255,0.75)', acc: '#FFF', txt: '#000', rad: '3px', sh: 'none' },
-                DARK_PEBBLE: { bg: '#1d2029', br: 'rgba(255,255,255,0.06)', acc: '#A992FF', txt: '#FFF', rad: '99px', sh: '4px 4px 8px #000,-3px -3px 6px rgba(60,65,85,0.3)' }
+                SWISS_HAIRLINE: { bg: 'transparent', br: 'rgba(255,255,255,0.75)', acc: '#FFF', txt: '#000', rad: '2px', sh: 'none' },
+                DARK_PEBBLE: { bg: '#1d2029', br: 'rgba(255,255,255,0.06)', acc: '#A992FF', txt: '#FFF', rad: '16px', sh: '4px 4px 8px #000,-3px -3px 6px rgba(60,65,85,0.3)' }
             };
             const s = styles[id] || styles.LIQUID_GLASS;
             return `<div class="pv-frame" style="gap:7px;background:#08090d;">
-                <span style="width:18px;height:18px;border-radius:${id === 'HARDWARE_ORANGE' ? '6px' : '50%'};background:${s.bg};border:1px solid ${s.br};box-shadow:${s.sh};"></span>
-                <span style="width:26px;height:26px;border-radius:${id === 'HARDWARE_ORANGE' ? '8px' : '50%'};background:${s.acc};border:1px solid ${s.br};display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:${s.txt};box-shadow:${s.sh};">▶</span>
+                <span style="width:18px;height:18px;border-radius:${id === 'HARDWARE_ORANGE' ? '6px' : (id === 'SWISS_HAIRLINE' ? '2px' : '50%')};background:${s.bg};border:1px solid ${s.br};box-shadow:${s.sh};"></span>
+                <span style="width:26px;height:26px;border-radius:${id === 'HARDWARE_ORANGE' ? '8px' : (id === 'SWISS_HAIRLINE' ? '2px' : '50%')};background:${s.acc};border:1px solid ${s.br};display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:${s.txt};box-shadow:${s.sh};">▶</span>
                 <span style="padding:4px 9px;border-radius:${s.rad};background:${s.bg};border:1px solid ${s.br};font-size:8.5px;color:#FFF;box-shadow:${s.sh};">Pill</span>
                 <span style="width:22px;height:12px;border-radius:99px;background:${s.acc};display:inline-flex;align-items:center;justify-content:flex-end;padding:2px;"><i style="width:8px;height:8px;border-radius:50%;background:#FFF;"></i></span>
             </div>`;
@@ -191,10 +191,10 @@
         return el;
     }
 
-    // Modal Sheet for Screen Mode Visual Previews (Opened directly from Dynamic Island button!)
     SB.openScreenModePicker = function () {
         const modal = ensureEl('screen-mode-picker-modal', 'screen-mode-modal hidden');
         const curWs = (SB.State.workspace && SB.State.workspace.layoutId) || 'ORIGINAL';
+        if (SB.hideDynamicIsland) SB.hideDynamicIsland();
         modal.classList.remove('hidden');
         modal.innerHTML = `
             <div class="screen-mode-card glass-surface">
@@ -203,7 +203,7 @@
                         <strong style="font-size:16px;">Screen Modes</strong>
                         <div style="font-size:11px;color:var(--color-secondary);margin-top:2px;">Tap any mode to switch with spatial animation.</div>
                     </div>
-                    <button class="lux-icon-btn" id="sm-picker-close" style="width:30px;height:30px;">✕</button>
+                    <button type="button" class="lux-icon-btn" id="sm-picker-close" style="width:32px;height:32px;">✕</button>
                 </div>
                 <div class="sm-picker-grid">
                     ${(SB.WORKSPACE_LAYOUTS || []).map((l, i) => `
@@ -224,7 +224,6 @@
         });
     };
 
-    // TRUE 3D COVERFLOW: All 5 slides position and glide independently in 3D perspective
     const CF_SLIDES = [
         { id: 'left-slide-1', side: 'left', slide: 1, label: 'Music' },
         { id: 'left-slide-2', side: 'left', slide: 2, label: 'Spotify' },
@@ -233,15 +232,27 @@
         { id: 'right-slide-3', side: 'right', slide: 3, label: 'Focus' }
     ];
 
+    function renderAllSlidesForCoverflow() {
+        if (SB.renderMusicPlayer) SB.renderMusicPlayer();
+        if (SB.renderSpotifyBrowser) SB.renderSpotifyBrowser();
+        if (SB.renderClockStage) SB.renderClockStage();
+        if (SB.renderStopwatchStage) SB.renderStopwatchStage(true);
+        if (SB.renderPomodoroStage) SB.renderPomodoroStage();
+    }
+
     function applyCoverflowState() {
-        const wsEl = document.getElementById('workspace-container');
-        if (!wsEl) return;
+        const n = CF_SLIDES.length;
         CF_SLIDES.forEach((item, idx) => {
             const slideEl = document.getElementById(item.id);
             if (!slideEl) return;
-            const diff = idx - coverflowIdx;
-            slideEl.setAttribute('data-cf-pos', String(diff));
-            slideEl.classList.toggle('cf-slide-active', diff === 0);
+            // Circular offset: always spreads cleanly as -2, -1, 0, +1, +2
+            let diff = ((idx - coverflowIdx) % n + n) % n;
+            if (diff > n / 2) diff -= n;
+
+            slideEl.classList.remove('cf-pos--2', 'cf-pos--1', 'cf-pos-0', 'cf-pos-1', 'cf-pos-2', 'cf-slide-active');
+            slideEl.classList.add('cf-pos-' + diff);
+            if (diff === 0) slideEl.classList.add('cf-slide-active');
+
             slideEl.onclick = (diff !== 0) ? (e) => {
                 e.stopPropagation();
                 SB.haptic();
@@ -252,17 +263,23 @@
         const cfBar = document.getElementById('vision-coverflow-bar');
         if (cfBar) {
             cfBar.classList.remove('hidden');
-            cfBar.innerHTML = CF_SLIDES.map((m, idx) => `<button class="dock-pill-btn ${idx === coverflowIdx ? 'active' : ''}" data-cfidx="${idx}">${m.label}</button>`).join('');
+            cfBar.innerHTML = `<button type="button" class="dock-pill-btn" id="cf-step-prev" aria-label="Previous">‹</button>`
+                + CF_SLIDES.map((m, idx) => `<button type="button" class="dock-pill-btn ${idx === coverflowIdx ? 'active' : ''}" data-cfidx="${idx}">${m.label}</button>`).join('')
+                + `<button type="button" class="dock-pill-btn" id="cf-step-next" aria-label="Next">›</button>`;
+            document.getElementById('cf-step-prev').onclick = (e) => { e.stopPropagation(); SB.stepCoverflow(-1); };
+            document.getElementById('cf-step-next').onclick = (e) => { e.stopPropagation(); SB.stepCoverflow(1); };
             cfBar.querySelectorAll('[data-cfidx]').forEach(b => b.onclick = (e) => {
                 e.stopPropagation();
                 const targetIdx = parseInt(b.dataset.cfidx, 10);
-                SB.stepCoverflow(targetIdx - coverflowIdx);
+                coverflowIdx = targetIdx;
+                SB.stepCoverflow(0);
             });
         }
     }
 
     SB.stepCoverflow = function (step) {
-        coverflowIdx = ((coverflowIdx + step) % CF_SLIDES.length + CF_SLIDES.length) % CF_SLIDES.length;
+        const n = CF_SLIDES.length;
+        coverflowIdx = ((coverflowIdx + step) % n + n) % n;
         const curItem = CF_SLIDES[coverflowIdx];
         if (curItem) {
             SB.State.navigation.activePanel = curItem.side;
@@ -270,6 +287,7 @@
             else SB.State.navigation.rightSlide = curItem.slide;
         }
         applyCoverflowState();
+        SB.haptic('LIGHT');
         SB.saveState();
     };
 
@@ -283,6 +301,7 @@
         let lid = ws.layoutId || 'ORIGINAL';
         if (!SB.WORKSPACE_LAYOUTS.some(l => l.id === lid)) { lid = 'ORIGINAL'; ws.layoutId = 'ORIGINAL'; }
 
+        const wasCoverflow = document.body.classList.contains('layout-COVERFLOW_3D');
         SB.WORKSPACE_LAYOUTS.forEach(l => document.body.classList.remove('layout-' + l.id));
         document.body.classList.remove('layout-VISION_OS', 'layout-SPATIAL_BENTO', 'layout-TACTILE_CONSOLE', 'layout-COCKPIT_COMMAND', 'layout-AMOLED_STEALTH', 'layout-CINEMA_AMBIENT', 'layout-RADIAL_ORBITAL', 'layout-L_SHAPED_FRAME');
         document.body.classList.add('layout-' + lid);
@@ -303,17 +322,22 @@
         if (rp) rp.classList.remove('pip-primary', 'pip-mini');
         document.querySelectorAll('.panel-slide.quad-expanded').forEach(s => s.classList.remove('quad-expanded'));
 
-        // Reset slide 3D positions if not in Coverflow
         if (lid !== 'COVERFLOW_3D') {
             CF_SLIDES.forEach(item => {
                 const el = document.getElementById(item.id);
-                if (el) { el.removeAttribute('data-cf-pos'); el.classList.remove('cf-slide-active'); el.onclick = null; }
+                if (el) {
+                    el.classList.remove('cf-pos--2', 'cf-pos--1', 'cf-pos-0', 'cf-pos-1', 'cf-pos-2', 'cf-slide-active');
+                    el.onclick = null;
+                }
             });
         }
 
         const cur = getNavTargetKey(), nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), w = SB.WeatherData || {}, b = SB.BatteryInfo || { percentage: 100 };
 
-        if (lid === 'COVERFLOW_3D') applyCoverflowState();
+        if (lid === 'COVERFLOW_3D') {
+            if (!wasCoverflow) renderAllSlidesForCoverflow();
+            applyCoverflowState();
+        }
 
         if (lid === 'HORIZON_TIDE' && horizonLayer) {
             horizonLayer.classList.remove('hidden');
@@ -334,7 +358,6 @@
             topBar.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><strong>${nowStr}</strong>${w.tempC !== null ? `<span style="color:var(--accent-ice);">${Math.round(w.tempC)}°C</span>` : ''}</div>${segs}<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--color-secondary);">${b.percentage}%</span>${pipBtn}<button class="dock-pill-btn" data-lnav="settings">Settings</button></div>`;
         }
 
-        // Bottom dock ONLY for Desktop OS Dock, Horizontal Cinema, Vertical Tower (NEVER on Horizon Tide or Dot-Matrix!)
         if (['DESKTOP_OS_DOCK', 'HORIZONTAL_CINEMA', 'VERTICAL_TOWER'].includes(lid) && bottomDock) {
             bottomDock.classList.remove('hidden');
             document.body.classList.add('has-bottom-dock');
@@ -373,7 +396,6 @@
             if ((SB.State.workspace && SB.State.workspace.layoutId) === 'BENTO_QUAD') { slide.classList.toggle('quad-expanded'); SB.haptic(); }
         }));
 
-        // Seamless 100% horizontal swipe for 3D Coverflow
         const wsEl = document.getElementById('workspace-container');
         if (wsEl) {
             let csx = 0, csy = 0, cst = 0;
@@ -381,7 +403,7 @@
             wsEl.addEventListener('touchend', (e) => {
                 if ((SB.State.workspace && SB.State.workspace.layoutId) !== 'COVERFLOW_3D' || !e.changedTouches[0]) return;
                 const dx = e.changedTouches[0].clientX - csx, dy = e.changedTouches[0].clientY - csy;
-                if (Date.now() - cst < 550 && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                if (Date.now() - cst < 650 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.1) {
                     SB.stepCoverflow(dx < 0 ? 1 : -1);
                 }
             }, { passive: true });
