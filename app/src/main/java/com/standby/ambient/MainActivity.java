@@ -19,6 +19,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -117,6 +118,26 @@ public class MainActivity extends AppCompatActivity {
                 webView.evaluateJavascript("window.onNativeNotificationsUpdated && window.onNativeNotificationsUpdated(" + escaped + ");", null);
             }
         }));
+
+        // Hardware back-button dispatcher: steps back through Settings subtopics, modales, etc.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (webView != null) {
+                    webView.evaluateJavascript("window.handleNativeBackPress ? window.handleNativeBackPress() : false", value -> {
+                        if (!"true".equals(value)) {
+                            setEnabled(false);
+                            getOnBackPressedDispatcher().onBackPressed();
+                            setEnabled(true);
+                        }
+                    });
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
 
         webView.loadUrl("file:///android_asset/www/index.html");
     }
@@ -225,19 +246,5 @@ public class MainActivity extends AppCompatActivity {
                         | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                         | View.SYSTEM_UI_FLAG_FULLSCREEN
         );
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public void onBackPressed() {
-        if (webView != null) {
-            webView.evaluateJavascript("window.handleNativeBackPress ? window.handleNativeBackPress() : false", value -> {
-                if (!"true".equals(value)) {
-                    runOnUiThread(super::onBackPressed);
-                }
-            });
-        } else {
-            super.onBackPressed();
-        }
     }
 }
