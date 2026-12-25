@@ -313,6 +313,9 @@
         const page = cfg.carousel === false ? 0 : (islandCarouselPage % 4);
         const splitBubble = (pomo.running && cfg.gooeySplit !== false) ? `<div class="di-detached-bubble di-gooey-active"><span id="di-split-pomo">${formatPomo(pomo.remainingSec)}</span></div>` : '';
 
+        // Added dedicated Screen Mode Picker button into compact Dynamic Island
+        const modePickBtn = `<button type="button" class="di-compact-mode-btn" id="di-open-modes" title="Switch Screen Mode">${I.layout}</button>`;
+
         let leftHtml = '', rightHtml = '';
         if (page === 1) {
             leftHtml = `<span class="di-page-ico">${astro.isDay ? '☀' : '☾'}</span><div class="di-mini-text"><span class="di-mini-title">${astro.nextEventLabel}</span><span class="di-mini-sub">${astro.moonName} (${astro.illumPct}%)</span></div>`;
@@ -328,7 +331,7 @@
             rightHtml = `<span id="di-compact-right" class="di-stat-pill">${pomo.running ? formatPomo(pomo.remainingSec) : (w.tempC !== null ? Math.round(w.tempC) + '°' : b.percentage + '%')}</span><div class="eq-bars ${p.isPlaying ? 'playing' : ''}" style="height:14px;"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>`;
         }
         const dots = cfg.carousel !== false ? `<div class="di-page-dots">${[0, 1, 2, 3].map(i => `<span class="${i === page ? 'active' : ''}"></span>`).join('')}</div>` : '';
-        return `<div class="di-capsule-shell"><div class="di-compact-row"><div class="di-left-cluster">${leftHtml}</div><div class="di-right-cluster">${rightHtml}</div></div>${dots}${splitBubble}</div>`;
+        return `<div class="di-capsule-shell"><div class="di-compact-row"><div class="di-left-cluster">${leftHtml}</div><div class="di-right-cluster">${modePickBtn}${rightHtml}</div></div>${dots}${splitBubble}</div>`;
     }
 
     SB.renderDynamicIsland = function (force) {
@@ -356,6 +359,12 @@
 
         if (!islandExpanded) {
             el.innerHTML = compactCarouselHTML();
+            const mb = document.getElementById('di-open-modes');
+            if (mb) mb.onclick = (e) => {
+                e.stopPropagation();
+                ignoreNextIslandClickUntil = Date.now() + 500;
+                if (SB.openScreenModePicker) SB.openScreenModePicker();
+            };
             el.onclick = (e) => {
                 if (radialOpen || Date.now() < ignoreNextIslandClickUntil) { e.stopPropagation(); return; }
                 e.stopPropagation(); islandExpanded = true; clearTimeout(islandHideTimer); SB.haptic(); SB.renderDynamicIsland(true);
@@ -393,9 +402,9 @@
                 </div>
                 <div class="di-chip-row">
                     <button class="di-chip btn ${pomo.running ? 'active' : ''}" id="di-pomo">${I.clock}<span id="di-pomo-lbl">${formatPomo(pomo.remainingSec)} ${pomo.running ? 'Pause' : 'Focus'}</span></button>
+                    <button class="di-chip btn" id="di-open-modes-exp">${I.layout}<span>Screen Modes</span></button>
                     <button class="di-chip btn ${sleepTimer.active ? 'active' : ''}" id="di-sleep">${I.moon}<span>${sleepTimer.active ? Math.ceil(sleepTimer.remainingSec / 60) + 'm' : 'Sleep'}</span></button>
                     <button class="di-chip btn ${rainOn ? 'active' : ''}" id="di-rain">${I.drop}<span>Rain</span></button>
-                    <button class="di-chip btn ${shieldOn ? 'active' : ''}" id="di-shield-q">${I.shield}<span>${shieldOn ? 'Shield On' : 'Shield'}</span></button>
                 </div>
                 ${sticky ? '<div class="di-sticky-card">' + I.note + '<span style="flex:1;color:#FFF4D6;">' + SB.escapeHtml(sticky) + '</span><button class="lux-icon-btn" id="di-clr-sticky" style="width:22px;height:22px;border:none;background:rgba(255,255,255,0.08);">' + I.x + '</button></div>' : ''}`;
         }
@@ -421,9 +430,10 @@
             document.getElementById('di-pp').onclick = () => { SB.handleMusicCommand('playpause'); setTimeout(() => SB.renderDynamicIsland(true), 120); };
             document.getElementById('di-next').onclick = () => SB.handleMusicCommand('next');
             document.getElementById('di-pomo').onclick = () => { SB.togglePomodoro(); SB.renderDynamicIsland(true); };
+            const mExp = document.getElementById('di-open-modes-exp');
+            if (mExp) mExp.onclick = () => { SB.hideDynamicIsland(); if (SB.openScreenModePicker) SB.openScreenModePicker(); };
             document.getElementById('di-sleep').onclick = () => { const n = !sleepTimer.active ? 15 : (sleepTimer.totalSec === 900 ? 30 : (sleepTimer.totalSec === 1800 ? 45 : 0)); SB.setSleepTimer(n); SB.renderDynamicIsland(true); };
             document.getElementById('di-rain').onclick = () => { const next = rainOn ? 0 : 65; SB.setSoundLayer('rain', next); SB.saveState(); SB.renderPomodoroStage(); SB.renderDynamicIsland(true); };
-            document.getElementById('di-shield-q').onclick = () => { if (!SB.State.island) SB.State.island = {}; SB.State.island.focusShield = !SB.State.island.focusShield; SB.saveState(); SB.renderDynamicIsland(true); };
             const rail = document.getElementById('di-seek-rail');
             if (rail) rail.onclick = (e) => { const r = rail.getBoundingClientRect(), pos = Math.floor(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * SB.Playback.durationMs); SB.Playback.progressMs = pos; SB.spotifySeek(pos); patchIslandLiveValues(); SB.haptic(); };
             const clrSticky = document.getElementById('di-clr-sticky');
@@ -438,13 +448,13 @@
         let fan = document.getElementById('di-radial-fan');
         if (!fan) { fan = document.createElement('div'); fan.id = 'di-radial-fan'; fan.className = 'di-radial-fan'; document.body.appendChild(fan); }
         fan.classList.remove('hidden');
-        fan.innerHTML = `<button class="di-fan-orb" data-fan="aod">${I.moon}<span>Dim</span></button><button class="di-fan-orb" data-fan="next_layout">${I.layout}<span>Mode</span></button><button class="di-fan-orb" data-fan="rain">${I.drop}<span>Rain</span></button><button class="di-fan-orb" data-fan="pomo">${I.clock}<span>Focus</span></button>`;
+        fan.innerHTML = `<button class="di-fan-orb" data-fan="aod">${I.moon}<span>Dim</span></button><button class="di-fan-orb" data-fan="modes">${I.layout}<span>Modes</span></button><button class="di-fan-orb" data-fan="rain">${I.drop}<span>Rain</span></button><button class="di-fan-orb" data-fan="pomo">${I.clock}<span>Focus</span></button>`;
     }
     function closeIslandRadialFan(selectedAct) {
         radialOpen = false; ignoreNextIslandClickUntil = Date.now() + 450;
         const fan = document.getElementById('di-radial-fan'); if (fan) fan.classList.add('hidden');
         if (selectedAct === 'aod') { SB.State.display.aodMode = !SB.State.display.aodMode; SB.applyVisualStyles(); SB.saveState(); }
-        else if (selectedAct === 'next_layout') { executeGestureAction('next_layout', 'Island'); }
+        else if (selectedAct === 'modes') { if (SB.openScreenModePicker) SB.openScreenModePicker(); }
         else if (selectedAct === 'rain') { const on = !!(SB.State.ambientSounds && SB.State.ambientSounds.rain > 0); SB.setSoundLayer('rain', on ? 0 : 65); SB.saveState(); SB.renderPomodoroStage(); }
         else if (selectedAct === 'pomo') SB.togglePomodoro();
     }
