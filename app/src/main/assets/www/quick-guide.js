@@ -4,6 +4,13 @@
     let activeCat = 'all';
     let openCardId = 'map';
 
+    // Safe inline icons so Quick Guide never crashes regardless of script load order
+    const QG_ICONS = {
+        display: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+        alerts: '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+        settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+    };
+
     SB.getWidgetPreviewThumb = function (kind, id) {
         const blk = (s) => `<div style="border-radius:4px;background:rgba(255,255,255,0.16);${s}"></div>`;
         const art = (s = '') => `<div style="border-radius:5px;background:linear-gradient(135deg,#34D399,#7C3AED);${s}"></div>`;
@@ -252,26 +259,27 @@
 
     const CARDS = [
         {
-            id: 'map', cat: 'basics', iconSvg: SB.SVG.display, title: 'Screen Map & Shortcuts',
-            sub: 'How to move around your tablet fast',
+            id: 'map', cat: 'basics', iconSvg: QG_ICONS.display, title: 'Screen Map & Shortcuts',
+            sub: 'How to navigate your standby desk display',
             html: `
-                <div class="qg-step"><div class="qg-num">1</div><div class="qg-val"><strong>Corner Arrows:</strong> Tap Top-Left for Player, Bottom-Left for Spotify, Top-Right for Clock, Bottom-Right for Stopwatch.</div></div>
-                <div class="qg-step"><div class="qg-num">2</div><div class="qg-val"><strong>Hide Card Background:</strong> Tap the bottom-left dashed square icon on either panel to hide both its background and layout switcher cleanly.</div></div>
-                <div class="qg-step"><div class="qg-num">3</div><div class="qg-val"><strong>Long-Press (0.7s):</strong> Hold the middle of the screen to open the Command Deck &amp; Settings.</div></div>`
+                <div class="qg-step"><div class="qg-num">1</div><div class="qg-val"><strong>Corner Arrows:</strong> Tucked into extreme corners: Top-Left for Player, Bottom-Left for Spotify, Top-Right for Clock, Bottom-Right for Stopwatch.</div></div>
+                <div class="qg-step"><div class="qg-num">2</div><div class="qg-val"><strong>Hide Card Background:</strong> Tap the bottom-left dashed square on either panel to hide both its background and its layout switcher button cleanly.</div></div>
+                <div class="qg-step"><div class="qg-num">3</div><div class="qg-val"><strong>Long-Press (0.7s):</strong> Hold anywhere in the center of the screen to open the Command Deck &amp; Settings.</div></div>`
         },
         {
-            id: 'controls', cat: 'basics', iconSvg: SB.SVG.alerts, title: 'Dynamic Island, Air Wave & Desk Tap',
+            id: 'controls', cat: 'basics', iconSvg: QG_ICONS.alerts, title: 'Dynamic Island, Air Wave & Desk Tap',
             sub: 'Hands-free gestures & Island swipes',
             html: `
                 <div class="qg-grid">
-                    <div class="qg-tile"><div class="qg-key">Dynamic Island Swipes</div><div class="qg-val">Swipe <strong>Up</strong> to flip info pages, <strong>Down</strong> to expand, <strong>Left/Right</strong> to skip songs, or <strong>Hold 0.4s</strong> for the 4-orb Quick Fan.</div></div>
-                    <div class="qg-tile"><div class="qg-key">Double Wave (Over Camera)</div><div class="qg-val">Wave twice 3–8 cm above the top-center camera bezel for <strong>Next Song</strong> (or your remapped action).</div></div>
+                    <div class="qg-tile"><div class="qg-key">Dynamic Island Swipes</div><div class="qg-val">Swipe <strong>Up</strong> on the pill to change pages, <strong>Down</strong> to expand, <strong>Left/Right</strong> to skip songs, or <strong>Hold 0.4s</strong> for the Quick Action Fan.</div></div>
+                    <div class="qg-tile"><div class="qg-key">Screen Mode Button</div><div class="qg-val">Tap the new <strong>Modes</strong> icon right inside the Dynamic Island to open live visual previews for all 15 screen layouts.</div></div>
+                    <div class="qg-tile"><div class="qg-key">Double Wave (Over Camera)</div><div class="qg-val">Wave twice 3–8 cm above the top-center camera bezel for <strong>Next Song</strong> (calibrated for room light).</div></div>
                     <div class="qg-tile"><div class="qg-key">Wave &amp; Hold (~1s)</div><div class="qg-val">Hold palm over the camera bezel for ~1s then pull away for <strong>Previous Song</strong>.</div></div>
-                    <div class="qg-tile"><div class="qg-key">Double-Tap Desk + Undo</div><div class="qg-val">Tap twice gently on the wooden desk to <strong>Play / Pause</strong>. Every gesture shows a 3s <strong>Undo</strong> pill.</div></div>
+                    <div class="qg-tile"><div class="qg-key">Double-Tap Desk + Undo</div><div class="qg-val">Tap twice gently on the desk to <strong>Play / Pause</strong>. Every gesture shows a 3-second <strong>Undo</strong> pill.</div></div>
                 </div>`
         },
         {
-            id: 'extras', cat: 'extras', iconSvg: SB.SVG.settings, title: 'Co-Pilot Remote & Focus Audio',
+            id: 'extras', cat: 'extras', iconSvg: QG_ICONS.settings, title: 'Co-Pilot Remote & Focus Audio',
             sub: 'Phone browser remote, 3D audio & calm chimes',
             html: `
                 <div class="qg-step"><div class="qg-num">1</div><div class="qg-val"><strong>Co-Pilot Remote:</strong> Enable in <strong>Tools &amp; Remote</strong>, scan the QR code or open the <strong>http://</strong> link on the same Wi-Fi for live art, lyrics, and controls.</div></div>
