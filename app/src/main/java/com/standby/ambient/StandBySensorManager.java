@@ -120,14 +120,15 @@ public class StandBySensorManager implements SensorEventListener {
     }
 
     private void processWaveRelease(long now, long durMs, float value) {
-        if (now - lastTabletMoveTime < 1100L || now - lastWaveTriggerTime < 850L) {
+        if (now - lastTabletMoveTime < 1000L || now - lastWaveTriggerTime < 800L) {
             firstWaveTime = 0L;
             return;
         }
-        if (durMs >= 65L && durMs <= 480L) {
-            if (firstWaveTime == 0L || (now - firstWaveTime) > 1350L) {
+        // Responsive wave window (60ms to 500ms)
+        if (durMs >= 60L && durMs <= 500L) {
+            if (firstWaveTime == 0L || (now - firstWaveTime) > 1300L) {
                 firstWaveTime = now;
-            } else if ((now - firstWaveTime) >= 130L) {
+            } else if ((now - firstWaveTime) >= 120L) {
                 firstWaveTime = 0L;
                 lastWaveTriggerTime = now;
                 callback.onSensorEvent("AIR_DOUBLE_WAVE", value);
@@ -171,25 +172,26 @@ public class StandBySensorManager implements SensorEventListener {
         } else if (type == Sensor.TYPE_LIGHT && (airWaveEnabled || debugStream) && proximitySensor == null) {
             float lux = event.values[0];
             if (baselineLux < 0f) {
-                baselineLux = Math.max(lux, 8f);
+                baselineLux = Math.max(lux, 4f);
                 return;
             }
             lastLux = baselineLux > 1f ? clamp((lux / baselineLux) * 100f, 0f, 100f) : 100f;
 
-            float dropRatio = clamp(0.22f + (0.22f * waveSensitivity), 0.25f, 0.58f);
+            // Calibrated drop threshold for real indoor lighting (registers natural hand shadows)
+            float dropRatio = clamp(0.48f + (0.24f * waveSensitivity), 0.35f, 0.78f);
             if (!inShadow) {
-                if (airWaveEnabled && baselineLux >= 10f && lux < baselineLux * dropRatio && (now - lastTabletMoveTime) > 950L) {
+                if (airWaveEnabled && baselineLux >= 4f && lux < baselineLux * dropRatio && (now - lastTabletMoveTime) > 950L) {
                     inShadow = true;
                     shadowStartTime = now;
                 } else {
-                    baselineLux = 0.90f * baselineLux + 0.10f * Math.max(lux, 8f);
+                    baselineLux = 0.90f * baselineLux + 0.10f * Math.max(lux, 4f);
                 }
             } else {
                 long dur = now - shadowStartTime;
                 if (dur > 1600L) {
                     inShadow = false;
                     firstWaveTime = 0L;
-                    baselineLux = Math.max(lux, 8f);
+                    baselineLux = Math.max(lux, 4f);
                     return;
                 }
                 if (lux > baselineLux * 0.72f) {
