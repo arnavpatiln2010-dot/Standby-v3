@@ -2,59 +2,44 @@
     'use strict';
 
     SB.BUTTON_PACKS = [
-        { id: 'LIQUID_GLASS', name: 'Liquid Glass', desc: 'Frosted translucent pills with soft top specular sheen' },
-        { id: 'HARDWARE_ORANGE', name: 'Nothing / Hardware', desc: 'Matte squircle keys, crisp contrast & signal-red Play' },
-        { id: 'SATIN_ICE', name: 'Satin Instrument', desc: 'Chamfered titanium rims with cool ice-blue indicators' },
-        { id: 'VELVET_CHAMPAGNE', name: 'Velvet Champagne', desc: 'Soft pill-shaped ceramic with muted gold fills' },
-        { id: 'SWISS_HAIRLINE', name: 'Swiss Hairline', desc: 'Razor-sharp 1px outlines & inverted solid primary' },
-        { id: 'DARK_PEBBLE', name: 'Sculpted Pebble', desc: 'Soft-touch dark molded capsules with subtle elevation' }
+        { id: 'LIQUID_GLASS', name: 'Liquid Glass', desc: 'Translucent pills with bright top specular sheen' },
+        { id: 'HARDWARE_ORANGE', name: 'Anodized Hardware', desc: 'Matte squircle physical keys with signal-orange accent' },
+        { id: 'SATIN_ICE', name: 'Satin Instrument', desc: 'Brushed dark titanium rims & crisp ice-blue glow' },
+        { id: 'VELVET_CHAMPAGNE', name: 'Velvet Champagne', desc: 'Smooth espresso ceramic with champagne-gold pills' },
+        { id: 'SWISS_HAIRLINE', name: 'Swiss Hairline', desc: 'Razor 1px geometric outlines & solid contrast' },
+        { id: 'DARK_PEBBLE', name: 'Sculpted Pebble', desc: 'Molded soft-touch dark graphite with subtle depth' }
     ];
 
     SB.ARROW_SHAPES = [
         { id: 'CHEVRON', name: 'Classic Chevron' },
-        { id: 'POINTER', name: 'Sharp Pointer' },
-        { id: 'BRACKET', name: 'Corner Bracket' },
-        { id: 'DOT_ARROW', name: 'Dot & Arrow' },
-        { id: 'NEEDLE', name: 'Minimal Needle' }
+        { id: 'POINTER', name: 'Triangle Pointer' },
+        { id: 'BRACKET', name: 'Minimal Bracket' },
+        { id: 'DOUBLE', name: 'Double Arrow' },
+        { id: 'DOT', name: 'Nothing Dot Arrow' },
+        { id: 'CAPSULE', name: 'Capsule Arrow' }
     ];
 
     SB.WORKSPACE_LAYOUTS = [
-        { id: 'ORIGINAL', name: 'Classic Dual', desc: 'Equal Music & Clock side-by-side panels' },
-        { id: 'COVERFLOW_3D', name: '3D Coverflow', desc: 'Swipe horizontally through angled 3D glass slides' },
-        { id: 'HORIZON_TIDE', name: 'Horizon Tide', desc: 'Living wave landscape + sky panels (no bottom bar)' },
-        { id: 'NOTHING_OS', name: 'Nothing OS', desc: 'Dot-matrix canvas, clean monochrome & Nothing red (no bottom bar)' },
-        { id: 'KINETIC_POSTER', name: 'Kinetic Poster', desc: 'Zero boxes — giant clean type (tap to show buttons)' },
-        { id: 'STUDIO_BLUEPRINT', name: 'Blueprint Grid', desc: 'Architectural 1px CAD crosshairs & corner tags' },
-        { id: 'BENTO_QUAD', name: '2×2 Bento Quad', desc: '4 live tiles · double-tap any tile to expand' },
-        { id: 'DESKTOP_OS_DOCK', name: 'Desktop OS', desc: 'Top menu bar, equal windows & floating app dock' },
-        { id: 'CINEMA_AMBIENT', name: 'Cinema + Mini', desc: 'Full-screen player with auto-sized corner clock' },
-        { id: 'FULLSCREEN_PIP', name: 'Full + PiP Card', desc: '100% main screen + floating corner mini card' },
-        { id: 'HORIZONTAL_CINEMA', name: 'Top Clock Band', desc: 'Top panorama clock + wide player below' },
-        { id: 'RADIAL_ORBITAL', name: 'Twin Circles', desc: 'Circular frosted player & circular clock' },
-        { id: 'TAB_SINGLE_STAGE', name: 'Single Tab View', desc: 'Top segmented tab switcher · 100% focused stage' },
-        { id: 'VERTICAL_TOWER', name: 'Vertical Stack', desc: 'Stacked top & bottom for portrait desk stands' }
-    ];
-
-    const CF_SLIDES = [
-        { id: 'left-slide-1', side: 'left', slide: 1, label: 'Music' },
-        { id: 'left-slide-2', side: 'left', slide: 2, label: 'Spotify' },
-        { id: 'right-slide-1', side: 'right', slide: 1, label: 'Clock' },
-        { id: 'right-slide-2', side: 'right', slide: 2, label: 'Stopwatch' },
-        { id: 'right-slide-3', side: 'right', slide: 3, label: 'Focus' }
+        { id: 'ORIGINAL', name: 'Classic Dual Screen', desc: 'Equal Music & Clock side-by-side panels' },
+        { id: 'COVERFLOW_3D', name: '3D Horizontal Coverflow', desc: 'Swipe sideways through all 5 angled 3D glass cards' },
+        { id: 'HORIZON_TIDE', name: 'Living Horizon Tide', desc: 'Moving wave landscape + floating sky clock' },
+        { id: 'DOT_MATRIX_LED', name: 'Nothing OS Dot-Matrix', desc: 'Pure black dot-matrix grid with Nothing Red accents' },
+        { id: 'KINETIC_POSTER', name: 'Kinetic Poster', desc: 'Zero boxes — giant clean type (tap to show controls)' },
+        { id: 'STUDIO_BLUEPRINT', name: 'Studio Blueprint', desc: 'Engineering 1px crosshairs & corner readouts' },
+        { id: 'DIETER_DESK_PAD', name: 'Tactile Desk Pad', desc: 'Matte physical recessed buttons & hardware deck' },
+        { id: 'BENTO_QUAD', name: '2×2 Four-Tile Grid', desc: '4 live tiles · double-tap any tile to zoom' },
+        { id: 'DESKTOP_OS_DOCK', name: 'Desktop OS + Dock', desc: 'Top bar, equal windows & floating app dock' },
+        { id: 'MASTHEAD_THREE_COL', name: '3-Column Studio', desc: 'Player + Clock + Stopwatch all visible at once' },
+        { id: 'HORIZONTAL_CINEMA', name: 'Top Clock + Wide Player', desc: 'Stacked panorama clock & wide player below' },
+        { id: 'FULLSCREEN_PIP', name: 'Full Screen + Corner PiP', desc: '100% main view + auto-sized corner mini card' },
+        { id: 'SWISS_EDITORIAL', name: 'Editorial Split Grid', desc: 'Sharp hairline equal poster columns' },
+        { id: 'TAB_SINGLE_STAGE', name: 'Single Focused Tab', desc: 'Top tab bar · 100% single screen focus' },
+        { id: 'VERTICAL_TOWER', name: 'Vertical Stack', desc: 'Stacked top & bottom for portrait stands' }
     ];
 
     let dockHideTimer = null, toastTimer = null, transitionTimer = null;
-    let coverflowIdx = 0, kineticControlsTimer = null, lastUndoFn = null;
-
-    SB.arrowShapeSvg = function (shapeId, rotDeg) {
-        const s = shapeId || 'CHEVRON';
-        let paths = '<path class="ca-shaft" d="M16 16 L7 7"/><polyline class="ca-head" points="14 7 7 7 7 14"/>';
-        if (s === 'POINTER') paths = '<polygon class="ca-head" points="6,6 17,9 11,11 9,17" fill="currentColor" stroke="none"/>';
-        else if (s === 'BRACKET') paths = '<path class="ca-head" d="M16 6 L6 6 L6 16"/><circle class="ca-shaft" cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>';
-        else if (s === 'DOT_ARROW') paths = '<circle class="ca-shaft" cx="15.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/><polyline class="ca-head" points="13 6 6 6 6 13"/>';
-        else if (s === 'NEEDLE') paths = '<line class="ca-shaft" x1="17" y1="17" x2="6" y2="6"/><polyline class="ca-head" points="11 6 6 6 6 11"/>';
-        return `<div class="corner-arrow-wrap" style="--c-rot:${rotDeg || 0}deg;"><svg class="corner-arrow-svg c-main" viewBox="0 0 24 24">${paths}</svg><svg class="corner-arrow-svg c-echo" viewBox="0 0 24 24">${paths}</svg></div>`;
-    };
+    let coverflowIdx = 0, kineticControlsTimer = null;
+    let lastUndoFn = null;
 
     SB.getLayoutPreviewThumb = function (kind, id) {
         if (kind === 'workspace') {
@@ -64,69 +49,88 @@
             switch (id) {
                 case 'COVERFLOW_3D': inner = `<div style="display:flex;align-items:center;justify-content:center;gap:3px;width:100%;height:100%;padding:4px;">${box('width:22%;height:58%;opacity:0.5;transform:perspective(60px) rotateY(18deg);')}${box('width:46%;height:82%;border-color:#A8D8FF;')}${box('width:22%;height:58%;opacity:0.5;transform:perspective(60px) rotateY(-18deg);')}</div>`; break;
                 case 'HORIZON_TIDE': inner = `<div style="position:relative;width:100%;height:100%;overflow:hidden;"><div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#FFF;">10:42</div><svg viewBox="0 0 120 34" style="position:absolute;bottom:0;left:0;width:100%;height:52%;"><path d="M0 16 Q30 4 60 16 T120 14 L120 34 L0 34 Z" fill="rgba(168,216,255,0.35)"/><path d="M0 22 Q40 12 80 22 T120 18 L120 34 L0 34 Z" fill="rgba(199,167,255,0.32)"/></svg></div>`; break;
-                case 'NOTHING_OS': inner = `<div style="width:100%;height:100%;background:radial-gradient(rgba(255,255,255,0.22) 1px,transparent 1px);background-size:6px 6px;display:flex;align-items:center;justify-content:space-around;padding:6px;"><div style="width:36%;height:70%;border:1px solid rgba(255,255,255,0.3);border-radius:10px;display:flex;align-items:center;justify-content:center;"><span style="width:9px;height:9px;border-radius:50%;background:#FF2D2D;"></span></div><div style="font-family:monospace;font-size:13px;font-weight:700;letter-spacing:2px;color:#FFF;">10:42</div></div>`; break;
+                case 'DOT_MATRIX_LED': inner = `<div style="width:100%;height:100%;background:#000 radial-gradient(rgba(255,255,255,0.24) 1px,transparent 1px);background-size:6px 6px;display:flex;align-items:center;justify-content:space-around;padding:6px;"><div style="width:36%;height:70%;border:1px dotted rgba(255,255,255,0.5);border-radius:6px;display:flex;align-items:center;justify-content:center;"><span style="width:8px;height:8px;border-radius:50%;background:#D71920;"></span></div><div style="font-family:monospace;font-size:13px;font-weight:700;letter-spacing:2px;color:#FFF;">10:42</div></div>`; break;
                 case 'KINETIC_POSTER': inner = `<div style="width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;"><div style="font-size:16px;font-weight:800;letter-spacing:-1px;color:#FFF;">10:42</div><div style="font-size:8px;letter-spacing:2px;color:#C7A7FF;">NOW PLAYING</div></div>`; break;
                 case 'STUDIO_BLUEPRINT': inner = `<div style="width:100%;height:100%;background:linear-gradient(rgba(117,230,247,0.16) 1px,transparent 1px),linear-gradient(90deg,rgba(117,230,247,0.16) 1px,transparent 1px);background-size:14px 14px;display:flex;gap:6px;padding:7px;"><div style="flex:1;border:1px solid #75E6F7;"></div><div style="flex:1;border:1px dashed #75E6F7;"></div></div>`; break;
-                case 'CINEMA_AMBIENT': inner = `<div style="position:relative;width:100%;height:100%;padding:5px;">${box('width:100%;height:100%;')}${box('position:absolute;top:8px;right:8px;width:32%;height:38%;background:rgba(12,14,22,0.95);border-color:#A8D8FF;')}</div>`; break;
+                case 'DIETER_DESK_PAD': inner = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;height:100%;padding:7px;background:#18191e;"><div style="background:#101115;border-radius:6px;box-shadow:inset 0 2px 4px #000;display:flex;align-items:center;justify-content:center;"><span style="width:10px;height:10px;border-radius:50%;background:#FF6B4A;"></span></div><div style="background:#101115;border-radius:6px;box-shadow:inset 0 2px 4px #000;"></div></div>`; break;
                 case 'BENTO_QUAD': inner = `<div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;width:100%;height:100%;padding:5px;">${box('')}${box('')}${box('')}${box('')}</div>`; break;
                 case 'DESKTOP_OS_DOCK': inner = `<div style="display:flex;flex-direction:column;gap:4px;width:100%;height:100%;padding:4px 6px;">${pill('height:5px;width:100%;')}<div style="display:flex;gap:5px;flex:1;">${box('flex:1;')}${box('flex:1;')}</div>${pill('height:8px;width:54%;margin:0 auto;')}</div>`; break;
+                case 'MASTHEAD_THREE_COL': inner = `<div style="display:flex;flex-direction:column;gap:4px;width:100%;height:100%;padding:4px 6px;">${pill('height:5px;width:100%;')}<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:4px;flex:1;">${box('')}${box('')}${box('')}</div></div>`; break;
                 case 'HORIZONTAL_CINEMA': inner = `<div style="display:flex;flex-direction:column;gap:4px;width:100%;height:100%;padding:6px;">${box('height:38%;width:100%;')}${box('flex:1;width:100%;')}</div>`; break;
-                case 'RADIAL_ORBITAL': inner = `<div style="display:flex;align-items:center;justify-content:space-around;width:100%;height:100%;padding:6px;">${box('width:36px;height:36px;border-radius:50%;')}${box('width:36px;height:36px;border-radius:50%;')}</div>`; break;
                 case 'FULLSCREEN_PIP': inner = `<div style="position:relative;width:100%;height:100%;padding:5px;">${box('width:100%;height:100%;')}${box('position:absolute;bottom:8px;right:8px;width:34%;height:40%;background:rgba(12,14,22,0.95);border-color:#C7A7FF;')}</div>`; break;
+                case 'SWISS_EDITORIAL': inner = `<div style="display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%;border:1px solid rgba(255,255,255,0.4);"><div style="border-right:1px solid rgba(255,255,255,0.4);"></div><div></div></div>`; break;
                 case 'TAB_SINGLE_STAGE': inner = `<div style="display:flex;flex-direction:column;gap:4px;width:100%;height:100%;padding:5px;">${pill('height:7px;width:76%;margin:0 auto;')}${box('flex:1;width:100%;')}</div>`; break;
                 case 'VERTICAL_TOWER': inner = `<div style="display:flex;flex-direction:column;gap:4px;width:74%;height:100%;margin:0 auto;padding:5px;">${box('flex:1;')}${box('flex:1;')}</div>`; break;
                 default: inner = `<div style="display:flex;gap:6px;width:100%;height:100%;padding:6px;">${box('flex:1;')}${box('flex:1;')}</div>`;
             }
             return `<div class="pv-frame">${inner}</div>`;
         }
+
         if (kind === 'btnpack') {
             const styles = {
-                LIQUID_GLASS: { bg: 'rgba(255,255,255,0.16)', br: 'rgba(255,255,255,0.45)', acc: 'rgba(199,167,255,0.45)', txt: '#FFF', rad: '99px', cr: '50%', sw: '99px' },
-                HARDWARE_ORANGE: { bg: '#1b1d24', br: 'rgba(255,255,255,0.18)', acc: '#FF2D2D', txt: '#FFF', rad: '8px', cr: '12px', sw: '6px' },
-                SATIN_ICE: { bg: '#111520', br: 'rgba(117,230,247,0.65)', acc: 'rgba(117,230,247,0.28)', txt: '#E8F7FF', rad: '6px', cr: '10px', sw: '4px' },
-                VELVET_CHAMPAGNE: { bg: '#1e1b18', br: 'rgba(232,211,166,0.4)', acc: '#D4B475', txt: '#14110B', rad: '99px', cr: '50%', sw: '99px' },
-                SWISS_HAIRLINE: { bg: 'transparent', br: '#FFFFFF', acc: '#FFFFFF', txt: '#000', rad: '0px', cr: '50%', sw: '0px' },
-                DARK_PEBBLE: { bg: '#1c1e26', br: 'rgba(255,255,255,0.06)', acc: '#9D86FF', txt: '#FFF', rad: '14px', cr: '50%', sw: '99px' }
+                LIQUID_GLASS: { bg: 'rgba(255,255,255,0.16)', br: 'rgba(255,255,255,0.4)', acc: 'rgba(199,167,255,0.42)', txt: '#FFF', rad: '99px', sh: '0 4px 10px rgba(0,0,0,0.5)' },
+                HARDWARE_ORANGE: { bg: '#1e2027', br: 'rgba(255,255,255,0.14)', acc: '#FF5A36', txt: '#FFF', rad: '7px', sh: '0 3px 0 #090a0d' },
+                SATIN_ICE: { bg: '#11141c', br: 'rgba(168,216,255,0.55)', acc: 'rgba(117,230,247,0.34)', txt: '#E8F7FF', rad: '99px', sh: '0 0 10px rgba(117,230,247,0.28)' },
+                VELVET_CHAMPAGNE: { bg: '#1a181a', br: 'rgba(232,211,166,0.35)', acc: '#D9BE82', txt: '#14110B', rad: '99px', sh: 'none' },
+                SWISS_HAIRLINE: { bg: 'transparent', br: 'rgba(255,255,255,0.75)', acc: '#FFF', txt: '#000', rad: '3px', sh: 'none' },
+                DARK_PEBBLE: { bg: '#1d2029', br: 'rgba(255,255,255,0.06)', acc: '#A992FF', txt: '#FFF', rad: '99px', sh: '4px 4px 8px #000,-3px -3px 6px rgba(60,65,85,0.3)' }
             };
             const s = styles[id] || styles.LIQUID_GLASS;
             return `<div class="pv-frame" style="gap:7px;background:#08090d;">
-                <span style="width:18px;height:18px;border-radius:${s.cr};background:${s.bg};border:1px solid ${s.br};"></span>
-                <span style="width:26px;height:26px;border-radius:${s.cr};background:${s.acc};border:1px solid ${s.br};display:inline-flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="11" height="11" fill="${s.txt}"><polygon points="7,5 19,12 7,19"/></svg></span>
-                <span style="padding:4px 9px;border-radius:${s.rad};background:${s.bg};border:1px solid ${s.br};font-size:8.5px;color:#FFF;">Pill</span>
-                <span style="width:22px;height:12px;border-radius:${s.sw};background:${s.acc};display:inline-flex;align-items:center;justify-content:flex-end;padding:2px;"><i style="width:8px;height:8px;border-radius:${s.sw};background:${s.txt === '#000' ? '#000' : '#FFF'};"></i></span>
+                <span style="width:18px;height:18px;border-radius:${id === 'HARDWARE_ORANGE' ? '6px' : '50%'};background:${s.bg};border:1px solid ${s.br};box-shadow:${s.sh};"></span>
+                <span style="width:26px;height:26px;border-radius:${id === 'HARDWARE_ORANGE' ? '8px' : '50%'};background:${s.acc};border:1px solid ${s.br};display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:${s.txt};box-shadow:${s.sh};">▶</span>
+                <span style="padding:4px 9px;border-radius:${s.rad};background:${s.bg};border:1px solid ${s.br};font-size:8.5px;color:#FFF;box-shadow:${s.sh};">Pill</span>
+                <span style="width:22px;height:12px;border-radius:99px;background:${s.acc};display:inline-flex;align-items:center;justify-content:flex-end;padding:2px;"><i style="width:8px;height:8px;border-radius:50%;background:#FFF;"></i></span>
             </div>`;
         }
+
         if (kind === 'boot') {
-            return `<div class="pv-frame boot-pv-stage boot-mode-${id}" data-pvboot="${id}">
-                <div class="boot-frame-lines" style="width:36px;height:36px;inset:auto;"></div>
-                <div class="boot-logo-wrap" style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#13201b,#223d30);border:1px solid rgba(52,211,153,0.55);">
-                    <div class="boot-sheen-bar"></div>
-                    ${id === 'HOROLOGY' ? '<div class="boot-clock-hand" style="--target-deg:45deg;height:34%;"></div><div class="boot-center-cap" style="width:4px;height:4px;"></div>' : '<svg viewBox="0 0 24 24" width="14" height="14" stroke="#6EE7B7" fill="none" stroke-width="2"><circle cx="12" cy="12" r="7"/><polyline points="12 8 12 12 15 14"/></svg>'}
+            return `<div class="pv-frame anim-pv-box boot-pv-${id}"><div class="boot-pv-logo"></div></div>`;
+        }
+
+        if (kind === 'arrow') {
+            return `<div class="pv-frame anim-pv-box ap-${id}">
+                <div style="position:relative;width:24px;height:24px;display:flex;align-items:center;justify-content:center;">
+                    <svg class="corner-arrow-svg c-main" viewBox="0 0 24 24"><path class="ca-shaft" d="M16 16 L7 7"/><polyline class="ca-head" points="14 7 7 7 7 14"/></svg>
+                    <svg class="corner-arrow-svg c-echo" viewBox="0 0 24 24"><polyline points="14 7 7 7 7 14"/></svg>
                 </div>
             </div>`;
         }
-        if (kind === 'arrow') {
-            const shape = (SB.State.navigation && SB.State.navigation.arrowShape) || 'CHEVRON';
-            return `<div class="pv-frame pv-arrow-box arrow-anim-${id}" data-pvarr="${id}">${SB.arrowShapeSvg(shape, 0)}</div>`;
-        }
+
         if (kind === 'arrowshape') {
-            return `<div class="pv-frame">${SB.arrowShapeSvg(id, 0)}</div>`;
+            const svgMap = {
+                CHEVRON: `<svg viewBox="0 0 24 24" width="22" height="22" stroke="var(--accent-primary)" fill="none" stroke-width="2" stroke-linecap="round"><path d="M16 16 L7 7"/><polyline points="14 7 7 7 7 14"/></svg>`,
+                POINTER: `<svg viewBox="0 0 24 24" width="22" height="22" fill="var(--accent-primary)"><polygon points="6,6 18,9 9,18"/></svg>`,
+                BRACKET: `<svg viewBox="0 0 24 24" width="22" height="22" stroke="var(--accent-primary)" fill="none" stroke-width="2.2" stroke-linecap="round"><polyline points="16 6 6 6 6 16"/></svg>`,
+                DOUBLE: `<svg viewBox="0 0 24 24" width="22" height="22" stroke="var(--accent-primary)" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="14 6 6 6 6 14"/><polyline points="19 11 11 11 11 19" opacity="0.6"/></svg>`,
+                DOT: `<svg viewBox="0 0 24 24" width="22" height="22" fill="var(--accent-primary)"><circle cx="7" cy="7" r="2"/><circle cx="12" cy="7" r="1.6"/><circle cx="7" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.4"/><circle cx="16" cy="16" r="1.2"/></svg>`,
+                CAPSULE: `<div style="width:26px;height:26px;border-radius:99px;background:rgba(199,167,255,0.2);border:1px solid rgba(199,167,255,0.5);display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="14" height="14" stroke="#FFF" fill="none" stroke-width="2.2"><polyline points="15 7 7 7 7 15"/></svg></div>`
+            };
+            return `<div class="pv-frame">${svgMap[id] || svgMap.CHEVRON}</div>`;
         }
+
         return `<div class="pv-frame"></div>`;
     };
 
     SB.showToast = function (msg, undoFn) {
-        const el = document.getElementById('standby-toast'); if (!el) return;
+        const el = document.getElementById('standby-toast');
+        if (!el) return;
         lastUndoFn = typeof undoFn === 'function' ? undoFn : null;
         if (lastUndoFn) {
-            el.innerHTML = `<div class="toast-undo-wrap"><span>${SB.escapeHtml(msg)}</span><button id="toast-undo-btn" class="toast-undo-btn"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Undo</span></button></div>`;
+            el.innerHTML = `<div class="toast-undo-wrap"><span>${SB.escapeHtml(msg)}</span><button id="toast-undo-btn" class="toast-undo-btn">Undo</button></div>`;
             el.style.pointerEvents = 'auto';
             const btn = document.getElementById('toast-undo-btn');
-            if (btn) btn.onclick = (e) => { e.stopPropagation(); if (lastUndoFn) { const fn = lastUndoFn; lastUndoFn = null; fn(); } el.classList.add('hidden'); };
+            if (btn) btn.onclick = (e) => {
+                e.stopPropagation();
+                if (lastUndoFn) { const fn = lastUndoFn; lastUndoFn = null; fn(); }
+                el.classList.add('hidden');
+            };
         } else {
-            el.textContent = msg; el.style.pointerEvents = 'none';
+            el.textContent = msg;
+            el.style.pointerEvents = 'none';
         }
-        el.classList.remove('hidden', 'toast-counting'); void el.offsetWidth;
+        el.classList.remove('hidden', 'toast-counting');
+        void el.offsetWidth;
         if (lastUndoFn) el.classList.add('toast-counting');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { el.classList.add('hidden'); el.style.pointerEvents = 'none'; lastUndoFn = null; }, 3200);
@@ -135,7 +139,9 @@
     SB.animateLayoutTransition = function (switchFn, label) {
         const ws = document.getElementById('workspace-container');
         if (!ws || (SB.State.display && SB.State.display.reducedMotion)) {
-            if (switchFn) switchFn(); if (label) SB.showToast('Mode: ' + label); return;
+            if (switchFn) switchFn();
+            if (label) SB.showToast('Mode: ' + label);
+            return;
         }
         clearTimeout(transitionTimer);
         ws.classList.remove('ws-glide-in'); ws.classList.add('ws-glide-out');
@@ -179,72 +185,87 @@
         }
     }
 
-    function ensureEl(id, cls) {
+    function ensureEl(id, cls, parent) {
         let el = document.getElementById(id);
-        if (!el) { el = document.createElement('div'); el.id = id; el.className = cls; document.body.appendChild(el); }
+        if (!el) { el = document.createElement('div'); el.id = id; el.className = cls; (parent || document.body).appendChild(el); }
         return el;
     }
 
-    function applyCoverflowState() {
-        // Sync coverflowIdx from current navigation if needed
+    function syncCoverflowIdxFromState() {
         const n = SB.State.navigation;
-        const foundIdx = CF_SLIDES.findIndex(s => s.side === n.activePanel && s.slide === (n.activePanel === 'left' ? n.leftSlide : n.rightSlide));
-        if (foundIdx >= 0) coverflowIdx = foundIdx;
-
-        CF_SLIDES.forEach((s, idx) => {
-            const slideEl = document.getElementById(s.id);
-            if (!slideEl) return;
-            const diff = idx - coverflowIdx;
-            const clamped = Math.max(-2, Math.min(2, diff));
-            slideEl.setAttribute('data-cf-pos', String(clamped));
-            slideEl.onclick = (e) => {
-                if ((SB.State.workspace && SB.State.workspace.layoutId) !== 'COVERFLOW_3D') return;
-                if (diff !== 0) {
-                    e.stopPropagation();
-                    coverflowIdx = idx;
-                    SB.switchNavigation(s.side, s.slide);
-                }
-            };
-        });
-
-        const cfBar = ensureEl('vision-coverflow-bar', 'vision-coverflow-bar hidden');
-        cfBar.classList.remove('hidden');
-        cfBar.innerHTML = CF_SLIDES.map((m, idx) => `<button class="dock-pill-btn ${idx === coverflowIdx ? 'active' : ''}" data-cfidx="${idx}">${m.label}</button>`).join('');
-        cfBar.querySelectorAll('[data-cfidx]').forEach(b => b.onclick = (e) => {
-            e.stopPropagation();
-            coverflowIdx = parseInt(b.dataset.cfidx, 10);
-            const t = CF_SLIDES[coverflowIdx];
-            SB.switchNavigation(t.side, t.slide);
-        });
+        if (n.activePanel === 'left') coverflowIdx = n.leftSlide === 2 ? 1 : 0;
+        else coverflowIdx = n.rightSlide === 2 ? 3 : (n.rightSlide >= 3 ? 4 : 2);
     }
 
-    SB.stepCoverflow = function (delta) {
-        const len = CF_SLIDES.length;
-        coverflowIdx = (coverflowIdx + delta + len) % len;
-        const t = CF_SLIDES[coverflowIdx];
+    function applyCoverflowState() {
+        syncCoverflowIdxFromState();
+        const lp = document.getElementById('left-panel'), rp = document.getElementById('right-panel');
+        if (!lp || !rp) return;
+        const map = [
+            { side: 'left', slide: 1, label: 'Music' },
+            { side: 'left', slide: 2, label: 'Spotify' },
+            { side: 'right', slide: 1, label: 'Clock' },
+            { side: 'right', slide: 2, label: 'Stopwatch' },
+            { side: 'right', slide: 3, label: 'Focus' }
+        ];
+        const item = map[coverflowIdx] || map[0];
+        lp.classList.toggle('cf-center', item.side === 'left');
+        lp.classList.toggle('cf-side-left', item.side === 'right');
+        rp.classList.toggle('cf-center', item.side === 'right');
+        rp.classList.toggle('cf-side-right', item.side === 'left');
+
+        const cfBar = document.getElementById('vision-coverflow-bar');
+        if (cfBar) {
+            cfBar.classList.remove('hidden');
+            cfBar.innerHTML = map.map((m, idx) => `<button class="dock-pill-btn ${idx === coverflowIdx ? 'active' : ''}" data-cfidx="${idx}">${m.label}</button>`).join('');
+            cfBar.querySelectorAll('[data-cfidx]').forEach(b => b.onclick = (e) => {
+                e.stopPropagation();
+                coverflowIdx = parseInt(b.dataset.cfidx, 10);
+                const t = map[coverflowIdx];
+                SB.switchNavigation(t.side, t.slide);
+            });
+        }
+    }
+
+    SB.stepCoverflow = function (dir) {
+        const map = [
+            { side: 'left', slide: 1 }, { side: 'left', slide: 2 },
+            { side: 'right', slide: 1 }, { side: 'right', slide: 2 }, { side: 'right', slide: 3 }
+        ];
+        coverflowIdx = (coverflowIdx + dir + map.length) % map.length;
+        const t = map[coverflowIdx];
         SB.switchNavigation(t.side, t.slide);
     };
 
     SB.applyWorkspaceLayout = function () {
+        ensureEl('vision-coverflow-bar', 'vision-coverflow-bar hidden');
+        ensureEl('horizon-tide-layer', 'horizon-tide-layer hidden');
+        ensureEl('blueprint-grid-layer', 'blueprint-grid-layer hidden');
+        ensureEl('di-liquid-spill', 'di-liquid-spill hidden');
+
         const ws = SB.State.workspace || { layoutId: 'ORIGINAL', pipPrimary: 'left' };
         let lid = ws.layoutId || 'ORIGINAL';
-        if (!SB.WORKSPACE_LAYOUTS.some(l => l.id === lid)) { lid = 'ORIGINAL'; ws.layoutId = lid; }
+        if (!SB.WORKSPACE_LAYOUTS.some(l => l.id === lid)) { lid = 'ORIGINAL'; ws.layoutId = 'ORIGINAL'; }
 
         SB.WORKSPACE_LAYOUTS.forEach(l => document.body.classList.remove('layout-' + l.id));
+        document.body.classList.remove('layout-VISION_OS', 'layout-SPATIAL_BENTO', 'layout-TACTILE_CONSOLE', 'layout-COCKPIT_COMMAND', 'layout-AMOLED_STEALTH', 'layout-CINEMA_AMBIENT', 'layout-RADIAL_ORBITAL', 'layout-L_SHAPED_FRAME');
         document.body.classList.add('layout-' + lid);
 
-        const topBar = document.getElementById('layout-top-bar'), leftRail = document.getElementById('layout-left-rail'), rightRail = document.getElementById('layout-right-rail'), bottomDock = document.getElementById('layout-bottom-dock');
-        const cfBar = ensureEl('vision-coverflow-bar', 'vision-coverflow-bar hidden');
-        const horizonLayer = ensureEl('horizon-tide-layer', 'horizon-tide-layer hidden');
-        const blueprintLayer = ensureEl('blueprint-grid-layer', 'blueprint-grid-layer hidden');
-        const lp = document.getElementById('left-panel'), rp = document.getElementById('right-panel');
+        const topBar = document.getElementById('layout-top-bar');
+        const leftRail = document.getElementById('layout-left-rail');
+        const rightRail = document.getElementById('layout-right-rail');
+        const bottomDock = document.getElementById('layout-bottom-dock');
+        const cfBar = document.getElementById('vision-coverflow-bar');
+        const horizonLayer = document.getElementById('horizon-tide-layer');
+        const blueprintLayer = document.getElementById('blueprint-grid-layer');
+        const lp = document.getElementById('left-panel');
+        const rp = document.getElementById('right-panel');
 
         [topBar, leftRail, rightRail, bottomDock, cfBar, horizonLayer, blueprintLayer].forEach(el => { if (el) el.classList.add('hidden'); });
         document.body.classList.remove('has-bottom-dock', 'dock-auto-hidden');
-        if (lp) lp.classList.remove('pip-primary', 'pip-mini');
-        if (rp) rp.classList.remove('pip-primary', 'pip-mini');
+        if (lp) lp.classList.remove('pip-primary', 'pip-mini', 'cf-center', 'cf-side-left');
+        if (rp) rp.classList.remove('pip-primary', 'pip-mini', 'cf-center', 'cf-side-right');
         document.querySelectorAll('.panel-slide.quad-expanded').forEach(s => s.classList.remove('quad-expanded'));
-        CF_SLIDES.forEach(s => { const el = document.getElementById(s.id); if (el) el.removeAttribute('data-cf-pos'); });
 
         const cur = getNavTargetKey(), nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), w = SB.WeatherData || {}, b = SB.BatteryInfo || { percentage: 100 };
 
@@ -254,20 +275,25 @@
             horizonLayer.classList.remove('hidden');
             horizonLayer.innerHTML = `<svg viewBox="0 0 1200 320" preserveAspectRatio="none" class="horizon-wave-svg"><path class="hw-1" d="M0,160 C240,80 420,240 660,150 C900,60 1050,210 1200,140 L1200,320 L0,320 Z"/><path class="hw-2" d="M0,210 C280,140 520,260 800,185 C980,135 1100,220 1200,190 L1200,320 L0,320 Z"/></svg>`;
         }
+
         if (lid === 'STUDIO_BLUEPRINT' && blueprintLayer) {
             blueprintLayer.classList.remove('hidden');
             blueprintLayer.innerHTML = `<span class="bp-tag tl">X:000 Y:000 · STANDBY CAD</span><span class="bp-tag tr">${w.tempC !== null ? Math.round(w.tempC) + '°C · ' : ''}${b.percentage}% PWR</span><span class="bp-tag bl">SYNC: ${SB.Playback.isPlaying ? 'ACTIVE' : 'IDLE'}</span><span class="bp-tag br">${nowStr}</span>`;
         }
-        if (['DESKTOP_OS_DOCK', 'HORIZONTAL_CINEMA', 'FULLSCREEN_PIP', 'TAB_SINGLE_STAGE'].includes(lid) && topBar) {
+
+        if (['DESKTOP_OS_DOCK', 'MASTHEAD_THREE_COL', 'HORIZONTAL_CINEMA', 'FULLSCREEN_PIP', 'SWISS_EDITORIAL', 'TAB_SINGLE_STAGE'].includes(lid) && topBar) {
             topBar.classList.remove('hidden');
-            const segs = lid === 'TAB_SINGLE_STAGE' ? `<div style="display:flex;gap:4px;">${[['music', 'Music'], ['spotify', 'Spotify'], ['clock', 'Clock'], ['stopwatch', 'Timer'], ['pomodoro', 'Focus']].map(([k, lbl]) => `<button class="dock-pill-btn ${cur === k ? 'active' : ''}" data-lnav="${k}">${lbl}</button>`).join('')}</div>` : `<span style="letter-spacing:0.16em;font-size:10.5px;color:var(--accent-primary);">${lid.replace(/_/g, ' ')}</span>`;
+            const segs = lid === 'TAB_SINGLE_STAGE'
+                ? `<div style="display:flex;gap:4px;">${[['music', 'Music'], ['spotify', 'Spotify'], ['clock', 'Clock'], ['stopwatch', 'Timer'], ['pomodoro', 'Focus']].map(([k, lbl]) => `<button class="dock-pill-btn ${cur === k ? 'active' : ''}" data-lnav="${k}">${lbl}</button>`).join('')}</div>`
+                : `<span style="letter-spacing:0.16em;font-size:10.5px;color:var(--accent-primary);">${lid.replace(/_/g, ' ')}</span>`;
             const pipBtn = lid === 'FULLSCREEN_PIP' ? `<button class="dock-pill-btn active" data-lnav="swap_pip">Swap PiP</button>` : '';
             topBar.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><strong>${nowStr}</strong>${w.tempC !== null ? `<span style="color:var(--accent-ice);">${Math.round(w.tempC)}°C</span>` : ''}</div>${segs}<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--color-secondary);">${b.percentage}%</span>${pipBtn}<button class="dock-pill-btn" data-lnav="settings">Settings</button></div>`;
         }
 
-        // Note: HORIZON_TIDE & NOTHING_OS explicitly excluded so no bottom selection bar appears!
-        if (['CINEMA_AMBIENT', 'DESKTOP_OS_DOCK', 'HORIZONTAL_CINEMA', 'RADIAL_ORBITAL', 'VERTICAL_TOWER'].includes(lid) && bottomDock) {
-            bottomDock.classList.remove('hidden'); document.body.classList.add('has-bottom-dock');
+        // Bottom dock ONLY for Desktop OS Dock, Horizontal Cinema, Vertical Tower (NOT Horizon Tide, NOT Dot-Matrix, NOT Tab Single Stage!)
+        if (['DESKTOP_OS_DOCK', 'HORIZONTAL_CINEMA', 'VERTICAL_TOWER'].includes(lid) && bottomDock) {
+            bottomDock.classList.remove('hidden');
+            document.body.classList.add('has-bottom-dock');
             if (lid === 'DESKTOP_OS_DOCK') {
                 bottomDock.innerHTML = `<button class="os-app-icon ${cur === 'music' ? 'active' : ''}" data-lnav="music">${SB.SVG.music}</button><button class="os-app-icon ${cur === 'spotify' ? 'active' : ''}" data-lnav="spotify">${SB.SVG.queue}</button><button class="os-app-icon ${cur === 'clock' ? 'active' : ''}" data-lnav="clock">${SB.SVG.clock}</button><button class="os-app-icon ${cur === 'stopwatch' ? 'active' : ''}" data-lnav="stopwatch">${SB.SVG.timers}</button><button class="os-app-icon ${cur === 'pomodoro' ? 'active' : ''}" data-lnav="pomodoro">${SB.SVG.scenes}</button><button class="os-app-icon" data-lnav="settings">${SB.SVG.settings}</button>`;
             } else {
@@ -275,9 +301,16 @@
             }
             showDockAndResetTimer();
         }
-        if (lid === 'FULLSCREEN_PIP' && lp && rp) { const primLeft = ws.pipPrimary !== 'right'; lp.classList.add(primLeft ? 'pip-primary' : 'pip-mini'); rp.classList.add(primLeft ? 'pip-mini' : 'pip-primary'); }
 
-        document.querySelectorAll('[data-lnav]').forEach(btn => btn.onclick = (e) => { e.stopPropagation(); SB.haptic(); showDockAndResetTimer(); navigateByKey(btn.dataset.lnav); });
+        if (lid === 'FULLSCREEN_PIP' && lp && rp) {
+            const primLeft = ws.pipPrimary !== 'right';
+            lp.classList.add(primLeft ? 'pip-primary' : 'pip-mini');
+            rp.classList.add(primLeft ? 'pip-mini' : 'pip-primary');
+        }
+
+        document.querySelectorAll('[data-lnav]').forEach(btn => btn.onclick = (e) => {
+            e.stopPropagation(); SB.haptic(); showDockAndResetTimer(); navigateByKey(btn.dataset.lnav);
+        });
     };
 
     SB.setWorkspaceLayout = function (query) {
@@ -294,6 +327,21 @@
         document.querySelectorAll('#workspace-container .panel-slide').forEach(slide => slide.addEventListener('dblclick', () => {
             if ((SB.State.workspace && SB.State.workspace.layoutId) === 'BENTO_QUAD') { slide.classList.toggle('quad-expanded'); SB.haptic(); }
         }));
+
+        // Horizontal swipe for 3D Coverflow
+        const wsEl = document.getElementById('workspace-container');
+        if (wsEl) {
+            let csx = 0, csy = 0, cst = 0;
+            wsEl.addEventListener('touchstart', (e) => { if (e.touches[0]) { csx = e.touches[0].clientX; csy = e.touches[0].clientY; cst = Date.now(); } }, { passive: true });
+            wsEl.addEventListener('touchend', (e) => {
+                if ((SB.State.workspace && SB.State.workspace.layoutId) !== 'COVERFLOW_3D' || !e.changedTouches[0]) return;
+                const dx = e.changedTouches[0].clientX - csx, dy = e.changedTouches[0].clientY - csy;
+                if (Date.now() - cst < 550 && Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                    SB.stepCoverflow(dx < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+        }
+
         document.addEventListener('click', (e) => {
             if ((SB.State.workspace && SB.State.workspace.layoutId) === 'KINETIC_POSTER') {
                 if (e.target.closest('#settings-centre-modal') || e.target.closest('#global-overview-hud')) return;
@@ -302,20 +350,7 @@
                 kineticControlsTimer = setTimeout(() => document.body.classList.remove('kinetic-controls-visible'), 4200);
             }
         });
-        // Horizontal Swipe inside 3D Coverflow
-        const ws = document.getElementById('workspace-container');
-        if (ws) {
-            let sx = 0, sy = 0;
-            ws.addEventListener('touchstart', (e) => { if (e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
-            ws.addEventListener('touchend', (e) => {
-                if ((SB.State.workspace && SB.State.workspace.layoutId) !== 'COVERFLOW_3D' || !e.changedTouches[0]) return;
-                const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-                if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-                    SB.haptic();
-                    SB.stepCoverflow(dx < 0 ? 1 : -1);
-                }
-            }, { passive: true });
-        }
+
         const bwz = document.getElementById('bottom-wake-zone');
         if (bwz) { bwz.addEventListener('touchstart', showDockAndResetTimer, { passive: true }); bwz.addEventListener('click', showDockAndResetTimer); }
         document.addEventListener('touchstart', showDockAndResetTimer, { passive: true });
