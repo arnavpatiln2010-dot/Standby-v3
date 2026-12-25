@@ -46,9 +46,13 @@
         { id: 'CONTINUITY', name: 'Editorial Continuity', desc: 'Calm centered emblem dissolves smoothly' }
     ];
     SB.GESTURE_ACTIONS = [
-        { id: 'next', name: 'Next Song' }, { id: 'prev', name: 'Previous Song' },
-        { id: 'playpause', name: 'Play / Pause' }, { id: 'aod', name: 'Toggle Night Dim' },
-        { id: 'next_layout', name: 'Next Screen Mode' }, { id: 'wake_island', name: 'Wake Dynamic Island' },
+        { id: 'none', name: 'Do Nothing (Off)' },
+        { id: 'next', name: 'Next Song' },
+        { id: 'prev', name: 'Previous Song' },
+        { id: 'playpause', name: 'Play / Pause' },
+        { id: 'aod', name: 'Toggle Night Dim' },
+        { id: 'next_layout', name: 'Next Screen Mode' },
+        { id: 'wake_island', name: 'Wake Dynamic Island' },
         { id: 'pomo_toggle', name: 'Start / Pause Focus' }
     ];
 
@@ -63,7 +67,7 @@
     let islandVisible = false, islandExpanded = false, islandHideTimer = null, islandTab = 'main', islandCarouselPage = 0, radialOpen = false;
     let lastRenderedIslandMode = '', calcExpr = '0', flipWasPlaying = false;
     let wasChargingState = null, chargeMorphActive = false, chargeMorphTimer = null;
-    let ignoreNextIslandClickUntil = 0, lastUndoHistory = null;
+    let ignoreNextIslandClickUntil = 0, lastUndoHistory = null, lastModeBtnTap = 0;
 
     SB.getAstroInfo = function () {
         const w = (SB.State.weather) || { lat: 19.076, lon: 72.8777 };
@@ -313,7 +317,6 @@
         const page = cfg.carousel === false ? 0 : (islandCarouselPage % 4);
         const splitBubble = (pomo.running && cfg.gooeySplit !== false) ? `<div class="di-detached-bubble di-gooey-active"><span id="di-split-pomo">${formatPomo(pomo.remainingSec)}</span></div>` : '';
 
-        // Added dedicated Screen Mode Picker button into compact Dynamic Island
         const modePickBtn = `<button type="button" class="di-compact-mode-btn" id="di-open-modes" title="Switch Screen Mode">${I.layout}</button>`;
 
         let leftHtml = '', rightHtml = '';
@@ -330,8 +333,17 @@
             leftHtml = `<img src="${p.artworkUrl || 'standby_logo.png'}" class="di-mini-art ${p.isPlaying ? 'di-art-pulse' : ''}"/><div class="di-mini-text"><span class="di-mini-title">${SB.escapeHtml(p.title)}</span><span class="di-mini-sub">${SB.escapeHtml(p.artist || (w.tempC !== null ? Math.round(w.tempC) + '°C · ' + w.desc : 'StandBy'))}</span></div>`;
             rightHtml = `<span id="di-compact-right" class="di-stat-pill">${pomo.running ? formatPomo(pomo.remainingSec) : (w.tempC !== null ? Math.round(w.tempC) + '°' : b.percentage + '%')}</span><div class="eq-bars ${p.isPlaying ? 'playing' : ''}" style="height:14px;"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>`;
         }
-        const dots = cfg.carousel !== false ? `<div class="di-page-dots">${[0, 1, 2, 3].map(i => `<span class="${i === page ? 'active' : ''}"></span>`).join('')}</div>` : '';
-        return `<div class="di-capsule-shell"><div class="di-compact-row"><div class="di-left-cluster">${leftHtml}</div><div class="di-right-cluster">${modePickBtn}${rightHtml}</div></div>${dots}${splitBubble}</div>`;
+        return `<div class="di-capsule-shell"><div class="di-compact-row"><div class="di-left-cluster">${leftHtml}</div><div class="di-right-cluster">${modePickBtn}${rightHtml}</div></div>${splitBubble}</div>`;
+    }
+
+    function handleModeBtnTrigger(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        const now = Date.now();
+        if (now - lastModeBtnTap < 350) return;
+        lastModeBtnTap = now;
+        ignoreNextIslandClickUntil = now + 600;
+        SB.haptic('LIGHT');
+        if (SB.openScreenModePicker) SB.openScreenModePicker();
     }
 
     SB.renderDynamicIsland = function (force) {
@@ -360,12 +372,12 @@
         if (!islandExpanded) {
             el.innerHTML = compactCarouselHTML();
             const mb = document.getElementById('di-open-modes');
-            if (mb) mb.onclick = (e) => {
-                e.stopPropagation();
-                ignoreNextIslandClickUntil = Date.now() + 500;
-                if (SB.openScreenModePicker) SB.openScreenModePicker();
-            };
+            if (mb) {
+                mb.addEventListener('touchend', handleModeBtnTrigger, { passive: false });
+                mb.addEventListener('click', handleModeBtnTrigger);
+            }
             el.onclick = (e) => {
+                if (e.target && e.target.closest && e.target.closest('#di-open-modes')) { handleModeBtnTrigger(e); return; }
                 if (radialOpen || Date.now() < ignoreNextIslandClickUntil) { e.stopPropagation(); return; }
                 e.stopPropagation(); islandExpanded = true; clearTimeout(islandHideTimer); SB.haptic(); SB.renderDynamicIsland(true);
             };
@@ -431,7 +443,7 @@
             document.getElementById('di-next').onclick = () => SB.handleMusicCommand('next');
             document.getElementById('di-pomo').onclick = () => { SB.togglePomodoro(); SB.renderDynamicIsland(true); };
             const mExp = document.getElementById('di-open-modes-exp');
-            if (mExp) mExp.onclick = () => { SB.hideDynamicIsland(); if (SB.openScreenModePicker) SB.openScreenModePicker(); };
+            if (mExp) mExp.onclick = handleModeBtnTrigger;
             document.getElementById('di-sleep').onclick = () => { const n = !sleepTimer.active ? 15 : (sleepTimer.totalSec === 900 ? 30 : (sleepTimer.totalSec === 1800 ? 45 : 0)); SB.setSleepTimer(n); SB.renderDynamicIsland(true); };
             document.getElementById('di-rain').onclick = () => { const next = rainOn ? 0 : 65; SB.setSoundLayer('rain', next); SB.saveState(); SB.renderPomodoroStage(); SB.renderDynamicIsland(true); };
             const rail = document.getElementById('di-seek-rail');
@@ -570,7 +582,7 @@
             window.AndroidBridge.configureSensors(!!s.airWave, !!s.deskTap, !!s.gyroParallax, !!s.flipFaceDown);
         }
         if (window.AndroidBridge && window.AndroidBridge.setSensorTuning) {
-            window.AndroidBridge.setSensorTuning(s.waveSens || 1.0, s.tapSens || 1.0, !!(SB.isSensorTesterOpen));
+            window.AndroidBridge.setSensorTuning(s.waveSens || 0.75, s.tapSens || 0.75, !!(SB.isSensorTesterOpen));
         }
         if (!s.gyroParallax) {
             document.documentElement.style.setProperty('--tilt-x', '0px');
@@ -579,6 +591,7 @@
     };
 
     function executeGestureAction(actionId, sourceLabel) {
+        if (!actionId || actionId === 'none') return;
         const undoEnabled = !(SB.State.display && SB.State.display.gestureUndo === false);
         let undoFn = null;
         if (actionId === 'next') { SB.handleMusicCommand('next'); undoFn = () => SB.handleMusicCommand('prev'); }
@@ -607,16 +620,23 @@
         }
         const gm = (SB.State.gestureMap) || { doubleWave: 'next', waveHold: 'prev', deskTap: 'playpause', twoFinger: 'playpause' };
         if (type === 'AIR_DOUBLE_WAVE' || type === 'AIR_WAVE') {
-            if (SB.State.display && SB.State.display.aodMode) { SB.State.display.aodMode = false; SB.applyVisualStyles(); }
+            const act = gm.doubleWave || 'next';
             if (window.onSensorTesterDetected) window.onSensorTesterDetected('Double Wave Detected ✓');
-            executeGestureAction(gm.doubleWave || 'next', 'Double Wave');
+            if (act !== 'none') {
+                if (SB.State.display && SB.State.display.aodMode) { SB.State.display.aodMode = false; SB.applyVisualStyles(); }
+                executeGestureAction(act, 'Double Wave');
+            }
         } else if (type === 'AIR_HOLD_BACK') {
+            const act = gm.waveHold || 'prev';
             if (window.onSensorTesterDetected) window.onSensorTesterDetected('Wave & Hold Detected ✓');
-            executeGestureAction(gm.waveHold || 'prev', 'Wave Hold');
+            if (act !== 'none') executeGestureAction(act, 'Wave Hold');
         } else if (type === 'DESK_TAP') {
-            if (SB.State.display && SB.State.display.aodMode) { SB.State.display.aodMode = false; SB.applyVisualStyles(); }
+            const act = gm.deskTap || 'playpause';
             if (window.onSensorTesterDetected) window.onSensorTesterDetected('Desk Double-Tap Detected ✓');
-            executeGestureAction(gm.deskTap || 'playpause', 'Desk Tap');
+            if (act !== 'none') {
+                if (SB.State.display && SB.State.display.aodMode) { SB.State.display.aodMode = false; SB.applyVisualStyles(); }
+                executeGestureAction(act, 'Desk Tap');
+            }
         } else if (type === 'PARALLAX_XY') {
             const px = (Math.floor(val / 10000) / 500) - 1, py = ((val % 10000) / 500) - 1;
             if (SB.State.sensors && SB.State.sensors.gyroParallax) {
@@ -756,6 +776,7 @@
             let sx = 0, sy = 0, holdTimer = null, holdTriggered = false;
             diEl.addEventListener('touchstart', (e) => {
                 if (!e.touches[0]) return;
+                if (e.target && e.target.closest && e.target.closest('#di-open-modes')) return;
                 sx = e.touches[0].clientX; sy = e.touches[0].clientY; holdTriggered = false;
                 clearTimeout(holdTimer);
                 if (!islandExpanded) holdTimer = setTimeout(() => { holdTriggered = true; openIslandRadialFan(); }, 360);
@@ -770,6 +791,7 @@
             }, { passive: true });
             diEl.addEventListener('touchend', (e) => {
                 clearTimeout(holdTimer);
+                if (e.target && e.target.closest && e.target.closest('#di-open-modes')) return;
                 if (radialOpen && e.changedTouches[0]) {
                     const hit = document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
                     const orb = hit && hit.closest && hit.closest('[data-fan]');
@@ -800,8 +822,8 @@
             root.addEventListener('touchstart', (e) => { maxFingers = Math.max(maxFingers, e.touches.length); }, { passive: true });
             root.addEventListener('touchend', (e) => {
                 if (e.touches.length === 0 && maxFingers === 2) {
-                    SB.haptic();
-                    executeGestureAction((SB.State.gestureMap && SB.State.gestureMap.twoFinger) || 'playpause', '2-Finger Tap');
+                    const act = (SB.State.gestureMap && SB.State.gestureMap.twoFinger) || 'playpause';
+                    if (act !== 'none') { SB.haptic(); executeGestureAction(act, '2-Finger Tap'); }
                 }
                 if (e.touches.length === 0) maxFingers = 0;
             }, { passive: true });
