@@ -10,12 +10,16 @@
     let libQuery = '';
     let searchMode = 'landing';
     let searchQuery = '';
+    let searchFilter = 'all';
     let searchTimer = null;
     let detailView = null;
     let detailSort = 'default';
     let detailEditMode = false;
+    let statsRange = 'short_term';
     let currentUser = null;
     let smartShuffleActive = false;
+    let activeSnapshotTimer = null;
+    let lastKnownSnapshots = {};
 
     const ICONS = {
         home: `<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
@@ -28,21 +32,25 @@
         sparkle: `<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><circle cx="19" cy="5" r="1.2" fill="currentColor" stroke="none"/></svg>`,
         sort: `<svg viewBox="0 0 24 24"><path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg>`,
         grid: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
-        list: `<svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>`
+        list: `<svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>`,
+        pin: `<svg viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/></svg>`
     };
 
-    function getRecents() {
-        try { return JSON.parse(localStorage.getItem('STANDBY_SP_RECENTS') || '[]'); } catch (e) { return []; }
+    function getPins() { try { return JSON.parse(localStorage.getItem('STANDBY_SP_PINS') || '[]'); } catch (e) { return []; } }
+    function togglePin(id) {
+        let pins = getPins();
+        if (pins.includes(id)) pins = pins.filter(x => x !== id);
+        else { if (pins.length >= 4) pins.pop(); pins.unshift(id); }
+        localStorage.setItem('STANDBY_SP_PINS', JSON.stringify(pins));
     }
+    function getRecents() { try { return JSON.parse(localStorage.getItem('STANDBY_SP_RECENTS') || '[]'); } catch (e) { return []; } }
     function pushRecent(item) {
         if (!item || !item.title) return;
         const list = getRecents().filter(x => x.id !== item.id);
         list.unshift(item);
         localStorage.setItem('STANDBY_SP_RECENTS', JSON.stringify(list.slice(0, 15)));
     }
-    function removeRecent(id) {
-        localStorage.setItem('STANDBY_SP_RECENTS', JSON.stringify(getRecents().filter(x => x.id !== id)));
-    }
+    function removeRecent(id) { localStorage.setItem('STANDBY_SP_RECENTS', JSON.stringify(getRecents().filter(x => x.id !== id))); }
 
     async function ensureUser() {
         if (currentUser) return currentUser;
@@ -58,41 +66,111 @@
             : `<div class="sp-avatar">${SB.escapeHtml(name.charAt(0).toUpperCase())}</div>`;
     }
 
-    function playlistCount(p) {
-        return (p && ((p.items && p.items.total) || (p.tracks && p.tracks.total))) || 0;
-    }
+    function playlistCount(p) { return (p && ((p.items && p.items.total) || (p.tracks && p.tracks.total))) || 0; }
     function formatLongDur(ms) {
         const mins = Math.floor((ms || 0) / 60000), h = Math.floor(mins / 60), m = mins % 60;
         return h > 0 ? `${h}h ${m}min` : `${m}min`;
     }
-    function closeSheet() {
-        const bd = document.getElementById('sp-sheet-backdrop');
-        if (bd) bd.classList.add('hidden');
+    function closeSheet() { const bd = document.getElementById('sp-sheet-backdrop'); if (bd) bd.classList.add('hidden'); }
+    function greetingByTime() {
+        const h = new Date().getHours();
+        if (h < 12) return 'Good morning';
+        if (h < 17) return 'Good afternoon';
+        if (h < 22) return 'Good evening';
+        return 'Late night flow';
+    }
+
+    async function fetchPlaylistItemsApi(playlistId) {
+        let res = await SB.spotifyFetch(`/playlists/${playlistId}/items?limit=50`);
+        if (!res || (!Array.isArray(res.items))) {
+            res = await SB.spotifyFetch(`/playlists/${playlistId}/tracks?limit=50`);
+        }
+        return (res && Array.isArray(res.items)) ? res.items : [];
     }
 
     async function addTrackToPlaylistApi(playlistId, trackUri) {
-        let res = await SB.spotifyFetch(`/playlists/${playlistId}/tracks`, {
+        let res = await SB.spotifyFetch(`/playlists/${playlistId}/items`, {
             method: 'POST', body: JSON.stringify({ uris: [trackUri] })
         });
         if (!res) {
-            res = await SB.spotifyFetch(`/playlists/${playlistId}/items`, {
+            res = await SB.spotifyFetch(`/playlists/${playlistId}/tracks`, {
                 method: 'POST', body: JSON.stringify({ uris: [trackUri] })
+            });
+        }
+        return !!(res && (res.snapshot_id || res.ok !== false));
+    }
+
+    async function removeTrackFromPlaylistApi(playlistId, trackUri) {
+        let res = await SB.spotifyFetch(`/playlists/${playlistId}/items`, {
+            method: 'DELETE', body: JSON.stringify({ items: [{ uri: trackUri }] })
+        });
+        if (!res) {
+            res = await SB.spotifyFetch(`/playlists/${playlistId}/tracks`, {
+                method: 'DELETE', body: JSON.stringify({ tracks: [{ uri: trackUri }] })
             });
         }
         return !!res;
     }
 
-    async function removeTrackFromPlaylistApi(playlistId, trackUri) {
-        let res = await SB.spotifyFetch(`/playlists/${playlistId}/tracks`, {
-            method: 'DELETE', body: JSON.stringify({ tracks: [{ uri: trackUri }] })
+    async function reorderPlaylistItemApi(playlistId, fromIdx, toIdx) {
+        let res = await SB.spotifyFetch(`/playlists/${playlistId}/items`, {
+            method: 'PUT', body: JSON.stringify({ range_start: fromIdx, insert_before: toIdx, range_length: 1 })
         });
         if (!res) {
-            res = await SB.spotifyFetch(`/playlists/${playlistId}/items`, {
-                method: 'DELETE', body: JSON.stringify({ items: [{ uri: trackUri }] })
+            res = await SB.spotifyFetch(`/playlists/${playlistId}/tracks`, {
+                method: 'PUT', body: JSON.stringify({ range_start: fromIdx, insert_before: toIdx, range_length: 1 })
             });
         }
         return !!res;
     }
+
+    async function saveTrackToLibraryApi(track) {
+        if (!track || !track.id) return false;
+        let res = await SB.spotifyFetch(`/me/tracks?ids=${track.id}`, { method: 'PUT' });
+        if (!res && track.uri) res = await SB.spotifyFetch(`/me/library?uris=${encodeURIComponent(track.uri)}`, { method: 'PUT' });
+        return !!res;
+    }
+
+    SB.isSmartShuffleActive = () => smartShuffleActive;
+    SB.setSmartShuffleActive = (v) => { smartShuffleActive = !!v; };
+
+    SB.runSmartShuffle = async function (tracks) {
+        if (!tracks || !tracks.length) {
+            const top = await SB.spotifyFetch('/me/top/tracks?limit=25');
+            const pool = ((top && top.items) || []).filter(t => t && t.uri);
+            if (!pool.length) { SB.showToast('Play a song or playlist first'); return; }
+            tracks = pool;
+        }
+        SB.showToast('Building Smart Shuffle ✨...');
+        const existingUris = new Set(tracks.map(t => t.uri));
+        const artistIds = [];
+        tracks.forEach(t => {
+            const aid = t.artists && t.artists[0] && t.artists[0].id;
+            if (aid && !artistIds.includes(aid)) artistIds.push(aid);
+        });
+        const recPool = [];
+        const seeds = artistIds.slice(0, 3);
+        const topCalls = await Promise.all(seeds.map(id => SB.spotifyFetch(`/artists/${id}/top-tracks`)));
+        topCalls.forEach(res => {
+            ((res && res.tracks) || []).forEach(t => { if (t && t.uri && !existingUris.has(t.uri)) recPool.push(t); });
+        });
+        const shuffledBase = tracks.slice().sort(() => Math.random() - 0.5);
+        const shuffledRecs = recPool.sort(() => Math.random() - 0.5);
+        const combined = [];
+        let rIdx = 0;
+        shuffledBase.forEach((t, i) => {
+            combined.push(t.uri);
+            if ((i + 1) % 2 === 0 && rIdx < shuffledRecs.length) combined.push(shuffledRecs[rIdx++].uri);
+        });
+        smartShuffleActive = true;
+        SB.Playback.shuffle = true;
+        if (SB.renderMusicPlayer) SB.renderMusicPlayer();
+        await SB.spotifyFetch('/me/player/shuffle?state=false', { method: 'PUT' });
+        await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: combined.slice(0, 50) }) });
+        SB.showToast('Smart Shuffle ✨ active');
+        setTimeout(SB.pollSpotify, 450);
+        if (bTab && document.getElementById('spotify-browser-content')) SB.renderSpotifyBrowser();
+    };
 
     SB.setSpotifyTab = function (tab) {
         bTab = tab; detailView = null;
@@ -115,15 +193,24 @@
         });
         const bd = document.getElementById('sp-sheet-backdrop');
         if (bd) bd.addEventListener('click', (e) => { if (e.target === bd) closeSheet(); });
+
+        clearInterval(activeSnapshotTimer);
+        activeSnapshotTimer = setInterval(async () => {
+            if (!navigator.onLine || !SB.State.spotify.accessToken) return;
+            if (SB.State.navigation.leftSlide !== 2 || !detailView || detailView.type !== 'playlist') return;
+            const meta = await SB.spotifyFetch(`/playlists/${detailView.id}?fields=snapshot_id`);
+            if (meta && meta.snapshot_id && lastKnownSnapshots[detailView.id] && meta.snapshot_id !== lastKnownSnapshots[detailView.id]) {
+                lastKnownSnapshots[detailView.id] = meta.snapshot_id;
+                SB.renderSpotifyBrowser();
+            }
+        }, 7000);
     };
 
     SB.renderMiniPlayer = function () {
         const bar = document.getElementById('spotify-mini-player');
         if (!bar) return;
         const p = SB.Playback;
-        if (!p.connected && !p.offlineMode && p.title === 'StandBy Spatial Audio') {
-            bar.classList.add('hidden'); return;
-        }
+        if (!p.connected && !p.offlineMode && p.title === 'StandBy Spatial Audio') { bar.classList.add('hidden'); return; }
         bar.classList.remove('hidden');
         const devLabel = p.deviceName && p.deviceName !== 'No Active Device' ? p.deviceName : 'This Device';
         const pct = p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0;
@@ -132,16 +219,24 @@
             <img src="${p.artworkUrl || 'standby_logo.png'}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;flex-shrink:0;"/>
             <div style="flex:1;min-width:0;">
                 <div style="font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#FFF;">${SB.escapeHtml(p.title)} · <span style="font-weight:400;color:rgba(255,255,255,0.72);">${SB.escapeHtml(p.artist)}</span></div>
-                <div style="font-size:10px;color:var(--accent-ice);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(devLabel)}</div>
+                <div style="font-size:10px;color:#1ED760;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(devLabel)}</div>
             </div>
-            <button class="lux-icon-btn" id="mini-dev-btn" style="width:28px;height:28px;border:none;background:transparent;" title="Devices">${ICONS.speaker}</button>
-            <button class="lux-icon-btn" id="mini-lk-btn" style="width:28px;height:28px;border:none;background:transparent;" title="Add to Playlist">${p.liked ? ICONS.check : SB.SVG.plus}</button>
+            <button class="lux-icon-btn" id="mini-dev-btn" style="width:28px;height:28px;border:none;background:transparent;color:#1ED760;" title="Devices">${ICONS.speaker}</button>
+            <button class="lux-icon-btn" id="mini-lk-btn" style="width:28px;height:28px;border:none;background:transparent;" title="Save / Add to Playlist">${p.liked ? ICONS.check : SB.SVG.plus}</button>
             <button class="lux-icon-btn" id="mini-pp-btn" style="width:30px;height:30px;border:none;background:transparent;">${p.isPlaying ? SB.SVG.pause : SB.SVG.play}</button>
             <div class="sp-mini-progress"><div style="width:${pct.toFixed(1)}%;"></div></div>`;
         bar.onclick = () => SB.switchNavigation('left', 1);
+        let msx = 0;
+        bar.ontouchstart = (e) => { if (e.touches[0]) msx = e.touches[0].clientX; };
+        bar.ontouchend = (e) => {
+            if (!e.changedTouches[0]) return;
+            const dx = e.changedTouches[0].clientX - msx;
+            if (Math.abs(dx) > 48) { e.stopPropagation(); SB.haptic(); SB.handleMusicCommand(dx < 0 ? 'next' : 'prev'); }
+        };
         document.getElementById('mini-dev-btn').onclick = (e) => { e.stopPropagation(); SB.haptic(); SB.openDevicesSheet(); };
         document.getElementById('mini-lk-btn').onclick = (e) => {
             e.stopPropagation(); SB.haptic();
+            if (!SB.Playback.liked) { SB.handleMusicCommand('like'); return; }
             if (SB.Playback.trackUri) SB.openAddToPlaylistPicker({ id: SB.Playback.trackId, uri: SB.Playback.trackUri, name: SB.Playback.title, artist: SB.Playback.artist, image: SB.Playback.artworkUrl });
             else SB.handleMusicCommand('like');
         };
@@ -155,13 +250,13 @@
         card.innerHTML = `<div class="sp-sheet-head"><strong>Connect to a device</strong></div><div class="sp-sheet-list"><p style="padding:12px;font-size:13px;color:var(--color-secondary);">Scanning Spotify Connect...</p></div>`;
         const dv = SB.State.spotify.accessToken ? await SB.spotifyFetch('/me/player/devices') : null;
         const devices = (dv && dv.devices) || [];
-        const rows = devices.map(d => `<button class="sp-sheet-item" data-dev-id="${SB.escapeHtml(d.id)}">${ICONS.speaker}<div style="flex:1;"><div style="font-weight:600;color:${d.is_active ? '#1ED760' : '#FFF'};">${SB.escapeHtml(d.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(d.type)}</div></div><span style="font-size:11px;color:var(--accent-primary);">${d.is_active ? 'Active' : 'Switch'}</span></button>`).join('') || `<p style="padding:14px;font-size:13px;color:var(--color-secondary);">Open Spotify on any device to transfer playback.</p>`;
-        card.innerHTML = `<div class="sp-sheet-head" style="justify-content:space-between;"><strong>Listening on</strong><button class="lux-icon-btn" id="sh-close" style="width:28px;height:28px;">✕</button></div><div class="sp-sheet-list">${rows}</div>`;
+        const rows = devices.map(d => `<button class="sp-sheet-item" data-dev-id="${SB.escapeHtml(d.id)}">${ICONS.speaker}<div style="flex:1;"><div style="font-weight:600;color:${d.is_active ? '#1ED760' : '#FFF'};">${SB.escapeHtml(d.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(d.type)}${d.volume_percent != null ? ' · ' + d.volume_percent + '%' : ''}</div></div><span style="font-size:11px;color:${d.is_active ? '#1ED760' : 'var(--accent-primary)'};">${d.is_active ? 'Listening' : 'Switch'}</span></button>`).join('') || `<p style="padding:14px;font-size:13px;color:var(--color-secondary);">Open Spotify on any device to transfer playback.</p>`;
+        card.innerHTML = `<div class="sp-sheet-head" style="justify-content:space-between;"><strong>Current device</strong><button class="lux-icon-btn" id="sh-close" style="width:28px;height:28px;">✕</button></div><div class="sp-sheet-list">${rows}</div>`;
         document.getElementById('sh-close').onclick = closeSheet;
         card.querySelectorAll('[data-dev-id]').forEach(b => b.onclick = async () => {
             SB.haptic();
             await SB.spotifyFetch('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [b.dataset.devId], play: true }) });
-            closeSheet(); SB.showToast('Playback transferred ✓'); setTimeout(SB.pollSpotify, 500);
+            closeSheet(); SB.showToast('Playback transferred ✓'); setTimeout(SB.pollSpotify, 450);
         });
     };
 
@@ -180,11 +275,14 @@
         document.getElementById('cp-go').onclick = async () => {
             const name = document.getElementById('cp-name').value.trim();
             if (!name) return;
-            const me = await ensureUser();
-            if (!me) return;
-            const created = await SB.spotifyFetch(`/users/${me.id}/playlists`, {
-                method: 'POST', body: JSON.stringify({ name, description: document.getElementById('cp-desc').value.trim(), public: false })
+            const desc = document.getElementById('cp-desc').value.trim();
+            let created = await SB.spotifyFetch('/me/playlists', {
+                method: 'POST', body: JSON.stringify({ name, description: desc, public: false })
             });
+            if (!created || !created.id) {
+                const me = await ensureUser();
+                if (me) created = await SB.spotifyFetch(`/users/${me.id}/playlists`, { method: 'POST', body: JSON.stringify({ name, description: desc, public: false }) });
+            }
             if (created && created.id) {
                 if (trackToAdd && trackToAdd.uri) {
                     await addTrackToPlaylistApi(created.id, trackToAdd.uri);
@@ -201,7 +299,6 @@
         };
     };
 
-    // CLEAN, NON-BULKY ADD-TO-PLAYLIST PICKER (Triggered on any "+" tap!)
     SB.openAddToPlaylistPicker = async function (track) {
         if (!track || !track.uri) return;
         const bd = document.getElementById('sp-sheet-backdrop'), card = document.getElementById('sp-sheet-card');
@@ -220,7 +317,7 @@
             <div class="sp-sheet-head">
                 <img src="${SB.escapeHtml(img)}" style="width:38px;height:38px;border-radius:6px;object-fit:cover;"/>
                 <div style="flex:1;min-width:0;">
-                    <div style="font-size:13.5px;font-weight:600;">Add to playlist</div>
+                    <div style="font-size:13.5px;font-weight:600;">Saved &amp; Add to playlist</div>
                     <div style="font-size:11px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(track.name)}</div>
                 </div>
                 <button class="lux-icon-btn" id="ap-x" style="width:28px;height:28px;">✕</button>
@@ -246,14 +343,25 @@
         document.getElementById('ap-x').onclick = closeSheet;
         document.getElementById('ap-new').onclick = () => SB.openCreatePlaylistModal(track);
         document.getElementById('ap-liked').onclick = async () => {
-            if (track.id) await SB.spotifyFetch(`/me/tracks?ids=${track.id}`, { method: 'PUT' });
+            await saveTrackToLibraryApi(track);
             closeSheet(); SB.showToast('Saved to Liked Songs ♥');
         };
         card.querySelectorAll('[data-pick-pl]').forEach(pb => pb.onclick = async () => {
             SB.haptic();
-            const ok = await addTrackToPlaylistApi(pb.dataset.pickPl, track.uri);
+            const plId = pb.dataset.pickPl, plName = pb.dataset.pickName;
+            const curItems = await fetchPlaylistItemsApi(plId);
+            const alreadyIn = curItems.some(r => ((r && (r.item || r.track)) || {}).uri === track.uri);
+            if (alreadyIn && !pb.dataset.confirmed) {
+                pb.dataset.confirmed = '1';
+                pb.querySelector('div div:last-child').innerHTML = `<span style="color:#E8D3A6;">Already in playlist · Tap again to add anyway</span>`;
+                return;
+            }
+            const ok = await addTrackToPlaylistApi(plId, track.uri);
             closeSheet();
-            SB.showToast(ok ? `Added to ${pb.dataset.pickName} ✓` : 'Re-authorize Spotify to edit playlists');
+            SB.showToast(ok ? `Added to ${plName} ✓` : 'Could not update playlist (check Spotify permissions)');
+            if (ok && detailView && detailView.type === 'playlist' && detailView.id === plId) {
+                setTimeout(() => SB.renderSpotifyBrowser(), 250);
+            }
         });
     };
 
@@ -281,10 +389,11 @@
                 ${ownerPlaylistId ? `<button class="sp-sheet-item" data-act="rm_pl">${SB.SVG.eyeOff}<span>Remove from this playlist</span></button>` : ''}
                 <button class="sp-sheet-item" data-act="add_q">${SB.SVG.queue}<span>Add to Queue</span></button>
                 <button class="sp-sheet-item" data-act="go_q">${SB.SVG.queue}<span>Go to Queue</span></button>
-                ${albumId ? `<button class="sp-sheet-item" data-act="go_al">${SB.SVG.photo}<span>Go to album</span></button>` : ''}
-                ${artistId ? `<button class="sp-sheet-item" data-act="go_ar">${SB.SVG.music}<span>Go to artist</span></button>` : ''}
+                ${albumId ? `<button class="sp-sheet-item" data-act="go_al">${SB.SVG.photo}<span>View album</span></button>` : ''}
+                ${artistId ? `<button class="sp-sheet-item" data-act="go_ar">${SB.SVG.music}<span>View artist</span></button>` : ''}
                 <button class="sp-sheet-item" data-act="like">${SB.SVG.heart}<span>Save to Liked Songs</span></button>
                 <button class="sp-sheet-item" data-act="radio">${SB.SVG.scenes}<span>Go to song radio</span></button>
+                <button class="sp-sheet-item" data-act="sleep15">${SB.SVG.clock}<span>Sleep timer (15 min)</span></button>
                 <button class="sp-sheet-item" data-act="share">${SB.SVG.display}<span>Copy Spotify link</span></button>
             </div>`;
         document.getElementById('sh-x').onclick = closeSheet;
@@ -301,8 +410,9 @@
             } else if (act === 'go_q') { closeSheet(); SB.handleMusicCommand('queue'); }
             else if (act === 'go_al' && albumId) { closeSheet(); detailView = { type: 'album', id: albumId }; SB.renderSpotifyBrowser(); }
             else if (act === 'go_ar' && artistId) { closeSheet(); detailView = { type: 'artist', id: artistId }; SB.renderSpotifyBrowser(); }
-            else if (act === 'like' && track.id) { await SB.spotifyFetch(`/me/tracks?ids=${track.id}`, { method: 'PUT' }); closeSheet(); SB.showToast('Saved to Liked Songs ♥'); }
+            else if (act === 'like') { await saveTrackToLibraryApi(track); closeSheet(); SB.showToast('Saved to Liked Songs ♥'); }
             else if (act === 'radio') { closeSheet(); detailView = { type: 'radio', track }; SB.renderSpotifyBrowser(); }
+            else if (act === 'sleep15') { closeSheet(); if (SB.setSleepTimer) SB.setSleepTimer(15); }
             else if (act === 'share') {
                 const link = (track.external_urls && track.external_urls.spotify) || `https://open.spotify.com/track/${track.id || ''}`;
                 try { await navigator.clipboard.writeText(link); } catch (e) {}
@@ -311,54 +421,35 @@
         });
     };
 
-    // SMART SHUFFLE ENGINE
-    async function runSmartShuffle(tracks) {
-        if (!tracks || !tracks.length) return;
-        SB.showToast('Building Smart Shuffle ✨...');
-        const existingUris = new Set(tracks.map(t => t.uri));
-        const artistIds = [];
-        tracks.forEach(t => {
-            const aid = t.artists && t.artists[0] && t.artists[0].id;
-            if (aid && !artistIds.includes(aid)) artistIds.push(aid);
-        });
-        const recPool = [];
-        const seeds = artistIds.slice(0, 3);
-        const topCalls = await Promise.all(seeds.map(id => SB.spotifyFetch(`/artists/${id}/top-tracks`)));
-        topCalls.forEach(res => {
-            ((res && res.tracks) || []).forEach(t => { if (t && t.uri && !existingUris.has(t.uri)) recPool.push(t); });
-        });
-        const shuffledBase = tracks.slice().sort(() => Math.random() - 0.5);
-        const shuffledRecs = recPool.sort(() => Math.random() - 0.5);
-        const combined = [];
-        let rIdx = 0;
-        shuffledBase.forEach((t, i) => {
-            combined.push(t.uri);
-            if ((i + 1) % 2 === 0 && rIdx < shuffledRecs.length) {
-                combined.push(shuffledRecs[rIdx++].uri);
-            }
-        });
-        smartShuffleActive = true;
-        await SB.spotifyFetch('/me/player/shuffle?state=false', { method: 'PUT' });
-        await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: combined.slice(0, 60) }) });
-        SB.showToast('Smart Shuffle ✨ active');
-        setTimeout(SB.pollSpotify, 500);
-        SB.renderSpotifyBrowser();
-    }
-
     function bindTrackRows(rootEl, tracksMap, ownerPlaylistId = '') {
         rootEl.querySelectorAll('[data-open-pl]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'playlist', id: el.dataset.openPl }; detailSort = 'default'; detailEditMode = false; SB.haptic(); SB.renderSpotifyBrowser(); }));
         rootEl.querySelectorAll('[data-open-al]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'album', id: el.dataset.openAl }; detailSort = 'default'; detailEditMode = false; SB.haptic(); SB.renderSpotifyBrowser(); }));
         rootEl.querySelectorAll('[data-open-ar]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'artist', id: el.dataset.openAr }; detailSort = 'default'; detailEditMode = false; SB.haptic(); SB.renderSpotifyBrowser(); }));
+        rootEl.querySelectorAll('[data-open-sh]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'show', id: el.dataset.openSh }; detailSort = 'default'; detailEditMode = false; SB.haptic(); SB.renderSpotifyBrowser(); }));
         rootEl.querySelectorAll('[data-open-liked]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'liked' }; detailSort = 'default'; detailEditMode = false; SB.haptic(); SB.renderSpotifyBrowser(); }));
+        rootEl.querySelectorAll('[data-open-stats]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'stats' }; SB.haptic(); SB.renderSpotifyBrowser(); }));
 
-        rootEl.querySelectorAll('[data-puri]').forEach(el => el.addEventListener('click', async () => {
-            SB.haptic(); smartShuffleActive = false;
-            const ctxUri = el.dataset.ctx, uri = el.dataset.puri;
-            const tObj = tracksMap && tracksMap[uri];
-            if (tObj) pushRecent({ id: tObj.id || uri, type: 'track', title: tObj.name, sub: `Song · ${(tObj.artists || []).map(a => a.name).join(', ')}`, uri, image: ((tObj.album && tObj.album.images && tObj.album.images[0]) || {}).url || '' });
-            await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(ctxUri ? { context_uri: ctxUri, offset: { uri } } : { uris: [uri] }) });
-            setTimeout(SB.pollSpotify, 450);
-        }));
+        rootEl.querySelectorAll('[data-puri]').forEach(el => {
+            let rsx = 0;
+            el.addEventListener('touchstart', (e) => { if (e.touches[0]) rsx = e.touches[0].clientX; }, { passive: true });
+            el.addEventListener('touchend', async (e) => {
+                if (!e.changedTouches[0]) return;
+                const dx = e.changedTouches[0].clientX - rsx;
+                if (dx > 65) {
+                    e.stopPropagation(); SB.haptic();
+                    await SB.spotifyFetch(`/me/player/queue?uri=${encodeURIComponent(el.dataset.puri)}`, { method: 'POST' });
+                    SB.showToast('Added to Queue ✓');
+                }
+            }, { passive: true });
+            el.addEventListener('click', async () => {
+                SB.haptic(); smartShuffleActive = false;
+                const ctxUri = el.dataset.ctx, uri = el.dataset.puri;
+                const tObj = tracksMap && tracksMap[uri];
+                if (tObj) pushRecent({ id: tObj.id || uri, type: 'track', title: tObj.name, sub: `Song · ${(tObj.artists || []).map(a => a.name).join(', ')}`, uri, image: ((tObj.album && tObj.album.images && tObj.album.images[0]) || {}).url || '' });
+                await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(ctxUri ? { context_uri: ctxUri, offset: { uri } } : { uris: [uri] }) });
+                setTimeout(SB.pollSpotify, 380);
+            });
+        });
 
         rootEl.querySelectorAll('[data-dots-uri]').forEach(btn => btn.addEventListener('click', (e) => {
             e.stopPropagation(); SB.haptic();
@@ -378,6 +469,38 @@
             await removeTrackFromPlaylistApi(ownerPlaylistId, btn.dataset.rmUri);
             SB.showToast('Removed track'); SB.renderSpotifyBrowser();
         }));
+
+        rootEl.querySelectorAll('[data-mv-up]').forEach(btn => btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const idx = parseInt(btn.dataset.mvUp, 10);
+            if (ownerPlaylistId && idx > 0) { await reorderPlaylistItemApi(ownerPlaylistId, idx, idx - 1); SB.renderSpotifyBrowser(); }
+        }));
+        rootEl.querySelectorAll('[data-mv-dn]').forEach(btn => btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const idx = parseInt(btn.dataset.mvDn, 10);
+            if (ownerPlaylistId) { await reorderPlaylistItemApi(ownerPlaylistId, idx, idx + 2); SB.renderSpotifyBrowser(); }
+        }));
+    }
+
+    function trackRowHTML(t, i, heroImg, contextUri, ownerId) {
+        const isCurrent = !!(SB.Playback.trackUri && SB.Playback.trackUri === t.uri);
+        const eq = isCurrent ? `<span class="eq-bars ${SB.Playback.isPlaying ? 'playing' : ''}" style="height:12px;margin-right:6px;"><span class="eq-bar" style="background:#1ED760;"></span><span class="eq-bar" style="background:#1ED760;"></span><span class="eq-bar" style="background:#1ED760;"></span></span>` : '';
+        return `
+            <div class="track-list-row ${isCurrent ? 'sp-active-row' : ''}" data-puri="${SB.escapeHtml(t.uri)}" data-ctx="${SB.escapeHtml(contextUri)}">
+                <img class="track-thumb" src="${((t.album && t.album.images && t.album.images[0]) || {}).url || heroImg}"/>
+                <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;font-size:13.5px;font-weight:${isCurrent ? '700' : '500'};color:${isCurrent ? '#1ED760' : '#FFF'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${eq}<span style="overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(t.name)}</span></div>
+                    <div style="font-size:11.5px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.explicit ? '<span class="sp-explicit">E</span>' : ''}${SB.escapeHtml((t.artists || []).map(a => a.name).join(', '))} · ${SB.formatTimeMs(t.duration_ms)}</div>
+                </div>
+                ${detailEditMode && ownerId ? `
+                    <button class="lux-icon-btn" style="width:26px;height:26px;" data-mv-up="${i}" title="Move Up">↑</button>
+                    <button class="lux-icon-btn" style="width:26px;height:26px;" data-mv-dn="${i}" title="Move Down">↓</button>
+                    <button class="lux-icon-btn" style="width:26px;height:26px;color:#FF9D91;" data-rm-uri="${SB.escapeHtml(t.uri)}">−</button>
+                ` : `
+                    <button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-addpl-uri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button>
+                    <button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-dots-uri="${SB.escapeHtml(t.uri)}">${ICONS.dots}</button>
+                `}
+            </div>`;
     }
 
     async function renderDetailView(box) {
@@ -385,18 +508,53 @@
         const me = await ensureUser();
         let heroImg = 'standby_logo.png', title = '', subtitle = '', contextUri = '', tracks = [], isOwner = false, ownerId = '', plDesc = '';
 
+        if (detailView.type === 'stats') {
+            const [tTracks, tArts] = await Promise.all([
+                SB.spotifyFetch(`/me/top/tracks?time_range=${statsRange}&limit=15`),
+                SB.spotifyFetch(`/me/top/artists?time_range=${statsRange}&limit=10`)
+            ]);
+            const trs = (tTracks && tTracks.items) || [];
+            const ars = (tArts && tArts.items) || [];
+            const tMap = {}; trs.forEach(t => { if (t.uri) tMap[t.uri] = t; });
+            box.innerHTML = `
+                <div class="sp-top-bar"><button class="lux-icon-btn" id="d-bk" style="width:32px;height:32px;">${SB.SVG.back}</button><strong>Your Top Stats</strong><span style="width:32px;"></span></div>
+                <div class="sp-filter-row" style="margin-bottom:10px;">
+                    <button class="sp-chip ${statsRange === 'short_term' ? 'active' : ''}" data-sr="short_term">4 Weeks</button>
+                    <button class="sp-chip ${statsRange === 'medium_term' ? 'active' : ''}" data-sr="medium_term">6 Months</button>
+                    <button class="sp-chip ${statsRange === 'long_term' ? 'active' : ''}" data-sr="long_term">All Time</button>
+                </div>
+                <h4 style="font-size:14px;margin:8px 0;">Top Artists</h4>
+                <div class="sp-shelf">${ars.map(a => `<div class="media-card artist-card" data-open-ar="${SB.escapeHtml(a.id)}"><img src="${((a.images || [])[0] || {}).url || ''}"/><div class="media-card-title" style="text-align:center;">${SB.escapeHtml(a.name)}</div></div>`).join('')}</div>
+                <h4 style="font-size:14px;margin:10px 0 6px;">Top Songs</h4>
+                <div>${trs.map((t, i) => trackRowHTML(t, i, heroImg, '', '')).join('')}</div>`;
+            document.getElementById('d-bk').onclick = () => { detailView = null; SB.renderSpotifyBrowser(); };
+            box.querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { statsRange = b.dataset.sr; SB.renderSpotifyBrowser(); });
+            bindTrackRows(box, tMap); return;
+        }
+
+        if (detailView.type === 'show') {
+            const [sh, eps] = await Promise.all([SB.spotifyFetch(`/shows/${detailView.id}`), SB.spotifyFetch(`/shows/${detailView.id}/episodes?limit=25`)]);
+            if (!sh) { detailView = null; SB.renderSpotifyBrowser(); return; }
+            heroImg = ((sh.images || [])[0] || {}).url || heroImg;
+            const epList = (eps && eps.items) || [];
+            box.innerHTML = `<div class="sp-top-bar"><button class="lux-icon-btn" id="d-bk" style="width:32px;height:32px;">${SB.SVG.back}</button><span style="font-size:11px;color:var(--accent-primary);">PODCAST</span></div><div class="detail-hero" style="background:linear-gradient(180deg,var(--art-glow),transparent);"><img src="${SB.escapeHtml(heroImg)}"/><h3>${SB.escapeHtml(sh.name)}</h3><div style="font-size:12px;color:var(--color-secondary);margin-top:4px;">${SB.escapeHtml(sh.publisher || '')}</div></div><div>${epList.map(ep => `<div class="track-list-row" data-ep-uri="${SB.escapeHtml(ep.uri)}"><img class="track-thumb" src="${((ep.images || [])[0] || {}).url || heroImg}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;color:#FFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(ep.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml(ep.release_date || '')} · ${formatLongDur(ep.duration_ms)}</div></div></div>`).join('')}</div>`;
+            document.getElementById('d-bk').onclick = () => { detailView = null; SB.renderSpotifyBrowser(); };
+            box.querySelectorAll('[data-ep-uri]').forEach(r => r.onclick = async () => { await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: [r.dataset.epUri] }) }); setTimeout(SB.pollSpotify, 450); });
+            return;
+        }
+
         if (detailView.type === 'playlist') {
-            const [pl, iNew, iOld] = await Promise.all([
+            const [pl, rawItems] = await Promise.all([
                 SB.spotifyFetch(`/playlists/${detailView.id}`),
-                SB.spotifyFetch(`/playlists/${detailView.id}/items?limit=50`),
-                SB.spotifyFetch(`/playlists/${detailView.id}/tracks?limit=50`)
+                fetchPlaylistItemsApi(detailView.id)
             ]);
             if (!pl) { detailView = null; SB.renderSpotifyBrowser(); return; }
+            if (pl.snapshot_id) lastKnownSnapshots[pl.id] = pl.snapshot_id;
             heroImg = ((pl.images || [])[0] || {}).url || heroImg;
             title = pl.name || 'Playlist'; plDesc = pl.description || ''; contextUri = pl.uri || '';
-            isOwner = !!(me && pl.owner && pl.owner.id === me.id);
+            isOwner = !!(me && pl.owner && pl.owner.id === me.id) || !!pl.collaborative;
             ownerId = isOwner ? pl.id : '';
-            const raw = (iNew && iNew.items && iNew.items.length) ? iNew.items : (iOld && iOld.items && iOld.items.length) ? iOld.items : (pl.items && pl.items.items) || (pl.tracks && pl.tracks.items) || [];
+            const raw = rawItems.length ? rawItems : ((pl.items && pl.items.items) || (pl.tracks && pl.tracks.items) || []);
             tracks = raw.map(r => (r && (r.item || r.track || r))).filter(t => t && t.uri && t.name);
             const totalMs = tracks.reduce((a, t) => a + (t.duration_ms || 0), 0);
             subtitle = `${(pl.owner && pl.owner.display_name) || 'Playlist'} · ${tracks.length} songs · ${formatLongDur(totalMs)}`;
@@ -407,18 +565,18 @@
             tracks = ((al.tracks && al.tracks.items) || []).map(t => ({ ...t, album: { id: al.id, name: al.name, images: al.images } }));
             subtitle = `${(al.artists || []).map(a => a.name).join(', ')} · ${(al.release_date || '').slice(0, 4)}`;
         } else if (detailView.type === 'artist') {
-            const [ar, top, albs] = await Promise.all([SB.spotifyFetch(`/artists/${detailView.id}`), SB.spotifyFetch(`/artists/${detailView.id}/top-tracks`), SB.spotifyFetch(`/artists/${detailView.id}/albums?limit=8`)]);
+            const [ar, top, albs] = await Promise.all([SB.spotifyFetch(`/artists/${detailView.id}`), SB.spotifyFetch(`/artists/${detailView.id}/top-tracks`), SB.spotifyFetch(`/artists/${detailView.id}/albums?limit=10`)]);
             if (!ar) { detailView = null; SB.renderSpotifyBrowser(); return; }
             heroImg = ((ar.images || [])[0] || {}).url || heroImg; title = ar.name;
-            subtitle = `${ar.followers && ar.followers.total ? ar.followers.total.toLocaleString() + ' followers' : 'Artist'}`;
+            subtitle = `${ar.followers && ar.followers.total ? ar.followers.total.toLocaleString() + ' followers' : 'Verified Artist'}`;
             tracks = (top && top.tracks) || [];
             const tMap = {}; tracks.forEach(t => { if (t.uri) tMap[t.uri] = t; });
-            box.innerHTML = `<div class="sp-top-bar"><button class="lux-icon-btn" id="d-bk">${SB.SVG.back}</button><span style="font-size:11px;color:var(--accent-primary);">ARTIST</span></div><div class="detail-hero artist-hero" style="background:linear-gradient(180deg,var(--art-glow),transparent);"><img src="${heroImg}"/><h3 style="font-size:26px;font-family:var(--font-title);">${SB.escapeHtml(title)}</h3><div style="font-size:12px;color:var(--color-secondary);margin-top:4px;">${SB.escapeHtml(subtitle)}</div></div><div class="detail-actions"><div></div><div style="display:flex;gap:8px;"><button class="lux-icon-btn" id="d-shuf" title="Shuffle">${SB.SVG.shuffle}</button><button class="lux-icon-btn ${smartShuffleActive ? 'active-state' : ''}" id="d-smart" title="Smart Shuffle">${ICONS.sparkle}</button><button class="lux-btn lux-btn-accent" id="d-play">${SB.SVG.play} Play</button></div></div><h4 style="font-size:14px;margin:8px 0;">Popular</h4><div>${tracks.map((t, i) => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><span style="width:20px;font-size:12px;color:var(--color-secondary);">${i + 1}</span><img class="track-thumb" src="${((t.album && t.album.images && t.album.images[0]) || {}).url || heroImg}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(t.name)}</div></div><button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-addpl-uri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button><button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-dots-uri="${SB.escapeHtml(t.uri)}">${ICONS.dots}</button></div>`).join('')}</div><h4 style="font-size:14px;margin:16px 0 8px;">Releases</h4><div class="sp-shelf">${((albs && albs.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.id)}"><img src="${((x.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.name)}</div><div class="media-card-sub">${(x.release_date || '').slice(0, 4)}</div></div>`).join('')}</div>`;
+            box.innerHTML = `<div class="sp-top-bar sp-sticky-hdr"><button class="lux-icon-btn" id="d-bk">${SB.SVG.back}</button><span style="font-size:12px;font-weight:700;">${SB.escapeHtml(title)}</span><span style="width:32px;"></span></div><div class="detail-hero artist-hero" style="background:linear-gradient(180deg,var(--art-glow),transparent);"><img src="${heroImg}"/><h3 style="font-size:26px;">${SB.escapeHtml(title)}</h3><div style="font-size:12px;color:var(--color-secondary);margin-top:4px;">${SB.escapeHtml(subtitle)}</div></div><div class="detail-actions"><div></div><div style="display:flex;gap:8px;"><button class="lux-icon-btn" id="d-shuf" title="Shuffle">${SB.SVG.shuffle}</button><button class="lux-icon-btn ${smartShuffleActive ? 'active-state' : ''}" id="d-smart" title="Smart Shuffle">${ICONS.sparkle}</button><button class="lux-btn lux-btn-accent sp-green-play" id="d-play">${SB.SVG.play} Play</button></div></div><h4 style="font-size:14px;margin:8px 0;">Popular</h4><div>${tracks.map((t, i) => trackRowHTML(t, i, heroImg, '', '')).join('')}</div><h4 style="font-size:14px;margin:16px 0 8px;">Releases</h4><div class="sp-shelf">${((albs && albs.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.id)}"><img src="${((x.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.name)}</div><div class="media-card-sub">${(x.release_date || '').slice(0, 4)}</div></div>`).join('')}</div>`;
             document.getElementById('d-bk').onclick = () => { detailView = null; SB.renderSpotifyBrowser(); };
             const playList = async (shuf) => { smartShuffleActive = false; await SB.spotifyFetch(`/me/player/shuffle?state=${shuf}`, { method: 'PUT' }); await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: tracks.map(t => t.uri) }) }); setTimeout(SB.pollSpotify, 450); };
             document.getElementById('d-play').onclick = () => playList(false);
             document.getElementById('d-shuf').onclick = () => playList(true);
-            document.getElementById('d-smart').onclick = () => runSmartShuffle(tracks);
+            document.getElementById('d-smart').onclick = () => SB.runSmartShuffle(tracks);
             bindTrackRows(box, tMap); return;
         } else if (detailView.type === 'liked') {
             const lk = await SB.spotifyFetch('/me/tracks?limit=50');
@@ -440,31 +598,55 @@
         else if (detailSort === 'artist') sortedTracks.sort((a, b) => ((a.artists && a.artists[0] && a.artists[0].name) || '').localeCompare((b.artists && b.artists[0] && b.artists[0].name) || ''));
 
         const tMap = {}; sortedTracks.forEach(t => { if (t.uri) tMap[t.uri] = t; });
-        const ownerChips = isOwner ? `<div class="sp-filter-row" style="margin-bottom:8px;"><button class="sp-chip" id="pl-add-btn">+ Add</button><button class="sp-chip ${detailEditMode ? 'active' : ''}" id="pl-edit-btn">Edit</button><button class="sp-chip" id="pl-rename-btn">Name &amp; details</button><button class="sp-chip" id="pl-sort-btn">Sort: ${detailSort}</button></div>` : '';
+        const ownerChips = isOwner ? `<div class="sp-filter-row" style="margin-bottom:8px;"><button class="sp-chip" id="pl-add-btn">+ Add</button><button class="sp-chip ${detailEditMode ? 'active' : ''}" id="pl-edit-btn">Edit &amp; Reorder</button><button class="sp-chip" id="pl-rename-btn">Name &amp; details</button><button class="sp-chip" id="pl-sort-btn">Sort: ${detailSort}</button></div>` : '';
+
+        let recHtml = '';
+        if (isOwner && detailView.type === 'playlist') {
+            const seedArtist = tracks[0] && tracks[0].artists && tracks[0].artists[0];
+            if (seedArtist && seedArtist.id) {
+                const top = await SB.spotifyFetch(`/artists/${seedArtist.id}/top-tracks`);
+                const existing = new Set(tracks.map(t => t.uri));
+                const recs = ((top && top.tracks) || []).filter(t => t && t.uri && !existing.has(t.uri)).slice(0, 5);
+                if (recs.length) {
+                    recHtml = `<div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);"><h4 style="font-size:14px;margin-bottom:8px;">Recommended Songs</h4>${recs.map(r => `<div class="track-list-row"><img class="track-thumb" src="${((r.album && r.album.images && r.album.images[0]) || {}).url || heroImg}"/><div style="flex:1;min-width:0;"><div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(r.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml((r.artists || []).map(a => a.name).join(', '))}</div></div><button class="sp-chip" data-qadd-uri="${SB.escapeHtml(r.uri)}">Add</button></div>`).join('')}</div>`;
+                }
+            }
+        }
+
+        const isPinned = detailView.type === 'playlist' && getPins().includes(detailView.id);
 
         box.innerHTML = `
-            <div class="sp-top-bar"><button class="lux-icon-btn" id="d-bk" style="width:32px;height:32px;">${SB.SVG.back}</button><input id="in-pl-filter" class="glass-input" style="flex:1;max-width:220px;padding:6px 12px;" placeholder="Find in ${detailView.type}..."/></div>
-            <div class="detail-hero" style="background:linear-gradient(180deg,var(--art-glow),transparent);">${detailView.type === 'liked' ? `<div style="width:140px;height:140px;border-radius:12px;background:linear-gradient(135deg,#450af5,#c4efd9);display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:12px;">♥</div>` : `<img src="${SB.escapeHtml(heroImg)}"/>`}<h3 style="font-size:22px;font-family:var(--font-title);">${SB.escapeHtml(title)}</h3><div style="font-size:12px;color:var(--color-secondary);margin-top:4px;">${SB.escapeHtml(subtitle)}</div></div>
-            <div class="detail-actions"><div style="display:flex;gap:8px;"></div><div style="display:flex;gap:8px;align-items:center;"><button class="lux-icon-btn" id="d-shuf" title="Shuffle">${SB.SVG.shuffle}</button><button class="lux-icon-btn ${smartShuffleActive ? 'active-state' : ''}" id="d-smart" title="Smart Shuffle">${ICONS.sparkle}</button><button class="lux-btn lux-btn-accent" id="d-play">${SB.SVG.play} Play</button></div></div>
+            <div class="sp-top-bar sp-sticky-hdr"><button class="lux-icon-btn" id="d-bk" style="width:32px;height:32px;">${SB.SVG.back}</button><input id="in-pl-filter" class="glass-input" style="flex:1;max-width:220px;padding:6px 12px;" placeholder="Find in ${detailView.type}..."/><button class="lux-icon-btn" id="d-ref" style="width:32px;height:32px;" title="Sync latest">↻</button></div>
+            <div class="detail-hero" style="background:linear-gradient(180deg,var(--art-glow),transparent);">${detailView.type === 'liked' ? `<div style="width:140px;height:140px;border-radius:12px;background:linear-gradient(135deg,#450af5,#c4efd9);display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:12px;">♥</div>` : `<img src="${SB.escapeHtml(heroImg)}"/>`}<h3 style="font-size:22px;">${SB.escapeHtml(title)}</h3><div style="font-size:12px;color:var(--color-secondary);margin-top:4px;">${SB.escapeHtml(subtitle)}</div></div>
+            <div class="detail-actions"><div style="display:flex;gap:8px;">${detailView.type === 'playlist' ? `<button class="lux-icon-btn ${isPinned ? 'active-state' : ''}" id="d-pin" title="Pin Playlist">${ICONS.pin}</button>` : ''}</div><div style="display:flex;gap:8px;align-items:center;"><button class="lux-icon-btn" id="d-shuf" title="Shuffle">${SB.SVG.shuffle}</button><button class="lux-icon-btn ${smartShuffleActive ? 'active-state' : ''}" id="d-smart" title="Smart Shuffle">${ICONS.sparkle}</button><button class="lux-btn lux-btn-accent sp-green-play" id="d-play">${SB.SVG.play} Play</button></div></div>
             ${ownerChips}
-            <div id="d-rows"></div>`;
+            <div id="d-rows"></div>
+            ${recHtml}`;
 
-        const renderRows = (list) => list.map(t => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}" data-ctx="${SB.escapeHtml(contextUri)}"><img class="track-thumb" src="${((t.album && t.album.images && t.album.images[0]) || {}).url || heroImg}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;color:#FFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(t.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.explicit ? '<span style="border:1px solid rgba(255,255,255,0.4);border-radius:2px;font-size:8px;padding:0 2px;margin-right:4px;">E</span>' : ''}${SB.escapeHtml((t.artists || []).map(a => a.name).join(', '))}</div></div>${detailEditMode && ownerId ? `<button class="lux-icon-btn" style="width:28px;height:28px;color:#FF9D91;" data-rm-uri="${SB.escapeHtml(t.uri)}">−</button>` : `<button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-addpl-uri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button><button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-dots-uri="${SB.escapeHtml(t.uri)}">${ICONS.dots}</button>`}</div>`).join('') || `<p style="font-size:12px;color:var(--color-secondary);padding:12px;">No songs found in this playlist.</p>`;
-
+        const renderRows = (list) => list.map((t, idx) => trackRowHTML(t, idx, heroImg, contextUri, ownerId)).join('') || `<p style="font-size:12px;color:var(--color-secondary);padding:12px;">No songs found.</p>`;
         const rowsEl = document.getElementById('d-rows');
         rowsEl.innerHTML = renderRows(sortedTracks);
         bindTrackRows(rowsEl, tMap, ownerId);
 
         document.getElementById('d-bk').onclick = () => { detailView = null; detailEditMode = false; SB.renderSpotifyBrowser(); };
+        document.getElementById('d-ref').onclick = () => { SB.haptic(); SB.renderSpotifyBrowser(); SB.showToast('Synced with Spotify'); };
+        const pinBtn = document.getElementById('d-pin');
+        if (pinBtn) pinBtn.onclick = () => { togglePin(detailView.id); SB.haptic(); SB.renderSpotifyBrowser(); };
         const playCol = async (shuf) => { smartShuffleActive = false; await SB.spotifyFetch(`/me/player/shuffle?state=${shuf}`, { method: 'PUT' }); await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(contextUri ? { context_uri: contextUri } : { uris: sortedTracks.slice(0, 40).map(t => t.uri) }) }); setTimeout(SB.pollSpotify, 450); };
         document.getElementById('d-play').onclick = () => playCol(false);
         document.getElementById('d-shuf').onclick = () => playCol(true);
-        document.getElementById('d-smart').onclick = () => runSmartShuffle(sortedTracks);
+        document.getElementById('d-smart').onclick = () => SB.runSmartShuffle(sortedTracks);
         document.getElementById('in-pl-filter').oninput = (e) => {
             const q = e.target.value.toLowerCase();
             rowsEl.innerHTML = renderRows(sortedTracks.filter(t => (t.name || '').toLowerCase().includes(q) || (t.artists || []).some(a => a.name.toLowerCase().includes(q))));
             bindTrackRows(rowsEl, tMap, ownerId);
         };
+        box.querySelectorAll('[data-qadd-uri]').forEach(btn => btn.onclick = async () => {
+            SB.haptic();
+            const ok = await addTrackToPlaylistApi(ownerId, btn.dataset.qaddUri);
+            SB.showToast(ok ? 'Added to playlist ✓' : 'Failed to add');
+            if (ok) SB.renderSpotifyBrowser();
+        });
         if (isOwner) {
             document.getElementById('pl-add-btn').onclick = () => SB.setSpotifyTab('search');
             document.getElementById('pl-edit-btn').onclick = () => { detailEditMode = !detailEditMode; SB.renderSpotifyBrowser(); };
@@ -485,31 +667,38 @@
     async function renderSearchResults(container, q) {
         if (!q) {
             const recs = getRecents();
-            container.innerHTML = `<h4 style="font-size:14px;margin:6px 0 10px;">Recents</h4>` +
-                (recs.length ? recs.map(r => `<div class="track-list-row" data-rec-uri="${SB.escapeHtml(r.uri || '')}" data-rec-id="${SB.escapeHtml(r.id || '')}"><img class="track-thumb" src="${SB.escapeHtml(r.image || 'standby_logo.png')}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(r.title)}</div><div style="font-size:11.5px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(r.sub || '')}</div></div><button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-rm-rec="${SB.escapeHtml(r.id)}">✕</button></div>`).join('') : `<p style="font-size:12.5px;color:var(--color-secondary);">Search songs, artists, albums, or playlists.</p>`);
+            container.innerHTML = `<h4 style="font-size:14px;margin:6px 0 10px;">Recent searches</h4>` +
+                (recs.length ? recs.map(r => `<div class="track-list-row" data-rec-uri="${SB.escapeHtml(r.uri || '')}" data-rec-id="${SB.escapeHtml(r.id || '')}"><img class="track-thumb" src="${SB.escapeHtml(r.image || 'standby_logo.png')}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(r.title)}</div><div style="font-size:11.5px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(r.sub || '')}</div></div><button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-rm-rec="${SB.escapeHtml(r.id)}">✕</button></div>`).join('') : `<p style="font-size:12.5px;color:var(--color-secondary);">Search songs, artists, albums, playlists, or podcasts.</p>`);
             container.querySelectorAll('[data-rm-rec]').forEach(b => b.onclick = (e) => { e.stopPropagation(); removeRecent(b.dataset.rmRec); renderSearchResults(container, ''); });
             container.querySelectorAll('[data-rec-uri]').forEach(row => row.onclick = async () => {
                 if (row.dataset.recUri) { await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: [row.dataset.recUri] }) }); setTimeout(SB.pollSpotify, 450); }
             });
             return;
         }
-        const d = await SB.spotifyFetch(`/search?q=${encodeURIComponent(q)}&type=track,album,artist,playlist&limit=7`);
+        const filterChips = [['all', 'All'], ['tracks', 'Songs'], ['artists', 'Artists'], ['albums', 'Albums'], ['playlists', 'Playlists'], ['shows', 'Podcasts']];
+        const d = await SB.spotifyFetch(`/search?q=${encodeURIComponent(q)}&type=track,album,artist,playlist,show&limit=8`);
         const tracks = (d && d.tracks && d.tracks.items) || [];
         const pls = ((d && d.playlists && d.playlists.items) || []).filter(Boolean);
         const albs = (d && d.albums && d.albums.items) || [];
         const arts = (d && d.artists && d.artists.items) || [];
+        const shows = ((d && d.shows && d.shows.items) || []).filter(Boolean);
         const tMap = {}; tracks.forEach(t => { if (t.uri) tMap[t.uri] = t; });
 
-        const histSug = getRecents().filter(r => r.title.toLowerCase().includes(q.toLowerCase())).slice(0, 3);
-        const sugHtml = histSug.map(s => `<div class="track-list-row" data-fill-q="${SB.escapeHtml(s.title)}"><span style="color:var(--color-secondary);">${ICONS.search}</span><div style="flex:1;font-size:13px;">${SB.escapeHtml(s.title)}</div><span style="font-size:12px;color:var(--color-secondary);">↗</span></div>`).join('');
+        const showT = searchFilter === 'all' || searchFilter === 'tracks';
+        const showP = searchFilter === 'all' || searchFilter === 'playlists';
+        const showAl = searchFilter === 'all' || searchFilter === 'albums';
+        const showAr = searchFilter === 'all' || searchFilter === 'artists';
+        const showSh = searchFilter === 'all' || searchFilter === 'shows';
 
         container.innerHTML = `
-            ${sugHtml}
-            ${tracks.map(t => `<div class="track-list-row" data-puri="${SB.escapeHtml(t.uri)}"><img class="track-thumb" src="${((t.album && t.album.images && t.album.images[0]) || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(t.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.explicit ? '<span style="border:1px solid rgba(255,255,255,0.4);border-radius:2px;font-size:8px;padding:0 2px;margin-right:4px;">E</span>' : ''}Song · ${SB.escapeHtml((t.artists || []).map(a => a.name).join(', '))}</div></div><button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-addpl-uri="${SB.escapeHtml(t.uri)}">${SB.SVG.plus}</button><button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-dots-uri="${SB.escapeHtml(t.uri)}">${ICONS.dots}</button></div>`).join('')}
-            ${pls.slice(0, 3).map(p => `<div class="track-list-row" data-open-pl="${SB.escapeHtml(p.id)}"><img class="track-thumb" src="${((p.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;">${SB.escapeHtml(p.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);">Playlist · ${SB.escapeHtml((p.owner && p.owner.display_name) || 'Spotify')}</div></div></div>`).join('')}
-            ${albs.slice(0, 3).map(a => `<div class="track-list-row" data-open-al="${SB.escapeHtml(a.id)}"><img class="track-thumb" src="${((a.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;">${SB.escapeHtml(a.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);">Album · ${SB.escapeHtml((a.artists || []).map(x => x.name).join(', '))}</div></div></div>`).join('')}
-            ${arts.slice(0, 2).map(a => `<div class="track-list-row" data-open-ar="${SB.escapeHtml(a.id)}"><img class="track-thumb" style="border-radius:50%;" src="${((a.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;">${SB.escapeHtml(a.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);">Artist</div></div></div>`).join('')}`;
-        container.querySelectorAll('[data-fill-q]').forEach(r => r.onclick = () => { const inp = document.getElementById('sp-live-q'); if (inp) { inp.value = r.dataset.fillQ; inp.dispatchEvent(new Event('input')); } });
+            <div class="sp-filter-row" style="margin-bottom:8px;">${filterChips.map(([k, lbl]) => `<button class="sp-chip ${searchFilter === k ? 'active' : ''}" data-sf="${k}">${lbl}</button>`).join('')}</div>
+            ${showT ? tracks.map((t, i) => trackRowHTML(t, i, 'standby_logo.png', '', '')).join('') : ''}
+            ${showP ? pls.slice(0, searchFilter === 'playlists' ? 8 : 3).map(p => `<div class="track-list-row" data-open-pl="${SB.escapeHtml(p.id)}"><img class="track-thumb" src="${((p.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;">${SB.escapeHtml(p.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);">Playlist · ${SB.escapeHtml((p.owner && p.owner.display_name) || 'Spotify')}</div></div></div>`).join('') : ''}
+            ${showAl ? albs.slice(0, searchFilter === 'albums' ? 8 : 3).map(a => `<div class="track-list-row" data-open-al="${SB.escapeHtml(a.id)}"><img class="track-thumb" src="${((a.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;">${SB.escapeHtml(a.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);">Album · ${SB.escapeHtml((a.artists || []).map(x => x.name).join(', '))}</div></div></div>`).join('') : ''}
+            ${showAr ? arts.slice(0, searchFilter === 'artists' ? 8 : 3).map(a => `<div class="track-list-row" data-open-ar="${SB.escapeHtml(a.id)}"><img class="track-thumb" style="border-radius:50%;" src="${((a.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;">${SB.escapeHtml(a.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);">Artist</div></div></div>`).join('') : ''}
+            ${showSh ? shows.slice(0, 4).map(s => `<div class="track-list-row" data-open-sh="${SB.escapeHtml(s.id)}"><img class="track-thumb" src="${((s.images || [])[0] || {}).url || ''}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;">${SB.escapeHtml(s.name)}</div><div style="font-size:11.5px;color:var(--color-secondary);">Podcast · ${SB.escapeHtml(s.publisher || '')}</div></div></div>`).join('') : ''}`;
+
+        container.querySelectorAll('[data-sf]').forEach(c => c.onclick = () => { searchFilter = c.dataset.sf; renderSearchResults(container, q); });
         bindTrackRows(container, tMap);
     }
 
@@ -530,11 +719,12 @@
         if (detailView) { await renderDetailView(box); return; }
 
         if (bTab === 'home') {
-            const [pls, albs, rec, topArts] = await Promise.all([
+            const [pls, albs, rec, topArts, shows] = await Promise.all([
                 SB.spotifyFetch('/me/playlists?limit=12'),
                 SB.spotifyFetch('/me/albums?limit=10'),
                 SB.spotifyFetch('/me/player/recently-played?limit=12'),
-                SB.spotifyFetch('/me/top/artists?limit=8')
+                SB.spotifyFetch('/me/top/artists?limit=8'),
+                SB.spotifyFetch('/me/shows?limit=8')
             ]);
             const quickItems = [];
             ((pls && pls.items) || []).forEach(p => quickItems.push({ kind: 'pl', id: p.id, name: p.name, img: ((p.images || [])[0] || {}).url || '' }));
@@ -543,18 +733,28 @@
             const radioPalette = ['#8CC0B0', '#FF7868', '#FFD859', '#FFA8C5', '#D6F556', '#9BB5FF'];
             const stations = ((topArts && topArts.items) || []).slice(0, 6);
             const recItems = ((rec && rec.items) || []).filter(r => r && r.track);
-            const chips = [['all', 'All'], ['music', 'Music'], ['podcasts', 'Podcasts'], ['mixes', 'Top Mixes']];
+            const showItems = ((shows && shows.items) || []).map(x => x.show).filter(Boolean);
+            const chips = [['all', 'All'], ['music', 'Music'], ['podcasts', 'Podcasts'], ['mixes', 'Your Stats']];
 
             box.innerHTML = `
-                <div class="sp-top-bar" style="justify-content:flex-start;gap:10px;">
-                    ${avatarHTML()}
-                    <div class="sp-filter-row" style="padding-bottom:0;">${chips.map(([k, l]) => `<button class="sp-chip ${homeChip === k ? 'active' : ''}" data-hc="${k}">${l}</button>`).join('')}</div>
+                <div class="sp-top-bar" style="justify-content:space-between;gap:10px;">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">${avatarHTML()}<strong style="font-size:15px;white-space:nowrap;">${greetingByTime()}</strong></div>
+                    <button class="sp-chip" data-open-stats="1" style="font-size:11px;">Top Stats ↗</button>
                 </div>
-                <div class="sp-quick-grid">${quickItems.slice(0, 8).map(q => `<div class="sp-quick-card" data-open-${q.kind}="${SB.escapeHtml(q.id)}"><img src="${SB.escapeHtml(q.img || 'standby_logo.png')}"/><div class="title">${SB.escapeHtml(q.name)}</div></div>`).join('')}</div>
-                ${stations.length ? `<h4 style="font-size:15px;font-weight:700;margin:8px 0 10px;">Recommended Stations</h4><div class="sp-shelf">${stations.map((a, i) => `<div class="sp-radio-card" style="background:${radioPalette[i % radioPalette.length]};" data-open-ar="${SB.escapeHtml(a.id)}"><div style="display:flex;justify-content:space-between;font-size:9px;font-weight:800;letter-spacing:0.12em;"><span>●</span><span>RADIO</span></div><div class="sp-radio-imgs"><img src="${((a.images || [])[0] || {}).url || ''}"/></div><div style="font-size:14px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(a.name)}</div></div>`).join('')}</div>` : ''}
-                ${recItems.length ? `<h4 style="font-size:15px;font-weight:700;margin:14px 0 10px;">Recently Played</h4><div class="sp-shelf">${recItems.map(r => `<div class="media-card" data-puri="${SB.escapeHtml(r.track.uri)}"><img src="${((r.track.album && r.track.album.images && r.track.album.images[0]) || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(r.track.name)}</div><div class="media-card-sub">${SB.escapeHtml((r.track.artists || []).map(a => a.name).join(', '))}</div></div>`).join('')}</div>` : ''}
-                ${(pls && pls.items && pls.items.length) ? `<h4 style="font-size:15px;font-weight:700;margin:14px 0 10px;">Your Playlists</h4><div class="sp-shelf">${pls.items.map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">${playlistCount(p)} songs</div></div>`).join('')}</div>` : ''}`;
-            box.querySelectorAll('[data-hc]').forEach(c => c.onclick = () => { homeChip = c.dataset.hc; SB.renderSpotifyBrowser(); });
+                <div class="sp-filter-row">${chips.map(([k, l]) => `<button class="sp-chip ${homeChip === k ? 'active' : ''}" data-hc="${k}">${l}</button>`).join('')}</div>
+                ${homeChip === 'podcasts' ? `
+                    <h4 style="font-size:15px;font-weight:700;margin:8px 0 10px;">Your Podcasts</h4>
+                    <div class="media-grid">${showItems.map(s => `<div class="media-card" data-open-sh="${SB.escapeHtml(s.id)}"><img src="${((s.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(s.name)}</div><div class="media-card-sub">${SB.escapeHtml(s.publisher || '')}</div></div>`).join('') || `<p style="font-size:12px;color:var(--color-secondary);">No saved podcasts yet.</p>`}</div>
+                ` : `
+                    <div class="sp-quick-grid">${quickItems.slice(0, 8).map(q => `<div class="sp-quick-card" data-open-${q.kind}="${SB.escapeHtml(q.id)}"><img src="${SB.escapeHtml(q.img || 'standby_logo.png')}"/><div class="title">${SB.escapeHtml(q.name)}</div></div>`).join('')}</div>
+                    ${stations.length ? `<h4 style="font-size:15px;font-weight:700;margin:8px 0 10px;">Recommended Stations</h4><div class="sp-shelf">${stations.map((a, i) => `<div class="sp-radio-card" style="background:${radioPalette[i % radioPalette.length]};" data-open-ar="${SB.escapeHtml(a.id)}"><div style="display:flex;justify-content:space-between;font-size:9px;font-weight:800;letter-spacing:0.12em;"><span>●</span><span>RADIO</span></div><div class="sp-radio-imgs"><img src="${((a.images || [])[0] || {}).url || ''}"/></div><div style="font-size:14px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(a.name)}</div></div>`).join('')}</div>` : ''}
+                    ${recItems.length ? `<h4 style="font-size:15px;font-weight:700;margin:14px 0 10px;">Jump Back In</h4><div class="sp-shelf">${recItems.map(r => `<div class="media-card" data-puri="${SB.escapeHtml(r.track.uri)}"><img src="${((r.track.album && r.track.album.images && r.track.album.images[0]) || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(r.track.name)}</div><div class="media-card-sub">${SB.escapeHtml((r.track.artists || []).map(a => a.name).join(', '))}</div></div>`).join('')}</div>` : ''}
+                    ${(pls && pls.items && pls.items.length) ? `<h4 style="font-size:15px;font-weight:700;margin:14px 0 10px;">Your Playlists</h4><div class="sp-shelf">${pls.items.map(p => `<div class="media-card" data-open-pl="${SB.escapeHtml(p.id)}"><img src="${((p.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">${playlistCount(p)} songs</div></div>`).join('')}</div>` : ''}
+                `}`;
+            box.querySelectorAll('[data-hc]').forEach(c => c.onclick = () => {
+                if (c.dataset.hc === 'mixes') { detailView = { type: 'stats' }; SB.renderSpotifyBrowser(); return; }
+                homeChip = c.dataset.hc; SB.renderSpotifyBrowser();
+            });
             const tMap = {}; recItems.forEach(r => { if (r.track && r.track.uri) tMap[r.track.uri] = r.track; });
             bindTrackRows(box, tMap);
         } else if (bTab === 'search') {
@@ -579,7 +779,7 @@
                 const colors = ['#E13300', '#148A08', '#4B28D2', '#8D18D2', '#1E3264', '#8C67AB', '#BA5D07', '#E8115B'];
 
                 box.innerHTML = `
-                    <div class="sp-top-bar"><div style="display:flex;align-items:center;gap:10px;">${avatarHTML()}<h3 style="font-size:20px;font-family:var(--font-title);">Search</h3></div></div>
+                    <div class="sp-top-bar"><div style="display:flex;align-items:center;gap:10px;">${avatarHTML()}<h3 style="font-size:20px;">Search</h3></div></div>
                     <div id="s-trigger" class="glass-input" style="background:#FFF;color:#111;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:14px;cursor:pointer;">${ICONS.search}<span>What do you want to listen to?</span></div>
                     <div class="sp-browse-grid">${catList.map((c, i) => `<div class="cat-card" data-cat-q="${SB.escapeHtml(c.name)}" style="background:${colors[i % colors.length]};"><span style="color:#FFF;">${SB.escapeHtml(c.name)}</span>${c.img ? `<img src="${SB.escapeHtml(c.img)}"/>` : ''}</div>`).join('')}</div>
                     <h4 style="font-size:14px;font-weight:700;margin:8px 0 10px;">From Your Library</h4>
@@ -589,25 +789,36 @@
                 bindTrackRows(box, {});
             }
         } else if (bTab === 'library') {
-            const [pls, albs, arts] = await Promise.all([SB.spotifyFetch('/me/playlists?limit=50'), SB.spotifyFetch('/me/albums?limit=30'), SB.spotifyFetch('/me/following?type=artist&limit=30')]);
+            const [pls, albs, arts, shows] = await Promise.all([
+                SB.spotifyFetch('/me/playlists?limit=50'),
+                SB.spotifyFetch('/me/albums?limit=30'),
+                SB.spotifyFetch('/me/following?type=artist&limit=30'),
+                SB.spotifyFetch('/me/shows?limit=25')
+            ]);
+            const pins = getPins();
             let pItems = ((pls && pls.items) || []).slice();
             let aItems = ((albs && albs.items) || []).map(x => x.album).filter(Boolean);
             let arItems = (arts && arts.artists && arts.artists.items) || [];
+            let shItems = ((shows && shows.items) || []).map(x => x.show).filter(Boolean);
             if (libQuery) {
                 const lq = libQuery.toLowerCase();
                 pItems = pItems.filter(p => p.name.toLowerCase().includes(lq));
                 aItems = aItems.filter(a => a.name.toLowerCase().includes(lq));
                 arItems = arItems.filter(a => a.name.toLowerCase().includes(lq));
+                shItems = shItems.filter(s => s.name.toLowerCase().includes(lq));
             }
             if (libSort === 'alpha') {
                 pItems.sort((a, b) => a.name.localeCompare(b.name));
                 aItems.sort((a, b) => a.name.localeCompare(b.name));
                 arItems.sort((a, b) => a.name.localeCompare(b.name));
+                shItems.sort((a, b) => a.name.localeCompare(b.name));
+            } else {
+                pItems.sort((a, b) => (pins.includes(b.id) ? 1 : 0) - (pins.includes(a.id) ? 1 : 0));
             }
 
             box.innerHTML = `
                 <div class="sp-top-bar">
-                    <div style="display:flex;align-items:center;gap:10px;">${avatarHTML()}<h3 style="font-size:20px;font-family:var(--font-title);">Your Library</h3></div>
+                    <div style="display:flex;align-items:center;gap:10px;">${avatarHTML()}<h3 style="font-size:20px;">Your Library</h3></div>
                     <div style="display:flex;gap:8px;"><button class="lux-icon-btn" id="lib-s-btn" style="width:32px;height:32px;">${ICONS.search}</button><button class="lux-icon-btn" id="lib-add-btn" style="width:32px;height:32px;">${ICONS.create}</button></div>
                 </div>
                 ${libSearchOpen ? `<input id="lib-q-inp" class="glass-input" style="width:100%;margin-bottom:10px;" placeholder="Filter your library..." value="${SB.escapeHtml(libQuery)}"/>` : ''}
@@ -615,16 +826,19 @@
                     <button class="sp-chip ${libFilter === 'playlists' ? 'active' : ''}" data-lf="playlists">Playlists</button>
                     <button class="sp-chip ${libFilter === 'albums' ? 'active' : ''}" data-lf="albums">Albums</button>
                     <button class="sp-chip ${libFilter === 'artists' ? 'active' : ''}" data-lf="artists">Artists</button>
+                    <button class="sp-chip ${libFilter === 'shows' ? 'active' : ''}" data-lf="shows">Podcasts</button>
+                    <button class="sp-chip" data-open-stats="1">Top Stats</button>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
                     <button class="sp-chip" id="lib-sort-btn" style="display:inline-flex;align-items:center;gap:6px;background:transparent;border:none;padding:4px 0;">${ICONS.sort}<span>${libSort === 'alpha' ? 'Alphabetical' : 'Recents'}</span></button>
                     <button class="lux-icon-btn" id="lib-view-btn" style="width:30px;height:30px;border:none;background:transparent;">${libGridMode ? ICONS.list : ICONS.grid}</button>
                 </div>
                 <div class="${libGridMode ? 'media-grid' : ''}">
-                    ${libFilter === 'playlists' ? `<div class="${libGridMode ? 'media-card' : 'track-list-row'}" data-open-liked="1">${libGridMode ? `<div style="width:100%;aspect-ratio:1/1;border-radius:10px;background:linear-gradient(135deg,#450af5,#c4efd9);display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:6px;">♥</div>` : `<div class="track-thumb" style="background:linear-gradient(135deg,#450af5,#c4efd9);display:flex;align-items:center;justify-content:center;">♥</div>`}<div style="min-width:0;"><div class="media-card-title">Liked Songs</div><div class="media-card-sub">Pinned · Playlist</div></div></div>` : ''}
-                    ${libFilter === 'playlists' ? pItems.map(p => `<div class="${libGridMode ? 'media-card' : 'track-list-row'}" data-open-pl="${SB.escapeHtml(p.id)}"><img class="${libGridMode ? '' : 'track-thumb'}" src="${((p.images || [])[0] || {}).url || 'standby_logo.png'}"/><div style="min-width:0;"><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">Playlist · ${playlistCount(p)} songs</div></div></div>`).join('') : ''}
+                    ${libFilter === 'playlists' ? `<div class="${libGridMode ? 'media-card' : 'track-list-row'}" data-open-liked="1">${libGridMode ? `<div style="width:100%;aspect-ratio:1/1;border-radius:10px;background:linear-gradient(135deg,#450af5,#c4efd9);display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:6px;">♥</div>` : `<div class="track-thumb" style="background:linear-gradient(135deg,#450af5,#c4efd9);display:flex;align-items:center;justify-content:center;">♥</div>`}<div style="min-width:0;"><div class="media-card-title">Liked Songs</div><div class="media-card-sub" style="color:#1ED760;">Pinned · Playlist</div></div></div>` : ''}
+                    ${libFilter === 'playlists' ? pItems.map(p => `<div class="${libGridMode ? 'media-card' : 'track-list-row'}" data-open-pl="${SB.escapeHtml(p.id)}"><img class="${libGridMode ? '' : 'track-thumb'}" src="${((p.images || [])[0] || {}).url || 'standby_logo.png'}"/><div style="min-width:0;"><div class="media-card-title">${SB.escapeHtml(p.name)}</div><div class="media-card-sub">${pins.includes(p.id) ? '<span style="color:#1ED760;">● Pinned · </span>' : ''}Playlist · ${playlistCount(p)} songs</div></div></div>`).join('') : ''}
                     ${libFilter === 'albums' ? aItems.map(a => `<div class="${libGridMode ? 'media-card' : 'track-list-row'}" data-open-al="${SB.escapeHtml(a.id)}"><img class="${libGridMode ? '' : 'track-thumb'}" src="${((a.images || [])[0] || {}).url || ''}"/><div style="min-width:0;"><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Album</div></div></div>`).join('') : ''}
                     ${libFilter === 'artists' ? arItems.map(a => `<div class="${libGridMode ? 'media-card artist-card' : 'track-list-row'}" data-open-ar="${SB.escapeHtml(a.id)}"><img class="${libGridMode ? '' : 'track-thumb'}" src="${((a.images || [])[0] || {}).url || ''}"/><div style="min-width:0;"><div class="media-card-title">${SB.escapeHtml(a.name)}</div><div class="media-card-sub">Artist</div></div></div>`).join('') : ''}
+                    ${libFilter === 'shows' ? shItems.map(s => `<div class="${libGridMode ? 'media-card' : 'track-list-row'}" data-open-sh="${SB.escapeHtml(s.id)}"><img class="${libGridMode ? '' : 'track-thumb'}" src="${((s.images || [])[0] || {}).url || ''}"/><div style="min-width:0;"><div class="media-card-title">${SB.escapeHtml(s.name)}</div><div class="media-card-sub">Podcast</div></div></div>`).join('') : ''}
                     ${libFilter === 'playlists' && libGridMode ? `<div class="media-card" id="lib-create-tile"><div style="width:100%;aspect-ratio:1/1;border-radius:10px;background:rgba(255,255,255,0.06);border:1px dashed rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--color-secondary);margin-bottom:6px;">+</div><div class="media-card-title">Create playlist</div></div>` : ''}
                 </div>`;
             document.getElementById('lib-s-btn').onclick = () => { libSearchOpen = !libSearchOpen; SB.renderSpotifyBrowser(); };
