@@ -67,7 +67,7 @@
     let islandVisible = false, islandExpanded = false, islandHideTimer = null, islandTab = 'main', islandCarouselPage = 0, radialOpen = false;
     let lastRenderedIslandMode = '', calcExpr = '0', flipWasPlaying = false;
     let wasChargingState = null, chargeMorphActive = false, chargeMorphTimer = null;
-    let ignoreNextIslandClickUntil = 0, lastUndoHistory = null, lastModeBtnTap = 0;
+    let ignoreNextIslandClickUntil = 0, lastUndoHistory = null, lastModeBtnTap = 0, latestJamResults = [];
 
     SB.getAstroInfo = function () {
         const w = (SB.State.weather) || { lat: 19.076, lon: 72.8777 };
@@ -668,21 +668,45 @@
             const wsObj = (SB.WORKSPACE_LAYOUTS || []).find(l => l.id === wsId);
             const vol = window.AndroidBridge.getMediaVolumePercent ? window.AndroidBridge.getMediaVolumePercent() : 60;
             const lyr = getLiveLyricPair();
+            const isSmart = !!(SB.Playback.smartShuffle || (SB.isSmartShuffleActive && SB.isSmartShuffleActive()));
             window.AndroidBridge.pushWebRemoteState(JSON.stringify({
                 title: SB.Playback.title, artist: SB.Playback.artist, artwork: SB.Playback.artworkUrl || '',
                 lyricCur: lyr.cur, lyricNext: lyr.next, isPlaying: !!SB.Playback.isPlaying,
-                shuffle: !!SB.Playback.shuffle, liked: !!SB.Playback.liked, volume: vol,
+                shuffle: !!SB.Playback.shuffle, smartShuffle: isSmart, liked: !!SB.Playback.liked, volume: vol,
                 battery: SB.BatteryInfo ? SB.BatteryInfo.percentage : 100,
                 workspace: wsObj ? wsObj.name : wsId, pomoPhase: pomo.phase, pomoTime: formatPomo(pomo.remainingSec),
                 aod: !!(SB.State.display && SB.State.display.aodMode),
-                rain: !!(SB.State.ambientSounds && SB.State.ambientSounds.rain > 0)
+                rain: !!(SB.State.ambientSounds && SB.State.ambientSounds.rain > 0),
+                jamResults: latestJamResults
             }));
         } catch (e) {}
     }
 
-    window.onWebRemoteCommand = function (action, payload) {
+    window.onWebRemoteCommand = async function (action, payload) {
         if (action === 'playpause' || action === 'next' || action === 'prev' || action === 'shuffle' || action === 'repeat' || action === 'like') SB.handleMusicCommand(action);
-        else if (action === 'undo') { if (lastUndoHistory) { const fn = lastUndoHistory; lastUndoHistory = null; fn(); } }
+        else if (action === 'jam_search') {
+            const q = String(payload || '').trim();
+            if (!q) { latestJamResults = []; pushRemoteTelemetry(); return; }
+            const res = await SB.spotifyFetch(`/search?q=${encodeURIComponent(q)}&type=track&limit=6`);
+            latestJamResults = ((res && res.tracks && res.tracks.items) || []).map(t => ({
+                name: t.name,
+                artist: (t.artists || []).map(a => a.name).join(', '),
+                uri: t.uri,
+                img: ((t.album && t.album.images && t.album.images[2]) || (t.album && t.album.images && t.album.images[0]) || {}).url || ''
+            }));
+            pushRemoteTelemetry();
+            return;
+        } else if (action === 'jam_queue') {
+            if (payload) {
+                await SB.spotifyFetch(`/me/player/queue?uri=${encodeURIComponent(payload)}`, { method: 'POST' });
+                SB.showToast('Jam Remote: Added to Queue ✓');
+            }
+        } else if (action === 'jam_play') {
+            if (payload) {
+                await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: [payload] }) });
+                setTimeout(SB.pollSpotify, 350);
+            }
+        } else if (action === 'undo') { if (lastUndoHistory) { const fn = lastUndoHistory; lastUndoHistory = null; fn(); } }
         else if (action === 'lyrics') { SB.State.music.showLyrics = !SB.State.music.showLyrics; if (SB.State.music.showLyrics && SB.fetchSyncedLyrics) SB.fetchSyncedLyrics(SB.Playback.title, SB.Playback.artist); SB.renderMusicPlayer(); SB.saveState(); }
         else if (action === 'volume') { const pct = Math.max(0, Math.min(100, parseInt(payload, 10) || 0)); if (window.AndroidBridge && window.AndroidBridge.setMediaVolumePercent) window.AndroidBridge.setMediaVolumePercent(pct); if (navigator.onLine && SB.State.spotify && SB.State.spotify.accessToken) SB.spotifyFetch(`/me/player/volume?volume_percent=${pct}`, { method: 'PUT' }); }
         else if (action === 'brightness') { SB.State.display.brightness = Math.max(5, Math.min(100, parseInt(payload, 10) || 70)) / 100; SB.applyVisualStyles(); SB.saveState(); }
