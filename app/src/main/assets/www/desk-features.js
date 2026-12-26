@@ -69,6 +69,12 @@
     let wasChargingState = null, chargeMorphActive = false, chargeMorphTimer = null;
     let ignoreNextIslandClickUntil = 0, lastUndoHistory = null, lastModeBtnTap = 0, latestJamResults = [];
 
+    function isMediaOrActivityActive() {
+        const p = SB.Playback || {};
+        const mediaLive = !!(p.isPlaying || (p.title && p.title !== 'StandBy Spatial Audio'));
+        return mediaLive || pomo.running || sleepTimer.active || chargeMorphActive;
+    }
+
     SB.getAstroInfo = function () {
         const w = (SB.State.weather) || { lat: 19.076, lon: 72.8777 };
         const lat = Number(w.lat || 19.076), lon = Number(w.lon || 72.8777);
@@ -184,7 +190,7 @@
     }
 
     function formatPomo(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
-    SB.togglePomodoro = function () { ensureAudioCtx(); pomo.running = !pomo.running; SB.renderPomodoroStage(); SB.renderDynamicIsland(true); };
+    SB.togglePomodoro = function () { ensureAudioCtx(); pomo.running = !pomo.running; SB.renderPomodoroStage(); if (pomo.running) SB.wakeDynamicIsland(); else if (!isMediaOrActivityActive()) SB.hideDynamicIsland(); };
     SB.cyclePomodoroLayout = function (d = 1) {
         if (SB.State.navigation && SB.State.navigation.layoutLocked) return;
         if (!SB.State.pomodoro) SB.State.pomodoro = { layoutIndex: 0, spatial3D: true };
@@ -261,31 +267,44 @@
     }
     SB.applyIslandClasses = applyIslandClasses;
 
-    SB.wakeDynamicIsland = function (autoHideMs) {
+    SB.wakeDynamicIsland = function (autoHideMs, forceManual = false) {
         const el = document.getElementById('dynamic-island'); if (!el) return;
+        // Never auto-show an empty black island when nothing is playing unless user manually tapped wake zone
+        if (!forceManual && !isMediaOrActivityActive()) {
+            SB.hideDynamicIsland(true);
+            return;
+        }
         const cfg = SB.State.island || { autoHideSec: 6 };
         islandVisible = true; applyIslandClasses(); SB.renderDynamicIsland(true);
         clearTimeout(islandHideTimer);
         const ms = autoHideMs !== undefined ? autoHideMs : ((cfg.autoHideSec || 6) * 1000);
-        if (!islandExpanded && !radialOpen && ms > 0 && cfg.visibility !== 'always') {
-            islandHideTimer = setTimeout(() => { if (!islandExpanded && !radialOpen) SB.hideDynamicIsland(); }, ms);
+        if (!islandExpanded && !radialOpen && ms > 0 && (cfg.visibility !== 'always' || !isMediaOrActivityActive())) {
+            islandHideTimer = setTimeout(() => { if (!islandExpanded && !radialOpen) SB.hideDynamicIsland(true); }, ms);
         }
     };
-    SB.hideDynamicIsland = function () {
+
+    SB.hideDynamicIsland = function (forceHide = false) {
         const cfg = SB.State.island || { visibility: 'camera' };
         islandExpanded = false; radialOpen = false; lastRenderedIslandMode = '';
-        if (cfg.visibility === 'always') { SB.renderDynamicIsland(true); return; }
+        if (!forceHide && cfg.visibility === 'always' && isMediaOrActivityActive()) {
+            SB.renderDynamicIsland(true);
+            return;
+        }
         islandVisible = false;
         const el = document.getElementById('dynamic-island'), spill = document.getElementById('di-liquid-spill');
-        if (el) { el.classList.add('island-hidden'); el.classList.remove('island-expanded', 'di-charge-morph'); }
+        if (el) {
+            el.classList.add('island-hidden');
+            el.classList.remove('island-expanded', 'di-charge-morph');
+            el.innerHTML = '';
+        }
         if (spill) spill.classList.add('hidden');
     };
 
     SB.triggerChargingMorphDemo = function () {
         chargeMorphActive = true;
-        SB.wakeDynamicIsland(4200);
+        SB.wakeDynamicIsland(4200, true);
         clearTimeout(chargeMorphTimer);
-        chargeMorphTimer = setTimeout(() => { chargeMorphActive = false; SB.renderDynamicIsland(true); }, 4000);
+        chargeMorphTimer = setTimeout(() => { chargeMorphActive = false; if (isMediaOrActivityActive()) SB.renderDynamicIsland(true); else SB.hideDynamicIsland(true); }, 4000);
     };
 
     function batterySparklineSVG() {
@@ -330,7 +349,8 @@
             leftHtml = `<span class="di-page-ico">${I.note}</span><div class="di-mini-text"><span class="di-mini-title">${SB.escapeHtml(sticky || 'No pinned sticky note')}</span><span class="di-mini-sub">Desk Sticky Note</span></div>`;
             rightHtml = `<span class="di-stat-pill">Note</span>`;
         } else {
-            leftHtml = `<img src="${p.artworkUrl || 'standby_logo.png'}" class="di-mini-art ${p.isPlaying ? 'di-art-pulse' : ''}"/><div class="di-mini-text"><span class="di-mini-title">${SB.escapeHtml(p.title)}</span><span class="di-mini-sub">${SB.escapeHtml(p.artist || (w.tempC !== null ? Math.round(w.tempC) + '°C · ' + w.desc : 'StandBy'))}</span></div>`;
+            const subTxt = p.isSmartRec ? '✦ Smart Shuffle' : (p.contextName || p.artist || (w.tempC !== null ? Math.round(w.tempC) + '°C · ' + w.desc : 'StandBy'));
+            leftHtml = `<img src="${p.artworkUrl || 'standby_logo.png'}" class="di-mini-art ${p.isPlaying ? 'di-art-pulse' : ''}"/><div class="di-mini-text"><span class="di-mini-title">${SB.escapeHtml(p.title)}</span><span class="di-mini-sub" style="color:${p.isSmartRec ? '#1ED760' : '#A8B0C4'};">${SB.escapeHtml(subTxt)}</span></div>`;
             rightHtml = `<span id="di-compact-right" class="di-stat-pill">${pomo.running ? formatPomo(pomo.remainingSec) : (w.tempC !== null ? Math.round(w.tempC) + '°' : b.percentage + '%')}</span><div class="eq-bars ${p.isPlaying ? 'playing' : ''}" style="height:14px;"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>`;
         }
         return `<div class="di-capsule-shell"><div class="di-compact-row"><div class="di-left-cluster">${leftHtml}</div><div class="di-right-cluster">${modePickBtn}${rightHtml}</div></div>${splitBubble}</div>`;
@@ -362,7 +382,7 @@
             return;
         }
 
-        const modeKey = islandExpanded ? ('exp:' + islandTab) : ('compact:' + islandCarouselPage + ':' + (pomo.running ? '1' : '0'));
+        const modeKey = islandExpanded ? ('exp:' + islandTab) : ('compact:' + islandCarouselPage + ':' + (pomo.running ? '1' : '0') + ':' + (SB.Playback.isSmartRec ? '1' : '0'));
         if (!force && lastRenderedIslandMode === modeKey) { patchIslandLiveValues(); return; }
         lastRenderedIslandMode = modeKey;
 
@@ -423,7 +443,7 @@
 
         el.innerHTML = tabRow + bodyHtml;
         el.onclick = (e) => e.stopPropagation();
-        document.getElementById('di-close').onclick = () => SB.hideDynamicIsland();
+        document.getElementById('di-close').onclick = () => SB.hideDynamicIsland(true);
         el.querySelectorAll('[data-ditab]').forEach(b => b.onclick = () => { islandTab = b.dataset.ditab; SB.haptic('LIGHT'); SB.renderDynamicIsland(true); });
 
         if (islandTab === 'calc') {
@@ -603,12 +623,12 @@
             const idx = (SB.WORKSPACE_LAYOUTS.findIndex(x => x.id === prevId) + 1) % SB.WORKSPACE_LAYOUTS.length;
             SB.animateLayoutTransition(() => SB.setWorkspaceLayout(SB.WORKSPACE_LAYOUTS[idx].id));
             undoFn = () => SB.animateLayoutTransition(() => SB.setWorkspaceLayout(prevId));
-        } else if (actionId === 'wake_island') SB.wakeDynamicIsland(5000);
+        } else if (actionId === 'wake_island') SB.wakeDynamicIsland(5000, true);
         else if (actionId === 'pomo_toggle') { SB.togglePomodoro(); undoFn = () => SB.togglePomodoro(); }
 
         lastUndoHistory = undoFn;
         const actObj = SB.GESTURE_ACTIONS.find(a => a.id === actionId);
-        SB.wakeDynamicIsland(4200);
+        if (isMediaOrActivityActive()) SB.wakeDynamicIsland(4200);
         SB.showToast(`${sourceLabel}: ${actObj ? actObj.name : actionId}`, undoEnabled ? undoFn : null);
     }
     SB.executeGestureAction = executeGestureAction;
@@ -725,8 +745,8 @@
         else if (action === 'sw_lap') { if (window.AndroidBridge && window.AndroidBridge.stopwatchAction) { window.AndroidBridge.stopwatchAction('LAP'); if (SB.renderStopwatchStage) SB.renderStopwatchStage(true); } }
         else if (action === 'toggle_aod') { SB.State.display.aodMode = !SB.State.display.aodMode; SB.applyVisualStyles(); SB.saveState(); }
         else if (action === 'toggle_rain') { const on = !!(SB.State.ambientSounds && SB.State.ambientSounds.rain > 0); SB.setSoundLayer('rain', on ? 0 : 65); SB.saveState(); SB.renderPomodoroStage(); }
-        else if (action === 'wake_island') SB.wakeDynamicIsland(7000);
-        else if (action === 'sticky') { if (!SB.State.desk) SB.State.desk = { timetable: [], stickyNote: '' }; SB.State.desk.stickyNote = String(payload || '').trim(); SB.saveState(); islandTab = 'main'; SB.wakeDynamicIsland(8000); SB.showToast(SB.State.desk.stickyNote ? 'Sticky Note pinned' : 'Sticky Note cleared'); }
+        else if (action === 'wake_island') SB.wakeDynamicIsland(7000, true);
+        else if (action === 'sticky') { if (!SB.State.desk) SB.State.desk = { timetable: [], stickyNote: '' }; SB.State.desk.stickyNote = String(payload || '').trim(); SB.saveState(); islandTab = 'main'; SB.wakeDynamicIsland(8000, true); SB.showToast(SB.State.desk.stickyNote ? 'Sticky Note pinned' : 'Sticky Note cleared'); }
         setTimeout(pushRemoteTelemetry, 120);
     };
 
@@ -740,7 +760,7 @@
                 else { SB.showToast('Break complete! Ready for focus'); SB.playCalmChime('break_end'); }
                 pomo.phase = wasFocus ? 'BREAK' : 'FOCUS';
                 pomo.remainingSec = (pomo.phase === 'FOCUS' ? pr.focusMin : pr.breakMin) * 60;
-                SB.renderPomodoroStage(); SB.wakeDynamicIsland(7000);
+                SB.renderPomodoroStage(); SB.wakeDynamicIsland(7000, true);
             } else patchPomodoroLive();
         }
         if (sleepTimer.active) {
@@ -763,7 +783,7 @@
             const diff = (ah * 60 + am) - (now.getHours() * 60 + now.getMinutes());
             if (sunOv) sunOv.style.opacity = (diff >= 0 && diff <= 15) ? String(((15 - diff) / 15) * 0.85) : '0';
             const key = now.toDateString() + ':' + al.time;
-            if (diff === 0 && lastAlarmKey !== key) { lastAlarmKey = key; SB.playCalmChime('focus_end'); SB.handleMusicCommand('play'); SB.wakeDynamicIsland(12000); SB.showToast('Good Morning'); }
+            if (diff === 0 && lastAlarmKey !== key) { lastAlarmKey = key; SB.playCalmChime('focus_end'); SB.handleMusicCommand('play'); SB.wakeDynamicIsland(12000, true); SB.showToast('Good Morning'); }
         } else if (sunOv) sunOv.style.opacity = '0';
         if (islandVisible && !chargeMorphActive) patchIslandLiveValues();
     };
@@ -784,14 +804,14 @@
     };
 
     SB.initDeskFeatures = function () {
-        applyIslandClasses();
+        SB.hideDynamicIsland(true);
         const unlock = () => ensureAudioCtx();
         document.addEventListener('touchstart', unlock, { passive: true });
         document.addEventListener('mousedown', unlock, { passive: true });
 
         const camZone = document.getElementById('camera-wake-zone');
         if (camZone) {
-            const wake = (e) => { e.stopPropagation(); SB.haptic('LIGHT'); SB.wakeDynamicIsland(); };
+            const wake = (e) => { e.stopPropagation(); SB.haptic('LIGHT'); SB.wakeDynamicIsland(undefined, true); };
             camZone.addEventListener('click', wake); camZone.addEventListener('touchstart', wake, { passive: true });
         }
 
@@ -826,10 +846,10 @@
                 const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
                 if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
                     ignoreNextIslandClickUntil = Date.now() + 450;
-                    SB.haptic(); SB.handleMusicCommand(dx < 0 ? 'next' : 'prev'); SB.wakeDynamicIsland(4500);
+                    SB.haptic(); SB.handleMusicCommand(dx < 0 ? 'next' : 'prev'); SB.wakeDynamicIsland(4500, true);
                 } else if (Math.abs(dy) > 28 && Math.abs(dy) > Math.abs(dx)) {
                     ignoreNextIslandClickUntil = Date.now() + 450;
-                    if (dy < 0) { islandCarouselPage = (islandCarouselPage + 1) % 4; SB.haptic('LIGHT'); SB.wakeDynamicIsland(6000); }
+                    if (dy < 0) { islandCarouselPage = (islandCarouselPage + 1) % 4; SB.haptic('LIGHT'); SB.wakeDynamicIsland(6000, true); }
                     else { islandExpanded = true; clearTimeout(islandHideTimer); SB.haptic(); SB.renderDynamicIsland(true); }
                 }
             }, { passive: true });
@@ -837,7 +857,11 @@
 
         document.addEventListener('click', () => {
             if (Date.now() < ignoreNextIslandClickUntil) return;
-            if (islandExpanded) { islandExpanded = false; SB.wakeDynamicIsland(3500); }
+            if (islandExpanded) {
+                islandExpanded = false;
+                if (isMediaOrActivityActive()) SB.wakeDynamicIsland(3500);
+                else SB.hideDynamicIsland(true);
+            }
         });
 
         const root = document.getElementById('spatial-root');
@@ -861,7 +885,6 @@
         }, 60000);
 
         if (SB.State.webRemote && SB.State.webRemote.enabled && window.AndroidBridge && window.AndroidBridge.startWebRemote) window.AndroidBridge.startWebRemote();
-        if (SB.State.island && SB.State.island.visibility === 'always') SB.wakeDynamicIsland(0);
         SB.syncSensorsNative();
         SB.renderPomodoroStage();
         SB.refreshWeather();
