@@ -119,7 +119,13 @@ public class MainActivity extends AppCompatActivity {
             }
         }));
 
-        // Hardware back-button dispatcher: steps back through Settings subtopics, modales, etc.
+        StandByNotificationService.setMediaCallback(jsonState -> runOnUiThread(() -> {
+            if (webView != null) {
+                String escaped = JSONObject.quote(jsonState);
+                webView.evaluateJavascript("window.onNativeMediaUpdate && window.onNativeMediaUpdate(" + escaped + ");", null);
+            }
+        }));
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -221,6 +227,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         StandByNotificationService.setCallback(null);
+        StandByNotificationService.setMediaCallback(null);
         if (sensorManager != null) sensorManager.stop();
         if (webRemoteServer != null) webRemoteServer.stop();
         if (webView != null) {
