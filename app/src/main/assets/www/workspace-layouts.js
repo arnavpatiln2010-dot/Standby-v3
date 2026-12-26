@@ -2,12 +2,12 @@
     'use strict';
 
     SB.BUTTON_PACKS = [
-        { id: 'LIQUID_GLASS', name: 'Liquid Glass', desc: 'Translucent pills with bright top specular sheen' },
-        { id: 'HARDWARE_ORANGE', name: 'Anodized Hardware', desc: 'Matte squircle physical keys with signal-orange accent' },
-        { id: 'SATIN_ICE', name: 'Satin Instrument', desc: 'Brushed dark titanium rims & crisp ice-blue glow' },
-        { id: 'VELVET_CHAMPAGNE', name: 'Velvet Champagne', desc: 'Smooth espresso ceramic with champagne-gold pills' },
-        { id: 'SWISS_HAIRLINE', name: 'Swiss Hairline', desc: 'Razor 1px geometric outlines & solid contrast' },
-        { id: 'DARK_PEBBLE', name: 'Sculpted Pebble', desc: 'Molded soft-touch dark graphite with subtle depth' }
+        { id: 'LIQUID_GLASS', name: 'Liquid Glass', desc: 'Translucent specular orbs with soft curved icons' },
+        { id: 'HARDWARE_ORANGE', name: 'Anodized Hardware', desc: 'Tactile rectangular keycaps, mechanical icons & orange LED' },
+        { id: 'SATIN_ICE', name: 'Satin Instrument', desc: 'Chamfered titanium keys with hairline precision chevrons' },
+        { id: 'VELVET_CHAMPAGNE', name: 'Velvet Champagne', desc: 'Oval espresso medallions & double-bezel gold play emblem' },
+        { id: 'SWISS_HAIRLINE', name: 'Swiss Hairline', desc: '0px architectural boxes with sharp geometric arrows' },
+        { id: 'DARK_PEBBLE', name: 'Sculpted Pebble', desc: 'Molded soft-touch pebbles with bold rounded icons' }
     ];
 
     SB.ARROW_SHAPES = [
@@ -67,21 +67,33 @@
         }
 
         if (kind === 'btnpack') {
-            const styles = {
-                LIQUID_GLASS: { bg: 'rgba(255,255,255,0.16)', br: 'rgba(255,255,255,0.4)', acc: 'rgba(199,167,255,0.42)', txt: '#FFF', rad: '99px', sh: '0 4px 10px rgba(0,0,0,0.5)' },
-                HARDWARE_ORANGE: { bg: '#1e2027', br: 'rgba(255,255,255,0.14)', acc: '#FF5A36', txt: '#FFF', rad: '7px', sh: '0 3px 0 #090a0d' },
-                SATIN_ICE: { bg: '#11141c', br: 'rgba(168,216,255,0.55)', acc: 'rgba(117,230,247,0.34)', txt: '#E8F7FF', rad: '12px', sh: '0 0 10px rgba(117,230,247,0.28)' },
-                VELVET_CHAMPAGNE: { bg: '#1a181a', br: 'rgba(232,211,166,0.35)', acc: '#D9BE82', txt: '#14110B', rad: '99px', sh: 'none' },
-                SWISS_HAIRLINE: { bg: 'transparent', br: 'rgba(255,255,255,0.75)', acc: '#FFF', txt: '#000', rad: '2px', sh: 'none' },
-                DARK_PEBBLE: { bg: '#1d2029', br: 'rgba(255,255,255,0.06)', acc: '#A992FF', txt: '#FFF', rad: '16px', sh: '4px 4px 8px #000,-3px -3px 6px rgba(60,65,85,0.3)' }
-            };
-            const s = styles[id] || styles.LIQUID_GLASS;
-            return `<div class="pv-frame" style="gap:7px;background:#08090d;">
-                <span style="width:18px;height:18px;border-radius:${id === 'HARDWARE_ORANGE' ? '6px' : (id === 'SWISS_HAIRLINE' ? '2px' : '50%')};background:${s.bg};border:1px solid ${s.br};box-shadow:${s.sh};"></span>
-                <span style="width:26px;height:26px;border-radius:${id === 'HARDWARE_ORANGE' ? '8px' : (id === 'SWISS_HAIRLINE' ? '2px' : '50%')};background:${s.acc};border:1px solid ${s.br};display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:${s.txt};box-shadow:${s.sh};">▶</span>
-                <span style="padding:4px 9px;border-radius:${s.rad};background:${s.bg};border:1px solid ${s.br};font-size:8.5px;color:#FFF;box-shadow:${s.sh};">Pill</span>
-                <span style="width:22px;height:12px;border-radius:99px;background:${s.acc};display:inline-flex;align-items:center;justify-content:flex-end;padding:2px;"><i style="width:8px;height:8px;border-radius:50%;background:#FFF;"></i></span>
-            </div>`;
+            let inner = '';
+            if (id === 'HARDWARE_ORANGE') {
+                inner = `<span style="width:26px;height:20px;border-radius:6px;background:#22242d;border:1px solid rgba(255,255,255,0.16);box-shadow:0 3px 0 #07080b;display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#E5E7EB;">|◀</span>
+                <span style="width:36px;height:24px;border-radius:7px;background:linear-gradient(180deg,#FF6E4E,#E84420);border:1px solid #FF957D;box-shadow:0 3px 0 #07080b;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#FFF;">▶</span>
+                <span style="width:26px;height:20px;border-radius:6px;background:#22242d;border:1px solid rgba(255,255,255,0.16);box-shadow:0 3px 0 #07080b;display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#E5E7EB;">▶|</span>`;
+            } else if (id === 'SATIN_ICE') {
+                inner = `<span style="width:22px;height:22px;border-radius:10px 2px 10px 2px;background:#111520;border:1px solid rgba(168,216,255,0.5);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#A8D8FF;">«</span>
+                <span style="width:28px;height:28px;border-radius:12px 3px 12px 3px;background:rgba(117,230,247,0.22);border:1.5px solid #75E6F7;box-shadow:0 0 12px rgba(117,230,247,0.35);display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#E8F7FF;">◇</span>
+                <span style="width:22px;height:22px;border-radius:10px 2px 10px 2px;background:#111520;border:1px solid rgba(168,216,255,0.5);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#A8D8FF;">»</span>`;
+            } else if (id === 'VELVET_CHAMPAGNE') {
+                inner = `<span style="width:28px;height:19px;border-radius:99px;background:#19171a;border:1px solid rgba(232,211,166,0.4);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#E8D3A6;">◁</span>
+                <span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#E2C68B,#AC8949);border:2px solid #14110B;box-shadow:0 0 0 1.5px #E2C68B;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#14110B;">▶</span>
+                <span style="width:28px;height:19px;border-radius:99px;background:#19171a;border:1px solid rgba(232,211,166,0.4);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#E8D3A6;">▷</span>`;
+            } else if (id === 'SWISS_HAIRLINE') {
+                inner = `<span style="width:22px;height:22px;border-radius:0;border:1px solid rgba(255,255,255,0.8);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#FFF;">←</span>
+                <span style="width:28px;height:26px;border-radius:0;background:#FFF;border:1px solid #FFF;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#000;">▶</span>
+                <span style="width:22px;height:22px;border-radius:0;border:1px solid rgba(255,255,255,0.8);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#FFF;">→</span>`;
+            } else if (id === 'DARK_PEBBLE') {
+                inner = `<span style="width:24px;height:22px;border-radius:11px;background:#1f2330;box-shadow:3px 3px 6px #000,-2px -2px 5px rgba(64,70,96,0.35);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#D8DCFF;">◀</span>
+                <span style="width:30px;height:28px;border-radius:14px;background:linear-gradient(145deg,#A992FF,#7C63E6);box-shadow:4px 4px 8px #000;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#FFF;">▶</span>
+                <span style="width:24px;height:22px;border-radius:11px;background:#1f2330;box-shadow:3px 3px 6px #000,-2px -2px 5px rgba(64,70,96,0.35);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#D8DCFF;">▶</span>`;
+            } else {
+                inner = `<span style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#FFF;">◀</span>
+                <span style="width:28px;height:28px;border-radius:50%;background:rgba(199,167,255,0.35);border:1.5px solid rgba(255,255,255,0.55);display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#FFF;">▶</span>
+                <span style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.28);display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#FFF;">▶</span>`;
+            }
+            return `<div class="pv-frame" style="gap:8px;background:#08090d;">${inner}</div>`;
         }
 
         if (kind === 'boot') {
