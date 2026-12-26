@@ -20,6 +20,8 @@
     let smartShuffleActive = false;
     let activeSnapshotTimer = null;
     let lastKnownSnapshots = {};
+    let optimisticAdds = {};
+    let optimisticRemovals = {};
 
     const ICONS = {
         home: `<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
@@ -80,15 +82,32 @@
         return 'Late night flow';
     }
 
+    // Full paginated playlist fetcher (ensures songs added to 50+/100+ song playlists always appear)
     async function fetchPlaylistItemsApi(playlistId) {
-        let res = await SB.spotifyFetch(`/playlists/${playlistId}/items?limit=50`);
-        if (!res || (!Array.isArray(res.items))) {
-            res = await SB.spotifyFetch(`/playlists/${playlistId}/tracks?limit=50`);
+        const all = [];
+        let offset = 0;
+        let useTracksFallback = false;
+        for (let page = 0; page < 6; page++) {
+            const ep = useTracksFallback
+                ? `/playlists/${playlistId}/tracks?limit=100&offset=${offset}&additional_types=track,episode`
+                : `/playlists/${playlistId}/items?limit=100&offset=${offset}&additional_types=track,episode`;
+            let res = await SB.spotifyFetch(ep);
+            if ((!res || !Array.isArray(res.items)) && page === 0 && !useTracksFallback) {
+                useTracksFallback = true;
+                res = await SB.spotifyFetch(`/playlists/${playlistId}/tracks?limit=100&offset=0&additional_types=track,episode`);
+            }
+            if (!res || !Array.isArray(res.items)) break;
+            all.push(...res.items);
+            if (res.items.length < 100 || !res.next) break;
+            offset += 100;
         }
-        return (res && Array.isArray(res.items)) ? res.items : [];
+        return all;
     }
+    SB.fetchPlaylistItemsApi = fetchPlaylistItemsApi;
 
-    async function addTrackToPlaylistApi(playlistId, trackUri) {
+    async function addTrackToPlaylistApi(playlistId, trackObjOrUri) {
+        const trackUri = typeof trackObjOrUri === 'string' ? trackObjOrUri : (trackObjOrUri && trackObjOrUri.uri);
+        if (!trackUri) return false;
         let res = await SB.spotifyFetch(`/playlists/${playlistId}/items`, {
             method: 'POST', body: JSON.stringify({ uris: [trackUri] })
         });
@@ -97,8 +116,27 @@
                 method: 'POST', body: JSON.stringify({ uris: [trackUri] })
             });
         }
-        return !!(res && (res.snapshot_id || res.ok !== false));
+        const ok = !!(res && (res.snapshot_id || res.ok !== false));
+        if (ok) {
+            if (res.snapshot_id) lastKnownSnapshots[playlistId] = res.snapshot_id;
+            if (typeof trackObjOrUri === 'object' && trackObjOrUri.name) {
+                if (!optimisticAdds[playlistId]) optimisticAdds[playlistId] = [];
+                optimisticAdds[playlistId] = optimisticAdds[playlistId].filter(x => x.uri !== trackUri);
+                optimisticAdds[playlistId].push({ ...trackObjOrUri, _ts: Date.now() });
+            }
+            if (optimisticRemovals[playlistId]) optimisticRemovals[playlistId].delete(trackUri);
+            if (SB.Playback.contextUri === `spotify:playlist:${playlistId}` && SB.Playback.contextTrackUris) {
+                SB.Playback.contextTrackUris.add(trackUri);
+                if (typeof trackObjOrUri === 'object' && trackObjOrUri.name) {
+                    SB.Playback.contextTracks.push(trackObjOrUri);
+                }
+                SB.Playback.isSmartRec = false;
+                if (SB.renderMusicPlayer) SB.renderMusicPlayer();
+            }
+        }
+        return ok;
     }
+    SB.addTrackToPlaylistDirect = addTrackToPlaylistApi;
 
     async function removeTrackFromPlaylistApi(playlistId, trackUri) {
         let res = await SB.spotifyFetch(`/playlists/${playlistId}/items`, {
@@ -109,7 +147,14 @@
                 method: 'DELETE', body: JSON.stringify({ tracks: [{ uri: trackUri }] })
             });
         }
-        return !!res;
+        const ok = !!res;
+        if (ok) {
+            if (res.snapshot_id) lastKnownSnapshots[playlistId] = res.snapshot_id;
+            if (!optimisticRemovals[playlistId]) optimisticRemovals[playlistId] = new Set();
+            optimisticRemovals[playlistId].add(trackUri);
+            if (optimisticAdds[playlistId]) optimisticAdds[playlistId] = optimisticAdds[playlistId].filter(x => x.uri !== trackUri);
+        }
+        return ok;
     }
 
     async function reorderPlaylistItemApi(playlistId, fromIdx, toIdx) {
@@ -131,45 +176,115 @@
         return !!res;
     }
 
+    SB.setActivePlaybackContext = function (ctxUri, ctxName, tracks) {
+        SB.Playback.contextUri = ctxUri || '';
+        SB.Playback.contextName = ctxName || '';
+        SB.Playback.contextTracks = Array.isArray(tracks) ? tracks.slice() : [];
+        SB.Playback.contextTrackUris = new Set((tracks || []).map(t => t && t.uri).filter(Boolean));
+        SB.Playback.smartAddedUris = new Set();
+        SB.Playback.isSmartRec = false;
+    };
+
+    SB.openPlaylistById = function (plId) {
+        if (!plId) return;
+        detailView = { type: 'playlist', id: plId };
+        detailSort = 'default'; detailEditMode = false;
+        SB.switchNavigation('left', 2);
+        SB.renderSpotifyBrowser();
+    };
+    SB.openLikedSongs = function () {
+        detailView = { type: 'liked' };
+        detailSort = 'default'; detailEditMode = false;
+        SB.switchNavigation('left', 2);
+        SB.renderSpotifyBrowser();
+    };
+
     SB.isSmartShuffleActive = () => smartShuffleActive;
     SB.setSmartShuffleActive = (v) => { smartShuffleActive = !!v; };
 
-    SB.runSmartShuffle = async function (tracks) {
-        if (!tracks || !tracks.length) {
-            const top = await SB.spotifyFetch('/me/top/tracks?limit=25');
-            const pool = ((top && top.items) || []).filter(t => t && t.uri);
-            if (!pool.length) { SB.showToast('Play a song or playlist first'); return; }
-            tracks = pool;
+    // Playlist-Scoped Smart Shuffle ✨ (ONLY uses active playlist's songs + recommendations matching that playlist)
+    SB.runSmartShuffle = async function (tracksOverride, keepCurrentPlaying = false) {
+        let baseTracks = (tracksOverride && tracksOverride.length) ? tracksOverride : (SB.Playback.contextTracks || []);
+
+        // If we have a contextUri (like a playlist) but tracks haven't been loaded yet, fetch them now
+        if ((!baseTracks || !baseTracks.length) && SB.Playback.contextUri) {
+            const parts = SB.Playback.contextUri.split(':');
+            if (parts[1] === 'playlist' && parts[2]) {
+                const raw = await fetchPlaylistItemsApi(parts[2]);
+                baseTracks = raw.map(r => (r && (r.item || r.track || r))).filter(t => t && t.uri && t.name);
+                SB.Playback.contextTracks = baseTracks;
+                SB.Playback.contextTrackUris = new Set(baseTracks.map(t => t.uri));
+            } else if (parts[1] === 'collection') {
+                const lk = await SB.spotifyFetch('/me/tracks?limit=50');
+                baseTracks = ((lk && lk.items) || []).map(x => x.track || x.item).filter(t => t && t.uri);
+                SB.Playback.contextTracks = baseTracks;
+                SB.Playback.contextTrackUris = new Set(baseTracks.map(t => t.uri));
+            }
         }
-        SB.showToast('Building Smart Shuffle ✨...');
-        const existingUris = new Set(tracks.map(t => t.uri));
+
+        if (!baseTracks || !baseTracks.length) {
+            smartShuffleActive = false;
+            SB.Playback.smartShuffle = false;
+            if (SB.renderMusicPlayer) SB.renderMusicPlayer();
+            SB.showToast('Play a playlist to use Smart Shuffle ✨');
+            return false;
+        }
+
+        SB.showToast('Smart Shuffle ✨ for this playlist...');
+        const existingUris = new Set(baseTracks.map(t => t.uri));
         const artistIds = [];
-        tracks.forEach(t => {
+        baseTracks.forEach(t => {
             const aid = t.artists && t.artists[0] && t.artists[0].id;
             if (aid && !artistIds.includes(aid)) artistIds.push(aid);
         });
+
+        // Fetch related recommendations from the playlist's own artists
         const recPool = [];
-        const seeds = artistIds.slice(0, 3);
+        const seeds = artistIds.slice(0, 4);
         const topCalls = await Promise.all(seeds.map(id => SB.spotifyFetch(`/artists/${id}/top-tracks`)));
         topCalls.forEach(res => {
-            ((res && res.tracks) || []).forEach(t => { if (t && t.uri && !existingUris.has(t.uri)) recPool.push(t); });
+            ((res && res.tracks) || []).forEach(t => {
+                if (t && t.uri && !existingUris.has(t.uri) && !recPool.some(x => x.uri === t.uri)) {
+                    recPool.push(t);
+                }
+            });
         });
-        const shuffledBase = tracks.slice().sort(() => Math.random() - 0.5);
+
+        const curUri = SB.Playback.trackUri;
+        const shuffledBase = baseTracks.filter(t => !keepCurrentPlaying || t.uri !== curUri).sort(() => Math.random() - 0.5);
         const shuffledRecs = recPool.sort(() => Math.random() - 0.5);
-        const combined = [];
+
+        const combinedUris = [];
+        const addedSet = new Set();
+        if (keepCurrentPlaying && curUri) combinedUris.push(curUri);
+
         let rIdx = 0;
         shuffledBase.forEach((t, i) => {
-            combined.push(t.uri);
-            if ((i + 1) % 2 === 0 && rIdx < shuffledRecs.length) combined.push(shuffledRecs[rIdx++].uri);
+            combinedUris.push(t.uri);
+            if ((i + 1) % 2 === 0 && rIdx < shuffledRecs.length) {
+                const rec = shuffledRecs[rIdx++];
+                combinedUris.push(rec.uri);
+                addedSet.add(rec.uri);
+            }
         });
+
         smartShuffleActive = true;
         SB.Playback.shuffle = true;
+        SB.Playback.smartShuffle = true;
+        SB.Playback.smartAddedUris = addedSet;
         if (SB.renderMusicPlayer) SB.renderMusicPlayer();
+
+        // Turn off Spotify's internal shuffle so our exact playlist + Smart Rec interleaved sequence plays cleanly
         await SB.spotifyFetch('/me/player/shuffle?state=false', { method: 'PUT' });
-        await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: combined.slice(0, 50) }) });
-        SB.showToast('Smart Shuffle ✨ active');
+        const playPayload = { uris: combinedUris.slice(0, 80) };
+        if (keepCurrentPlaying && curUri && SB.Playback.progressMs > 1000) {
+            playPayload.position_ms = SB.Playback.progressMs;
+        }
+        await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(playPayload) });
+        SB.showToast(`Smart Shuffle ✨ (${addedSet.size} tracks blended)`);
         setTimeout(SB.pollSpotify, 450);
         if (bTab && document.getElementById('spotify-browser-content')) SB.renderSpotifyBrowser();
+        return true;
     };
 
     SB.setSpotifyTab = function (tab) {
@@ -194,6 +309,7 @@
         const bd = document.getElementById('sp-sheet-backdrop');
         if (bd) bd.addEventListener('click', (e) => { if (e.target === bd) closeSheet(); });
 
+        // Live 4-second snapshot_id & count sync while viewing playlists or library
         clearInterval(activeSnapshotTimer);
         activeSnapshotTimer = setInterval(async () => {
             if (!navigator.onLine || !SB.State.spotify.accessToken) return;
@@ -201,9 +317,11 @@
             const meta = await SB.spotifyFetch(`/playlists/${detailView.id}?fields=snapshot_id`);
             if (meta && meta.snapshot_id && lastKnownSnapshots[detailView.id] && meta.snapshot_id !== lastKnownSnapshots[detailView.id]) {
                 lastKnownSnapshots[detailView.id] = meta.snapshot_id;
+                optimisticAdds[detailView.id] = [];
+                optimisticRemovals[detailView.id] = new Set();
                 SB.renderSpotifyBrowser();
             }
-        }, 7000);
+        }, 4000);
     };
 
     SB.renderMiniPlayer = function () {
@@ -212,7 +330,7 @@
         const p = SB.Playback;
         if (!p.connected && !p.offlineMode && p.title === 'StandBy Spatial Audio') { bar.classList.add('hidden'); return; }
         bar.classList.remove('hidden');
-        const devLabel = p.deviceName && p.deviceName !== 'No Active Device' ? p.deviceName : 'This Device';
+        const devLabel = p.isSmartRec ? '✦ Smart Shuffle' : (p.deviceName && p.deviceName !== 'No Active Device' ? p.deviceName : 'This Device');
         const pct = p.durationMs > 0 ? Math.min(100, (p.progressMs / p.durationMs) * 100) : 0;
 
         bar.innerHTML = `
@@ -285,7 +403,7 @@
             }
             if (created && created.id) {
                 if (trackToAdd && trackToAdd.uri) {
-                    await addTrackToPlaylistApi(created.id, trackToAdd.uri);
+                    await addTrackToPlaylistApi(created.id, trackToAdd);
                     SB.showToast(`Added to "${created.name}" ✓`);
                 } else {
                     SB.showToast(`Created "${created.name}" ✓`);
@@ -317,7 +435,7 @@
             <div class="sp-sheet-head">
                 <img src="${SB.escapeHtml(img)}" style="width:38px;height:38px;border-radius:6px;object-fit:cover;"/>
                 <div style="flex:1;min-width:0;">
-                    <div style="font-size:13.5px;font-weight:600;">Saved &amp; Add to playlist</div>
+                    <div style="font-size:13.5px;font-weight:600;">Add to playlist</div>
                     <div style="font-size:11px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(track.name)}</div>
                 </div>
                 <button class="lux-icon-btn" id="ap-x" style="width:28px;height:28px;">✕</button>
@@ -356,11 +474,16 @@
                 pb.querySelector('div div:last-child').innerHTML = `<span style="color:#E8D3A6;">Already in playlist · Tap again to add anyway</span>`;
                 return;
             }
-            const ok = await addTrackToPlaylistApi(plId, track.uri);
+            const ok = await addTrackToPlaylistApi(plId, track);
             closeSheet();
             SB.showToast(ok ? `Added to ${plName} ✓` : 'Could not update playlist (check Spotify permissions)');
-            if (ok && detailView && detailView.type === 'playlist' && detailView.id === plId) {
-                setTimeout(() => SB.renderSpotifyBrowser(), 250);
+            if (ok) {
+                if (detailView && detailView.type === 'playlist' && detailView.id === plId) {
+                    SB.renderSpotifyBrowser();
+                    setTimeout(() => SB.renderSpotifyBrowser(), 950);
+                } else if (bTab === 'library') {
+                    SB.renderSpotifyBrowser();
+                }
             }
         });
     };
@@ -404,6 +527,7 @@
             else if (act === 'rm_pl' && ownerPlaylistId) {
                 await removeTrackFromPlaylistApi(ownerPlaylistId, track.uri);
                 closeSheet(); SB.showToast('Removed from playlist'); SB.renderSpotifyBrowser();
+                setTimeout(() => SB.renderSpotifyBrowser(), 850);
             } else if (act === 'add_q') {
                 await SB.spotifyFetch(`/me/player/queue?uri=${encodeURIComponent(track.uri)}`, { method: 'POST' });
                 closeSheet(); SB.showToast('Added to Queue ✓');
@@ -421,7 +545,7 @@
         });
     };
 
-    function bindTrackRows(rootEl, tracksMap, ownerPlaylistId = '') {
+    function bindTrackRows(rootEl, tracksMap, ownerPlaylistId = '', contextName = '', contextTrackList = null) {
         rootEl.querySelectorAll('[data-open-pl]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'playlist', id: el.dataset.openPl }; detailSort = 'default'; detailEditMode = false; SB.haptic(); SB.renderSpotifyBrowser(); }));
         rootEl.querySelectorAll('[data-open-al]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'album', id: el.dataset.openAl }; detailSort = 'default'; detailEditMode = false; SB.haptic(); SB.renderSpotifyBrowser(); }));
         rootEl.querySelectorAll('[data-open-ar]').forEach(el => el.addEventListener('click', () => { detailView = { type: 'artist', id: el.dataset.openAr }; detailSort = 'default'; detailEditMode = false; SB.haptic(); SB.renderSpotifyBrowser(); }));
@@ -446,7 +570,19 @@
                 const ctxUri = el.dataset.ctx, uri = el.dataset.puri;
                 const tObj = tracksMap && tracksMap[uri];
                 if (tObj) pushRecent({ id: tObj.id || uri, type: 'track', title: tObj.name, sub: `Song · ${(tObj.artists || []).map(a => a.name).join(', ')}`, uri, image: ((tObj.album && tObj.album.images && tObj.album.images[0]) || {}).url || '' });
-                await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(ctxUri ? { context_uri: ctxUri, offset: { uri } } : { uris: [uri] }) });
+
+                if (ctxUri || contextTrackList) {
+                    SB.setActivePlaybackContext(ctxUri, contextName, contextTrackList || Object.values(tracksMap || {}));
+                }
+                if (ctxUri) {
+                    await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ context_uri: ctxUri, offset: { uri } }) });
+                } else if (contextTrackList && contextTrackList.length) {
+                    const startIdx = Math.max(0, contextTrackList.findIndex(x => x.uri === uri));
+                    const rotated = contextTrackList.slice(startIdx).concat(contextTrackList.slice(0, startIdx)).map(x => x.uri);
+                    await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: rotated.slice(0, 60) }) });
+                } else {
+                    await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: [uri] }) });
+                }
                 setTimeout(SB.pollSpotify, 380);
             });
         });
@@ -468,6 +604,7 @@
             if (!ownerPlaylistId) return;
             await removeTrackFromPlaylistApi(ownerPlaylistId, btn.dataset.rmUri);
             SB.showToast('Removed track'); SB.renderSpotifyBrowser();
+            setTimeout(() => SB.renderSpotifyBrowser(), 850);
         }));
 
         rootEl.querySelectorAll('[data-mv-up]').forEach(btn => btn.addEventListener('click', async (e) => {
@@ -529,7 +666,7 @@
                 <div>${trs.map((t, i) => trackRowHTML(t, i, heroImg, '', '')).join('')}</div>`;
             document.getElementById('d-bk').onclick = () => { detailView = null; SB.renderSpotifyBrowser(); };
             box.querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { statsRange = b.dataset.sr; SB.renderSpotifyBrowser(); });
-            bindTrackRows(box, tMap); return;
+            bindTrackRows(box, tMap, '', 'Your Top Songs', trs); return;
         }
 
         if (detailView.type === 'show') {
@@ -545,17 +682,24 @@
 
         if (detailView.type === 'playlist') {
             const [pl, rawItems] = await Promise.all([
-                SB.spotifyFetch(`/playlists/${detailView.id}`),
+                SB.spotifyFetch(`/playlists/${detailView.id}?additional_types=track,episode`),
                 fetchPlaylistItemsApi(detailView.id)
             ]);
             if (!pl) { detailView = null; SB.renderSpotifyBrowser(); return; }
             if (pl.snapshot_id) lastKnownSnapshots[pl.id] = pl.snapshot_id;
             heroImg = ((pl.images || [])[0] || {}).url || heroImg;
-            title = pl.name || 'Playlist'; plDesc = pl.description || ''; contextUri = pl.uri || '';
+            title = pl.name || 'Playlist'; plDesc = pl.description || ''; contextUri = pl.uri || `spotify:playlist:${pl.id}`;
             isOwner = !!(me && pl.owner && pl.owner.id === me.id) || !!pl.collaborative;
             ownerId = isOwner ? pl.id : '';
             const raw = rawItems.length ? rawItems : ((pl.items && pl.items.items) || (pl.tracks && pl.tracks.items) || []);
             tracks = raw.map(r => (r && (r.item || r.track || r))).filter(t => t && t.uri && t.name);
+
+            // Apply optimistic local edits immediately if Spotify CDN hasn't caught up yet
+            const remSet = optimisticRemovals[pl.id];
+            if (remSet && remSet.size) tracks = tracks.filter(t => !remSet.has(t.uri));
+            const optAdds = (optimisticAdds[pl.id] || []).filter(x => Date.now() - (x._ts || 0) < 15000);
+            optAdds.forEach(a => { if (!tracks.some(t => t.uri === a.uri)) tracks.push(a); });
+
             const totalMs = tracks.reduce((a, t) => a + (t.duration_ms || 0), 0);
             subtitle = `${(pl.owner && pl.owner.display_name) || 'Playlist'} · ${tracks.length} songs · ${formatLongDur(totalMs)}`;
         } else if (detailView.type === 'album') {
@@ -573,16 +717,25 @@
             const tMap = {}; tracks.forEach(t => { if (t.uri) tMap[t.uri] = t; });
             box.innerHTML = `<div class="sp-top-bar sp-sticky-hdr"><button class="lux-icon-btn" id="d-bk">${SB.SVG.back}</button><span style="font-size:12px;font-weight:700;">${SB.escapeHtml(title)}</span><span style="width:32px;"></span></div><div class="detail-hero artist-hero" style="background:linear-gradient(180deg,var(--art-glow),transparent);"><img src="${heroImg}"/><h3 style="font-size:26px;">${SB.escapeHtml(title)}</h3><div style="font-size:12px;color:var(--color-secondary);margin-top:4px;">${SB.escapeHtml(subtitle)}</div></div><div class="detail-actions"><div></div><div style="display:flex;gap:8px;"><button class="lux-icon-btn" id="d-shuf" title="Shuffle">${SB.SVG.shuffle}</button><button class="lux-icon-btn ${smartShuffleActive ? 'active-state' : ''}" id="d-smart" title="Smart Shuffle">${ICONS.sparkle}</button><button class="lux-btn lux-btn-accent sp-green-play" id="d-play">${SB.SVG.play} Play</button></div></div><h4 style="font-size:14px;margin:8px 0;">Popular</h4><div>${tracks.map((t, i) => trackRowHTML(t, i, heroImg, '', '')).join('')}</div><h4 style="font-size:14px;margin:16px 0 8px;">Releases</h4><div class="sp-shelf">${((albs && albs.items) || []).map(x => `<div class="media-card" data-open-al="${SB.escapeHtml(x.id)}"><img src="${((x.images || [])[0] || {}).url || ''}"/><div class="media-card-title">${SB.escapeHtml(x.name)}</div><div class="media-card-sub">${(x.release_date || '').slice(0, 4)}</div></div>`).join('')}</div>`;
             document.getElementById('d-bk').onclick = () => { detailView = null; SB.renderSpotifyBrowser(); };
-            const playList = async (shuf) => { smartShuffleActive = false; await SB.spotifyFetch(`/me/player/shuffle?state=${shuf}`, { method: 'PUT' }); await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: tracks.map(t => t.uri) }) }); setTimeout(SB.pollSpotify, 450); };
+            const playList = async (shuf) => {
+                smartShuffleActive = false;
+                SB.setActivePlaybackContext('', title, tracks);
+                await SB.spotifyFetch(`/me/player/shuffle?state=${shuf}`, { method: 'PUT' });
+                const uris = shuf ? tracks.slice().sort(() => Math.random() - 0.5).map(t => t.uri) : tracks.map(t => t.uri);
+                await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris }) });
+                setTimeout(SB.pollSpotify, 450);
+            };
             document.getElementById('d-play').onclick = () => playList(false);
             document.getElementById('d-shuf').onclick = () => playList(true);
-            document.getElementById('d-smart').onclick = () => SB.runSmartShuffle(tracks);
-            bindTrackRows(box, tMap); return;
+            document.getElementById('d-smart').onclick = () => { SB.setActivePlaybackContext('', title, tracks); SB.runSmartShuffle(tracks); };
+            bindTrackRows(box, tMap, '', title, tracks); return;
         } else if (detailView.type === 'liked') {
-            const lk = await SB.spotifyFetch('/me/tracks?limit=50');
+            const [lk1, lk2] = await Promise.all([SB.spotifyFetch('/me/tracks?limit=50&offset=0'), SB.spotifyFetch('/me/tracks?limit=50&offset=50')]);
             title = 'Liked Songs';
-            tracks = ((lk && lk.items) || []).map(x => x.track || x.item).filter(Boolean);
-            subtitle = `${(lk && lk.total) || tracks.length} songs`;
+            contextUri = currentUser && currentUser.id ? `spotify:user:${currentUser.id}:collection` : '';
+            const rawLk = ((lk1 && lk1.items) || []).concat((lk2 && lk2.items) || []);
+            tracks = rawLk.map(x => x.track || x.item).filter(Boolean);
+            subtitle = `${(lk1 && lk1.total) || tracks.length} songs`;
         } else if (detailView.type === 'radio') {
             const src = detailView.track; title = `${src.name} Radio`;
             heroImg = (src.album && src.album.images && src.album.images[0] && src.album.images[0].url) || heroImg;
@@ -608,6 +761,7 @@
                 const existing = new Set(tracks.map(t => t.uri));
                 const recs = ((top && top.tracks) || []).filter(t => t && t.uri && !existing.has(t.uri)).slice(0, 5);
                 if (recs.length) {
+                    recs.forEach(r => { if (r.uri) tMap[r.uri] = r; });
                     recHtml = `<div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);"><h4 style="font-size:14px;margin-bottom:8px;">Recommended Songs</h4>${recs.map(r => `<div class="track-list-row"><img class="track-thumb" src="${((r.album && r.album.images && r.album.images[0]) || {}).url || heroImg}"/><div style="flex:1;min-width:0;"><div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(r.name)}</div><div style="font-size:11px;color:var(--color-secondary);">${SB.escapeHtml((r.artists || []).map(a => a.name).join(', '))}</div></div><button class="sp-chip" data-qadd-uri="${SB.escapeHtml(r.uri)}">Add</button></div>`).join('')}</div>`;
                 }
             }
@@ -626,26 +780,36 @@
         const renderRows = (list) => list.map((t, idx) => trackRowHTML(t, idx, heroImg, contextUri, ownerId)).join('') || `<p style="font-size:12px;color:var(--color-secondary);padding:12px;">No songs found.</p>`;
         const rowsEl = document.getElementById('d-rows');
         rowsEl.innerHTML = renderRows(sortedTracks);
-        bindTrackRows(rowsEl, tMap, ownerId);
+        bindTrackRows(rowsEl, tMap, ownerId, title, sortedTracks);
 
         document.getElementById('d-bk').onclick = () => { detailView = null; detailEditMode = false; SB.renderSpotifyBrowser(); };
-        document.getElementById('d-ref').onclick = () => { SB.haptic(); SB.renderSpotifyBrowser(); SB.showToast('Synced with Spotify'); };
+        document.getElementById('d-ref').onclick = () => { SB.haptic(); if (detailView.id) { optimisticAdds[detailView.id] = []; optimisticRemovals[detailView.id] = new Set(); } SB.renderSpotifyBrowser(); SB.showToast('Synced with Spotify'); };
         const pinBtn = document.getElementById('d-pin');
         if (pinBtn) pinBtn.onclick = () => { togglePin(detailView.id); SB.haptic(); SB.renderSpotifyBrowser(); };
-        const playCol = async (shuf) => { smartShuffleActive = false; await SB.spotifyFetch(`/me/player/shuffle?state=${shuf}`, { method: 'PUT' }); await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(contextUri ? { context_uri: contextUri } : { uris: sortedTracks.slice(0, 40).map(t => t.uri) }) }); setTimeout(SB.pollSpotify, 450); };
+        const playCol = async (shuf) => {
+            smartShuffleActive = false;
+            SB.setActivePlaybackContext(contextUri, title, sortedTracks);
+            await SB.spotifyFetch(`/me/player/shuffle?state=${shuf}`, { method: 'PUT' });
+            await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify(contextUri ? { context_uri: contextUri } : { uris: sortedTracks.slice(0, 60).map(t => t.uri) }) });
+            setTimeout(SB.pollSpotify, 450);
+        };
         document.getElementById('d-play').onclick = () => playCol(false);
         document.getElementById('d-shuf').onclick = () => playCol(true);
-        document.getElementById('d-smart').onclick = () => SB.runSmartShuffle(sortedTracks);
+        document.getElementById('d-smart').onclick = () => { SB.setActivePlaybackContext(contextUri, title, sortedTracks); SB.runSmartShuffle(sortedTracks); };
         document.getElementById('in-pl-filter').oninput = (e) => {
             const q = e.target.value.toLowerCase();
             rowsEl.innerHTML = renderRows(sortedTracks.filter(t => (t.name || '').toLowerCase().includes(q) || (t.artists || []).some(a => a.name.toLowerCase().includes(q))));
-            bindTrackRows(rowsEl, tMap, ownerId);
+            bindTrackRows(rowsEl, tMap, ownerId, title, sortedTracks);
         };
         box.querySelectorAll('[data-qadd-uri]').forEach(btn => btn.onclick = async () => {
             SB.haptic();
-            const ok = await addTrackToPlaylistApi(ownerId, btn.dataset.qaddUri);
+            const rObj = tMap[btn.dataset.qaddUri] || btn.dataset.qaddUri;
+            const ok = await addTrackToPlaylistApi(ownerId, rObj);
             SB.showToast(ok ? 'Added to playlist ✓' : 'Failed to add');
-            if (ok) SB.renderSpotifyBrowser();
+            if (ok) {
+                SB.renderSpotifyBrowser();
+                setTimeout(() => SB.renderSpotifyBrowser(), 950);
+            }
         });
         if (isOwner) {
             document.getElementById('pl-add-btn').onclick = () => SB.setSpotifyTab('search');
@@ -671,7 +835,7 @@
                 (recs.length ? recs.map(r => `<div class="track-list-row" data-rec-uri="${SB.escapeHtml(r.uri || '')}" data-rec-id="${SB.escapeHtml(r.id || '')}"><img class="track-thumb" src="${SB.escapeHtml(r.image || 'standby_logo.png')}"/><div style="flex:1;min-width:0;"><div style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(r.title)}</div><div style="font-size:11.5px;color:var(--color-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${SB.escapeHtml(r.sub || '')}</div></div><button class="lux-icon-btn" style="width:28px;height:28px;border:none;background:transparent;" data-rm-rec="${SB.escapeHtml(r.id)}">✕</button></div>`).join('') : `<p style="font-size:12.5px;color:var(--color-secondary);">Search songs, artists, albums, playlists, or podcasts.</p>`);
             container.querySelectorAll('[data-rm-rec]').forEach(b => b.onclick = (e) => { e.stopPropagation(); removeRecent(b.dataset.rmRec); renderSearchResults(container, ''); });
             container.querySelectorAll('[data-rec-uri]').forEach(row => row.onclick = async () => {
-                if (row.dataset.recUri) { await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: [row.dataset.recUri] }) }); setTimeout(SB.pollSpotify, 450); }
+                if (row.dataset.recUri) { SB.setActivePlaybackContext('', 'Search', []); await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: [row.dataset.recUri] }) }); setTimeout(SB.pollSpotify, 450); }
             });
             return;
         }
