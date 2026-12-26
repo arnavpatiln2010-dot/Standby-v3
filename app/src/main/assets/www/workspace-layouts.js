@@ -245,7 +245,6 @@
         CF_SLIDES.forEach((item, idx) => {
             const slideEl = document.getElementById(item.id);
             if (!slideEl) return;
-            // Circular offset: always spreads cleanly as -2, -1, 0, +1, +2
             let diff = ((idx - coverflowIdx) % n + n) % n;
             if (diff > n / 2) diff -= n;
 
@@ -270,8 +269,7 @@
             document.getElementById('cf-step-next').onclick = (e) => { e.stopPropagation(); SB.stepCoverflow(1); };
             cfBar.querySelectorAll('[data-cfidx]').forEach(b => b.onclick = (e) => {
                 e.stopPropagation();
-                const targetIdx = parseInt(b.dataset.cfidx, 10);
-                coverflowIdx = targetIdx;
+                coverflowIdx = parseInt(b.dataset.cfidx, 10);
                 SB.stepCoverflow(0);
             });
         }
