@@ -4,11 +4,12 @@
     let activeCat = 'all';
     let openCardId = 'map';
 
-    // Safe inline icons so Quick Guide never crashes regardless of script load order
     const QG_ICONS = {
         display: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
         alerts: '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
-        settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+        music: '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+        settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        chevron: '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'
     };
 
     SB.getWidgetPreviewThumb = function (kind, id) {
@@ -231,73 +232,101 @@
         const st = document.createElement('style');
         st.id = 'qg-styles';
         st.textContent = `
-            .qg-wrap { display: flex; flex-direction: column; gap: 12px; }
-            .qg-hero { padding: 16px 18px; border-radius: 18px; background: linear-gradient(135deg, rgba(199,167,255,0.16), rgba(117,230,247,0.08)); border: 1px solid rgba(199,167,255,0.32); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-            .qg-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; }
-            .qg-chip { padding: 7px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 500; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #D8DBE6; cursor: pointer; white-space: nowrap; }
+            .qg-wrap { display: flex; flex-direction: column; gap: 16px; padding-bottom: 12px; }
+            .qg-hero { padding: 18px 20px; border-radius: 20px; background: linear-gradient(135deg, rgba(199,167,255,0.16), rgba(117,230,247,0.08)); border: 1px solid rgba(199,167,255,0.32); display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+            .qg-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+            .qg-chip { padding: 8px 15px; border-radius: 999px; font-size: 12px; font-weight: 500; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #D8DBE6; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
             .qg-chip.active { background: var(--accent-primary); border-color: var(--accent-primary); color: #0B0B10; font-weight: 700; }
-            .qg-card { border-radius: 18px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.1); overflow: hidden; }
-            .qg-card.open { border-color: rgba(199,167,255,0.45); background: rgba(255,255,255,0.055); }
-            .qg-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; }
-            .qg-icon { width: 34px; height: 34px; border-radius: 11px; background: rgba(199,167,255,0.14); border: 1px solid rgba(199,167,255,0.28); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent-primary); }
-            .qg-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-            .qg-title { font-size: 13.5px; font-weight: 600; color: #FFF; }
-            .qg-sub { font-size: 11.5px; color: var(--color-secondary); margin-top: 2px; line-height: 1.35; }
-            .qg-chev { margin-left: auto; font-size: 12px; color: var(--accent-primary); transition: transform 0.2s ease; }
-            .qg-card.open .qg-chev { transform: rotate(90deg); }
-            .qg-body { display: none; padding: 0 16px 16px; border-top: 1px solid rgba(255,255,255,0.06); }
-            .qg-card.open .qg-body { display: block; padding-top: 12px; }
-            .qg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 9px; }
-            .qg-tile { padding: 10px 11px; border-radius: 12px; background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.08); }
-            .qg-key { display: inline-block; padding: 2px 8px; border-radius: 6px; background: rgba(199,167,255,0.16); border: 1px solid rgba(199,167,255,0.34); color: #EAE0FF; font-size: 10.5px; font-weight: 600; margin-bottom: 5px; }
-            .qg-val { font-size: 11.5px; color: #D4D7E2; line-height: 1.38; }
-            .qg-step { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(0,0,0,0.28); margin-bottom: 7px; }
-            .qg-num { width: 22px; height: 22px; border-radius: 7px; background: rgba(199,167,255,0.22); color: var(--accent-primary); font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+            .qg-card { border-radius: 20px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.1); overflow: hidden; transition: border-color 0.25s, background 0.25s; }
+            .qg-card.open { border-color: rgba(199,167,255,0.48); background: rgba(255,255,255,0.055); }
+            .qg-head { display: flex; align-items: center; gap: 14px; padding: 16px 18px; cursor: pointer; }
+            .qg-icon { width: 40px; height: 40px; border-radius: 13px; background: rgba(199,167,255,0.14); border: 1px solid rgba(199,167,255,0.28); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent-primary); }
+            .qg-icon svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+            .qg-title { font-size: 14.5px; font-weight: 600; color: #FFF; letter-spacing: -0.01em; }
+            .qg-sub { font-size: 12px; color: var(--color-secondary); margin-top: 3px; line-height: 1.45; }
+            .qg-chev-pill { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #D4D8E8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.28s cubic-bezier(0.16,1,0.3,1), background 0.2s, border-color 0.2s, color 0.2s; }
+            .qg-chev-pill svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+            .qg-card.open .qg-chev-pill { transform: rotate(180deg); background: rgba(199,167,255,0.22); border-color: rgba(199,167,255,0.5); color: #FFF; }
+            .qg-body { display: none; padding: 16px 18px 18px; border-top: 1px solid rgba(255,255,255,0.07); }
+            .qg-card.open .qg-body { display: flex; flex-direction: column; gap: 10px; }
+            .qg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; }
+            .qg-tile { padding: 14px; border-radius: 14px; background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 7px; }
+            .qg-key { align-self: flex-start; padding: 3px 9px; border-radius: 7px; background: rgba(199,167,255,0.16); border: 1px solid rgba(199,167,255,0.34); color: #EAE0FF; font-size: 11px; font-weight: 600; }
+            .qg-val { font-size: 12.2px; color: #D4D7E2; line-height: 1.52; }
+            .qg-step { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); }
+            .qg-num { width: 24px; height: 24px; border-radius: 8px; background: rgba(199,167,255,0.22); color: var(--accent-primary); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
         `;
         document.head.appendChild(st);
     }
 
     const CARDS = [
         {
-            id: 'map', cat: 'basics', iconSvg: QG_ICONS.display, title: 'Screen Map & Shortcuts',
-            sub: 'How to navigate your standby desk display',
+            id: 'map', cat: 'basics', iconSvg: QG_ICONS.display, title: 'Screen Map & Navigation',
+            sub: 'Corners, swipes & quick settings access',
             html: `
-                <div class="qg-step"><div class="qg-num">1</div><div class="qg-val"><strong>Corner Arrows:</strong> Tucked into extreme corners: Top-Left for Player, Bottom-Left for Spotify, Top-Right for Clock, Bottom-Right for Stopwatch.</div></div>
-                <div class="qg-step"><div class="qg-num">2</div><div class="qg-val"><strong>Hide Card Background:</strong> Tap the bottom-left dashed square on either panel to hide both its background and its layout switcher button cleanly.</div></div>
-                <div class="qg-step"><div class="qg-num">3</div><div class="qg-val"><strong>Long-Press (0.7s):</strong> Hold anywhere in the center of the screen to open the Command Deck &amp; Settings.</div></div>`
+                <div class="qg-step"><div class="qg-num">1</div><div class="qg-val"><strong>Corner Arrows:</strong> Tap extreme corners — Top-Left for Music Player, Bottom-Left for Spotify, Top-Right for Clock, Bottom-Right for Stopwatch.</div></div>
+                <div class="qg-step"><div class="qg-num">2</div><div class="qg-val"><strong>Hide Card Background:</strong> Tap the dashed square button at the bottom-left of any screen to turn its card completely transparent.</div></div>
+                <div class="qg-step"><div class="qg-num">3</div><div class="qg-val"><strong>Command Deck (0.7s Hold):</strong> Press and hold anywhere near the middle of the screen to open the Command Deck &amp; Settings.</div></div>`
         },
         {
             id: 'controls', cat: 'basics', iconSvg: QG_ICONS.alerts, title: 'Dynamic Island, Air Wave & Desk Tap',
-            sub: 'Hands-free gestures & Island swipes',
+            sub: 'Touchless gestures & custom sensor mapping',
             html: `
                 <div class="qg-grid">
-                    <div class="qg-tile"><div class="qg-key">Dynamic Island Swipes</div><div class="qg-val">Swipe <strong>Up</strong> on the pill to change pages, <strong>Down</strong> to expand, <strong>Left/Right</strong> to skip songs, or <strong>Hold 0.4s</strong> for the Quick Action Fan.</div></div>
-                    <div class="qg-tile"><div class="qg-key">Screen Mode Button</div><div class="qg-val">Tap the new <strong>Modes</strong> icon right inside the Dynamic Island to open live visual previews for all 15 screen layouts.</div></div>
-                    <div class="qg-tile"><div class="qg-key">Double Wave (Over Camera)</div><div class="qg-val">Wave twice 3–8 cm above the top-center camera bezel for <strong>Next Song</strong> (calibrated for room light).</div></div>
-                    <div class="qg-tile"><div class="qg-key">Wave &amp; Hold (~1s)</div><div class="qg-val">Hold palm over the camera bezel for ~1s then pull away for <strong>Previous Song</strong>.</div></div>
-                    <div class="qg-tile"><div class="qg-key">Double-Tap Desk + Undo</div><div class="qg-val">Tap twice gently on the desk to <strong>Play / Pause</strong>. Every gesture shows a 3-second <strong>Undo</strong> pill.</div></div>
+                    <div class="qg-tile"><div class="qg-key">Dynamic Island</div><div class="qg-val">Swipe <strong>Up</strong> to flip pages, <strong>Down</strong> to expand, <strong>Left/Right</strong> to skip songs, or tap the <strong>Modes</strong> icon to switch screen layouts.</div></div>
+                    <div class="qg-tile"><div class="qg-key">Hold Pill (0.4s)</div><div class="qg-val">Hold the compact Dynamic Island and slide your finger onto <strong>Dim</strong>, <strong>Modes</strong>, <strong>Rain</strong>, or <strong>Focus</strong>.</div></div>
+                    <div class="qg-tile"><div class="qg-key">Air Wave &amp; Desk Tap</div><div class="qg-val">Wave twice over the camera, hold palm for ~1s, or double-tap the desk. Customize every sensor action inside <strong>Sensors &amp; Touch</strong>.</div></div>
+                    <div class="qg-tile"><div class="qg-key">3-Second Undo</div><div class="qg-val">Every hands-free gesture displays a 3-second <strong>Undo</strong> pill in case of an accidental trigger.</div></div>
                 </div>`
         },
         {
-            id: 'extras', cat: 'extras', iconSvg: QG_ICONS.settings, title: 'Co-Pilot Remote & Focus Audio',
-            sub: 'Phone browser remote, 3D audio & calm chimes',
+            id: 'spotify', cat: 'spotify', iconSvg: QG_ICONS.music, title: 'Spotify Player, Smart Shuffle & Lyrics',
+            sub: '3-state Shuffle, Playlists, Connect & Queue',
             html: `
-                <div class="qg-step"><div class="qg-num">1</div><div class="qg-val"><strong>Co-Pilot Remote:</strong> Enable in <strong>Tools &amp; Remote</strong>, scan the QR code or open the <strong>http://</strong> link on the same Wi-Fi for live art, lyrics, and controls.</div></div>
-                <div class="qg-step"><div class="qg-num">2</div><div class="qg-val"><strong>Focus &amp; 360° Sound:</strong> Turn on 360° 3D Audio in the Pomodoro Ambient Mixer and hear a calm synthesized chime when Focus or Break finishes.</div></div>`
+                <div class="qg-grid">
+                    <div class="qg-tile"><div class="qg-key">Shuffle + Smart Shuffle</div><div class="qg-val">Tap the Spotify Shuffle button to cycle <strong>Off → Shuffle → Smart Shuffle ✨</strong> (auto-queues matching discovery songs).</div></div>
+                    <div class="qg-tile"><div class="qg-key">+ → ✓ Save &amp; Playlists</div><div class="qg-val">Tap <strong>+</strong> to save to Liked Songs (turns green <strong>✓</strong>); tap <strong>✓</strong> to add/remove from any playlist or create a new one.</div></div>
+                    <div class="qg-tile"><div class="qg-key">Tap-to-Seek Lyrics</div><div class="qg-val">Open Lyrics on the player and tap any line to jump straight to that moment in the song.</div></div>
+                    <div class="qg-tile"><div class="qg-key">Connect &amp; Library</div><div class="qg-val">Switch speakers/phones via Connect, pin up to 4 playlists in Your Library, and browse Podcasts &amp; Top Stats.</div></div>
+                </div>`
+        },
+        {
+            id: 'extras', cat: 'extras', iconSvg: QG_ICONS.settings, title: 'Co-Pilot Jam Remote & Focus Audio',
+            sub: 'Phone browser remote, Jam queue & chimes',
+            html: `
+                <div class="qg-step"><div class="qg-num">1</div><div class="qg-val"><strong>Phone Remote &amp; Jam Queue:</strong> Enable Co-Pilot in <strong>Tools &amp; Remote</strong>, scan the QR code on any phone on the same Wi-Fi to control playback, see live lyrics, and search/queue Spotify tracks!</div></div>
+                <div class="qg-step"><div class="qg-num">2</div><div class="qg-val"><strong>Focus &amp; 360° Sound:</strong> Turn on 360° 3D Audio in the Pomodoro Ambient Mixer and hear a gentle chime when Focus or Break finishes.</div></div>`
         }
     ];
 
     SB.renderQuickGuide = function (container) {
         injectStyles();
-        const cats = [['all', 'All'], ['basics', 'Start & Gestures'], ['extras', 'Remote & Focus']];
+        const cats = [['all', 'All'], ['basics', 'Navigation & Sensors'], ['spotify', 'Spotify & Player'], ['extras', 'Remote & Focus']];
         const visible = activeCat === 'all' ? CARDS : CARDS.filter(c => c.cat === activeCat);
         container.innerHTML = `
             <div class="qg-wrap">
-                <div class="qg-hero"><div><strong style="font-size:15px;">Quick Guide</strong><div class="qg-sub">Clear walkthrough of gestures, Dynamic Island &amp; phone remote.</div></div></div>
+                <div class="qg-hero"><div><strong style="font-size:15.5px;">Quick Guide</strong><div class="qg-sub">Organized walkthrough of gestures, Spotify features &amp; phone remote.</div></div></div>
                 <div class="qg-chips">${cats.map(([id, lbl]) => `<button class="qg-chip ${activeCat === id ? 'active' : ''}" data-qg-cat="${id}">${lbl}</button>`).join('')}</div>
-                ${visible.map(c => `<div class="qg-card ${openCardId === c.id ? 'open' : ''}" data-qg-card="${c.id}"><div class="qg-head"><div class="qg-icon">${c.iconSvg}</div><div><div class="qg-title">${c.title}</div><div class="qg-sub">${c.sub}</div></div><span class="qg-chev">▸</span></div><div class="qg-body">${c.html}</div></div>`).join('')}
+                ${visible.map(c => `
+                    <div class="qg-card ${openCardId === c.id ? 'open' : ''}" data-qg-card="${c.id}">
+                        <div class="qg-head">
+                            <div class="qg-icon">${c.iconSvg}</div>
+                            <div style="min-width:0;"><div class="qg-title">${c.title}</div><div class="qg-sub">${c.sub}</div></div>
+                            <span class="qg-chev-pill">${QG_ICONS.chevron}</span>
+                        </div>
+                        <div class="qg-body">${c.html}</div>
+                    </div>`).join('')}
             </div>`;
-        container.querySelectorAll('[data-qg-cat]').forEach(ch => ch.onclick = () => { activeCat = ch.dataset.qgCat; const first = visible[0]; openCardId = first ? first.id : 'map'; SB.renderQuickGuide(container); });
-        container.querySelectorAll('.qg-head').forEach(hd => hd.onclick = () => { const id = hd.parentElement.dataset.qgCard; openCardId = openCardId === id ? '' : id; SB.renderQuickGuide(container); });
+        container.querySelectorAll('[data-qg-cat]').forEach(ch => ch.onclick = () => {
+            activeCat = ch.dataset.qgCat;
+            const list = activeCat === 'all' ? CARDS : CARDS.filter(c => c.cat === activeCat);
+            if (!list.some(x => x.id === openCardId)) openCardId = list[0] ? list[0].id : '';
+            SB.renderQuickGuide(container);
+        });
+        container.querySelectorAll('.qg-head').forEach(hd => hd.onclick = () => {
+            const id = hd.parentElement.dataset.qgCard;
+            openCardId = openCardId === id ? '' : id;
+            SB.renderQuickGuide(container);
+        });
     };
 })(window.SB = window.SB || {});
