@@ -176,7 +176,6 @@ public class StandBySensorManager implements SensorEventListener {
             }
             lastLux = baselineLux > 1f ? clamp((lux / baselineLux) * 100f, 0f, 100f) : 100f;
 
-            // Proper hysteresis: enter shadow at enterRatio, exit only after rising +18% above enterRatio
             float enterRatio = clamp(0.28f + (0.28f * waveSensitivity), 0.22f, 0.68f);
             float exitRatio = Math.min(0.84f, enterRatio + 0.18f);
 
