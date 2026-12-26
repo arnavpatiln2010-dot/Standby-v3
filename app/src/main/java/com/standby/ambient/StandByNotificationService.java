@@ -11,6 +11,8 @@ import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
@@ -32,20 +34,126 @@ public class StandByNotificationService extends NotificationListenerService {
         void onNotificationsUpdated(String jsonArray);
     }
 
+    public interface MediaUpdateCallback {
+        void onMediaUpdated(String jsonState);
+    }
+
     private static NotificationCallback callback;
-    public static void setCallback(NotificationCallback cb) { callback = cb; }
+    private static MediaUpdateCallback mediaCallback;
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private MediaController watchedController;
+    private MediaSessionManager sessionManager;
+    private boolean sessionsListenerAdded = false;
+
+    private final MediaController.Callback controllerCallback = new MediaController.Callback() {
+        @Override
+        public void onPlaybackStateChanged(PlaybackState state) {
+            emitInstantMediaUpdate();
+        }
+
+        @Override
+        public void onMetadataChanged(MediaMetadata metadata) {
+            emitInstantMediaUpdate();
+        }
+    };
+
+    private final MediaSessionManager.OnActiveSessionsChangedListener sessionsListener = controllers -> {
+        attachActiveMediaWatcher();
+        emitInstantMediaUpdate();
+    };
+
+    public static void setCallback(NotificationCallback cb) {
+        callback = cb;
+    }
+
+    public static void setMediaCallback(MediaUpdateCallback cb) {
+        mediaCallback = cb;
+        if (instance != null) {
+            instance.attachActiveMediaWatcher();
+            instance.emitInstantMediaUpdate();
+        }
+    }
 
     @Override
-    public void onCreate() { super.onCreate(); instance = this; }
+    public void onCreate() {
+        super.onCreate();
+        instance = this;
+        attachActiveMediaWatcher();
+    }
 
     @Override
-    public void onDestroy() { super.onDestroy(); instance = null; }
+    public void onListenerConnected() {
+        super.onListenerConnected();
+        instance = this;
+        attachActiveMediaWatcher();
+        broadcastActiveNotifications();
+        emitInstantMediaUpdate();
+    }
 
     @Override
-    public void onNotificationPosted(StatusBarNotification sbn) { broadcastActiveNotifications(); }
+    public void onDestroy() {
+        detachMediaWatcher();
+        instance = null;
+        super.onDestroy();
+    }
 
     @Override
-    public void onNotificationRemoved(StatusBarNotification sbn) { broadcastActiveNotifications(); }
+    public void onNotificationPosted(StatusBarNotification sbn) {
+        broadcastActiveNotifications();
+    }
+
+    @Override
+    public void onNotificationRemoved(StatusBarNotification sbn) {
+        broadcastActiveNotifications();
+    }
+
+    private void attachActiveMediaWatcher() {
+        mainHandler.post(() -> {
+            try {
+                if (sessionManager == null) {
+                    sessionManager = (MediaSessionManager) getSystemService(Context.MEDIA_SESSION_SERVICE);
+                }
+                if (sessionManager != null && !sessionsListenerAdded) {
+                    sessionManager.addOnActiveSessionsChangedListener(
+                            sessionsListener,
+                            new ComponentName(this, StandByNotificationService.class),
+                            mainHandler
+                    );
+                    sessionsListenerAdded = true;
+                }
+                MediaController best = findActiveMediaController();
+                if (watchedController != best) {
+                    if (watchedController != null) {
+                        try { watchedController.unregisterCallback(controllerCallback); } catch (Exception ignored) {}
+                    }
+                    watchedController = best;
+                    if (watchedController != null) {
+                        watchedController.registerCallback(controllerCallback, mainHandler);
+                    }
+                }
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private void detachMediaWatcher() {
+        try {
+            if (watchedController != null) {
+                watchedController.unregisterCallback(controllerCallback);
+                watchedController = null;
+            }
+            if (sessionManager != null && sessionsListenerAdded) {
+                sessionManager.removeOnActiveSessionsChangedListener(sessionsListener);
+                sessionsListenerAdded = false;
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void emitInstantMediaUpdate() {
+        if (mediaCallback != null) {
+            mediaCallback.onMediaUpdated(getOfflineMediaStateJson());
+        }
+    }
 
     public static String getCurrentNotificationsJson() {
         return instance == null ? "[]" : instance.buildNotificationsJson();
@@ -97,7 +205,9 @@ public class StandByNotificationService extends NotificationListenerService {
                 arr.put(obj);
                 if (++count >= 15) break;
             }
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         return arr.toString();
     }
 
@@ -160,7 +270,7 @@ public class StandByNotificationService extends NotificationListenerService {
                 cachedArtDataUrl = "";
                 Bitmap bmp = meta.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
                 if (bmp == null) bmp = meta.getBitmap(MediaMetadata.METADATA_KEY_ART);
-                if (bmp != null) {
+                if (bmp != null && !bmp.isRecycled() && bmp.getWidth() > 0 && bmp.getHeight() > 0) {
                     Bitmap scaled = Bitmap.createScaledBitmap(bmp, 320, 320, true);
                     ByteArrayOutputStream baos = new ByteArrayOutputStream();
                     scaled.compress(Bitmap.CompressFormat.JPEG, 82, baos);
