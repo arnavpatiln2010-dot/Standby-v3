@@ -8,6 +8,7 @@
         next: '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="18" y2="18"/><polygon points="6,6 15,12 6,18" fill="currentColor" stroke="none"/></svg>',
         shuffle: '<svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4"/><path d="M3 7h4c2.8 0 4.3 1.8 5.8 4.8s3 4.8 5.8 4.8H21"/><path d="M17 13l4 4-4 4"/><path d="M3 17h4c2 0 3.3-.9 4.5-2.6"/><path d="M12.5 9.6C13.7 7.9 15 7 17 7h4"/></svg>',
         smartShuffle: '<svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.2 1.8l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/><path d="M17 4l4 3.6-4 3.6"/><path d="M4 8.2h3.5c2.6 0 4 1.6 5.4 4.3s2.8 4.3 5.4 4.3H21"/><path d="M17 13.4l4 3.6-4 3.6"/><path d="M4 17h3.5c1.9 0 3.1-.8 4.2-2.3"/><path d="M12.8 10.1c1.1-1.5 2.4-2.5 4.2-2.5h4"/></svg>',
+        smartIcon: '<svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2l1.9 5.3L19.2 9l-5.3 1.9L12 16.2l-1.9-5.3L4.8 9l5.3-1.7z"/><path fill="currentColor" stroke="none" d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
         repeat: '<svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
         heart: '<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
         heartFill: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
@@ -33,6 +34,58 @@
         music: '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
         timers: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>',
         materials: '<svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
+    };
+
+    SB.getPackSVGs = function () {
+        const bp = (SB.State.material && SB.State.material.buttonPack) || 'LIQUID_GLASS';
+        if (bp === 'HARDWARE_ORANGE') {
+            return {
+                ...SB.SVG,
+                play: '<svg viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20" fill="currentColor" stroke="none"/><rect x="3" y="9" width="2" height="6" fill="currentColor" stroke="none" opacity="0.65"/></svg>',
+                pause: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" fill="currentColor" stroke="none"/><rect x="14" y="4" width="5" height="16" fill="currentColor" stroke="none"/></svg>',
+                prev: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="3" height="14" fill="currentColor" stroke="none"/><polygon points="19,5 9,12 19,19" fill="currentColor" stroke="none"/></svg>',
+                next: '<svg viewBox="0 0 24 24"><rect x="17" y="5" width="3" height="14" fill="currentColor" stroke="none"/><polygon points="5,5 15,12 5,19" fill="currentColor" stroke="none"/></svg>',
+                queue: '<svg viewBox="0 0 24 24" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 6h18M3 12h11M3 18h9"/><rect x="15" y="13" width="6" height="6" fill="currentColor" stroke="none"/></svg>'
+            };
+        }
+        if (bp === 'SATIN_ICE') {
+            return {
+                ...SB.SVG,
+                play: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.3"/><polygon points="10,8 17,12 10,16" fill="currentColor" stroke="none"/></svg>',
+                pause: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="10" y1="8.5" x2="10" y2="15.5" stroke="currentColor" stroke-width="2"/><line x1="14" y1="8.5" x2="14" y2="15.5" stroke="currentColor" stroke-width="2"/></svg>',
+                prev: '<svg viewBox="0 0 24 24" stroke-width="1.5"><polyline points="13 6 7 12 13 18"/><polyline points="18 6 12 12 18 18"/></svg>',
+                next: '<svg viewBox="0 0 24 24" stroke-width="1.5"><polyline points="11 6 17 12 11 18"/><polyline points="6 6 12 12 6 18"/></svg>',
+                queue: '<svg viewBox="0 0 24 24" stroke-width="1.4"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="17" x2="11" y2="17"/><polyline points="16 13 20 16 16 19"/></svg>'
+            };
+        }
+        if (bp === 'VELVET_CHAMPAGNE') {
+            return {
+                ...SB.SVG,
+                play: '<svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+                pause: '<svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.2" height="14" rx="1.6" fill="currentColor" stroke="none"/><rect x="13.8" y="5" width="3.2" height="14" rx="1.6" fill="currentColor" stroke="none"/></svg>',
+                prev: '<svg viewBox="0 0 24 24" stroke-width="1.5"><line x1="6" y1="6" x2="6" y2="18"/><polygon points="18,6 9,12 18,18" fill="none" stroke="currentColor"/></svg>',
+                next: '<svg viewBox="0 0 24 24" stroke-width="1.5"><line x1="18" y1="6" x2="18" y2="18"/><polygon points="6,6 15,12 6,18" fill="none" stroke="currentColor"/></svg>'
+            };
+        }
+        if (bp === 'SWISS_HAIRLINE') {
+            return {
+                ...SB.SVG,
+                play: '<svg viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20" fill="currentColor" stroke="none"/></svg>',
+                pause: '<svg viewBox="0 0 24 24"><rect x="7" y="5" width="3" height="14" fill="currentColor" stroke="none"/><rect x="14" y="5" width="3" height="14" fill="currentColor" stroke="none"/></svg>',
+                prev: '<svg viewBox="0 0 24 24" stroke-width="1.4" stroke-linecap="square"><line x1="19" y1="12" x2="6" y2="12"/><polyline points="12 6 6 12 12 18"/></svg>',
+                next: '<svg viewBox="0 0 24 24" stroke-width="1.4" stroke-linecap="square"><line x1="5" y1="12" x2="18" y2="12"/><polyline points="12 6 18 12 12 18"/></svg>'
+            };
+        }
+        if (bp === 'DARK_PEBBLE') {
+            return {
+                ...SB.SVG,
+                play: '<svg viewBox="0 0 24 24"><path d="M8 6.4c0-1.1 1.2-1.8 2.1-1.2l9.2 5.6c.9.5.9 1.9 0 2.4l-9.2 5.6c-.9.6-2.1-.1-2.1-1.2V6.4z" fill="currentColor" stroke="none"/></svg>',
+                pause: '<svg viewBox="0 0 24 24"><rect x="6.5" y="5" width="4.4" height="14" rx="2.2" fill="currentColor" stroke="none"/><rect x="13.1" y="5" width="4.4" height="14" rx="2.2" fill="currentColor" stroke="none"/></svg>',
+                prev: '<svg viewBox="0 0 24 24" stroke-width="2.4"><line x1="6" y1="6.5" x2="6" y2="17.5"/><polygon points="18,6.5 9.5,12 18,17.5" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>',
+                next: '<svg viewBox="0 0 24 24" stroke-width="2.4"><line x1="18" y1="6.5" x2="18" y2="17.5"/><polygon points="6,6.5 14.5,12 6,17.5" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>'
+            };
+        }
+        return SB.SVG;
     };
 
     SB.MUSIC_LAYOUTS = [
@@ -177,6 +230,8 @@
     SB.Playback = {
         connected: false, offlineMode: false, isPlaying: false, trackId: '', trackUri: '',
         artistId: '', albumId: '', isEpisode: false,
+        contextUri: '', contextName: '', contextTracks: [], contextTrackUris: new Set(),
+        smartAddedUris: new Set(), isSmartRec: false,
         title: 'StandBy Spatial Audio', artist: 'Play Spotify (Online or Offline) · Hold Screen for Settings',
         album: 'Ambient Edition', artworkUrl: '', progressMs: 0, durationMs: 210000,
         shuffle: false, smartShuffle: false, repeatMode: 'off', liked: false,
@@ -191,7 +246,7 @@
     let ActiveNotifications = [], lastNotifId = '';
     let localSw = { running: false, baseNow: 0, accMs: 0, lastLapMs: 0, laps: [] };
     let lastSwLayout = -1, lastSwLaps = -1, lastSwRun = null, lastSwBgHidden = null;
-    let bgArtImg = null, bgPhase = 0;
+    let bgArtImg = null, bgPhase = 0, loadedContextUri = '';
 
     SB.escapeHtml = (s) => (s === null || s === undefined) ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     SB.deepMerge = function (t, s) {
@@ -515,9 +570,10 @@
         return `<button class="layout-corner-btn" data-util="next-layout" title="Switch Music Layout">${SB.SVG.layout}<span>${SB.State.music.layoutIndex + 1}/${SB.MUSIC_LAYOUTS.length}</span></button>`;
     }
     function utilBarHTML() {
+        const S = SB.getPackSVGs();
         const vol = (window.AndroidBridge && window.AndroidBridge.getMediaVolumePercent) ? window.AndroidBridge.getMediaVolumePercent() : 65;
         const devActive = SB.Playback.deviceName && SB.Playback.deviceName !== 'No Active Device';
-        return `<div class="player-util-bar">${SB.State.music.showVolume ? `<div class="vol-capsule">${SB.SVG.vol}<input type="range" id="live-vol-slider" min="0" max="100" value="${vol}"/></div>` : ''}<button class="lux-icon-btn ${devActive ? 'sp-connect-on' : ''}" data-util="devices" title="Spotify Connect">${SB.SVG.speaker}</button><button class="lux-icon-btn ${SB.State.music.showVolume ? 'active-state' : ''}" data-util="volume">${SB.SVG.vol}</button><button class="lux-icon-btn ${SB.State.music.showLyrics ? 'active-state' : ''}" data-util="lyrics">${SB.SVG.lyrics}</button><button class="lux-icon-btn ${SB.State.music.hidePhoto ? 'active-state' : ''}" data-util="hide-photo">${SB.State.music.hidePhoto ? SB.SVG.photoOff : SB.SVG.photo}</button><button class="lux-icon-btn" data-util="hide-tpl">${SB.SVG.eyeOff}</button></div>`;
+        return `<div class="player-util-bar">${SB.State.music.showVolume ? `<div class="vol-capsule">${S.vol}<input type="range" id="live-vol-slider" min="0" max="100" value="${vol}"/></div>` : ''}<button class="lux-icon-btn ${devActive ? 'sp-connect-on' : ''}" data-util="devices" title="Spotify Connect">${S.speaker}</button><button class="lux-icon-btn ${SB.State.music.showVolume ? 'active-state' : ''}" data-util="volume">${S.vol}</button><button class="lux-icon-btn ${SB.State.music.showLyrics ? 'active-state' : ''}" data-util="lyrics">${S.lyrics}</button><button class="lux-icon-btn ${SB.State.music.hidePhoto ? 'active-state' : ''}" data-util="hide-photo">${SB.State.music.hidePhoto ? S.photoOff : S.photo}</button><button class="lux-icon-btn" data-util="hide-tpl">${S.eyeOff}</button></div>`;
     }
     function lyricsHTML() {
         if (!SB.State.music.showLyrics) return ''; const p = SB.Playback;
@@ -527,14 +583,28 @@
             : (p.plainLyrics ? p.plainLyrics.split('\n').map(l => `<div class="lyric-line active-lyric" style="font-size:16px;">${SB.escapeHtml(l)}</div>`).join('') : `<div style="margin-top:32%;color:var(--color-secondary);font-size:13px;">${navigator.onLine ? 'Searching lyrics...' : 'Offline.'}</div>`);
         return `<div class="lyrics-overlay-panel" id="live-lyrics-box">${shareBtn}${inner}</div>`;
     }
+
+    function contextBadgeHTML() {
+        const p = SB.Playback;
+        const pills = [];
+        if (p.contextName) {
+            pills.push(`<button type="button" class="sp-context-pill" data-action="open-ctx">${SB.SVG.music}<span>${SB.escapeHtml(p.contextName)}</span></button>`);
+        }
+        if (p.isSmartRec) {
+            const addQuick = (p.contextUri && p.contextUri.includes(':playlist:')) ? `<span class="sp-smart-add" id="mp-add-smart-pl" title="Add to Playlist">+ Add</span>` : '';
+            pills.push(`<span class="sp-smart-badge">${SB.SVG.smartIcon}<span>Smart Shuffle</span>${addQuick}</span>`);
+        }
+        return pills.length ? `<div class="sp-meta-pills">${pills.join('')}</div>` : '';
+    }
+
     function transportHTML(cpt = false) {
-        const p = SB.Playback, S = SB.SVG;
+        const p = SB.Playback, S = SB.getPackSVGs();
         const isSmart = !!(p.smartShuffle || (SB.isSmartShuffleActive && SB.isSmartShuffleActive()));
         const shufOn = !!(p.shuffle || isSmart);
         const repOn = p.repeatMode && p.repeatMode !== 'off';
         return `<div class="transport-row">
             <button class="ctrl-btn ${p.liked ? 'sp-liked-btn' : ''}" data-mctrl="like" title="${p.liked ? 'Saved · Add to Playlist' : 'Save to Liked Songs'}">${p.liked ? S.checkCircle : S.plusCircle}</button>
-            ${!cpt ? `<button class="ctrl-btn sp-shuf-btn ${shufOn ? 'sp-shuf-active' : ''}" data-mctrl="shuffle" title="${isSmart ? 'Smart Shuffle On' : (p.shuffle ? 'Shuffle On' : 'Shuffle Off')}">${isSmart ? S.smartShuffle : S.shuffle}${shufOn ? '<span class="sp-dot"></span>' : ''}</button>` : ''}
+            ${!cpt ? `<button class="ctrl-btn sp-shuf-btn ${shufOn ? 'sp-shuf-active' : ''}" data-mctrl="shuffle" title="${isSmart ? 'Smart Shuffle On' : (p.shuffle ? 'Shuffle On' : 'Shuffle Off')}">${isSmart ? SB.SVG.smartShuffle : SB.SVG.shuffle}${shufOn ? '<span class="sp-dot"></span>' : ''}</button>` : ''}
             ${p.isEpisode ? `<button class="ctrl-btn" data-mctrl="back15" title="-15s" style="font-size:10px;font-weight:700;">-15</button>` : `<button class="ctrl-btn" data-mctrl="prev">${S.prev}</button>`}
             <button class="ctrl-btn primary-play" data-mctrl="playpause">${p.isPlaying ? S.pause : S.play}</button>
             ${p.isEpisode ? `<button class="ctrl-btn" data-mctrl="fwd15" title="+15s" style="font-size:10px;font-weight:700;">+15</button>` : `<button class="ctrl-btn" data-mctrl="next">${S.next}</button>`}
@@ -564,34 +634,63 @@
         }
         const layout = SB.MUSIC_LAYOUTS[SB.State.music.layoutIndex % SB.MUSIC_LAYOUTS.length] || SB.MUSIC_LAYOUTS[0], p = SB.Playback;
         const tHtml = `<div class="track-title" data-action="track-info">${SB.escapeHtml(p.title)}</div>`, aHtml = `<div class="track-artist" data-action="track-info">${SB.escapeHtml(p.artist)}</div>`, alHtml = p.album ? `<div style="font-size:11px;color:var(--color-secondary);opacity:0.8;">${SB.escapeHtml(p.album)}</div>` : '';
+        const ctxHtml = contextBadgeHTML();
         const hdr = `${cornerLayoutBtn()}${utilBarHTML()}${leftBgBtnHTML()}${lyricsHTML()}`;
         const ratio = p.durationMs > 0 ? Math.max(0, Math.min(1, p.progressMs / p.durationMs)) : 0;
         let html = '';
-        if (SB.State.music.hidePhoto) html = `<div class="glass-surface" style="width:100%;height:100%;padding:26px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">${hdr}<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-top:32px;">${eqHTML()}<div style="font-size:clamp(26px,5vw,38px);max-width:92%;">${tHtml}</div><div style="font-size:16px;">${aHtml}</div>${alHtml}</div><div style="display:flex;flex-direction:column;gap:14px;">${progressHTML()}${transportHTML()}</div></div>`;
+        if (SB.State.music.hidePhoto) html = `<div class="glass-surface" style="width:100%;height:100%;padding:26px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">${hdr}<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-top:32px;">${eqHTML()}${ctxHtml}<div style="font-size:clamp(26px,5vw,38px);max-width:92%;">${tHtml}</div><div style="font-size:16px;">${aHtml}</div>${alHtml}</div><div style="display:flex;flex-direction:column;gap:14px;">${progressHTML()}${transportHTML()}</div></div>`;
         else switch (layout.id) {
-            case 'CINEMATIC_IMMERSION': html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:20px;flex:1;padding-top:30px;">${artHTML('', 'width:170px;height:170px;flex-shrink:0;border-radius:24px;')}<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">${p.offlineMode ? 'OFFLINE' : 'STANDBY'}</span></div><div style="font-size:24px;margin-bottom:5px;">${tHtml}</div><div style="font-size:15px;margin-bottom:4px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:13px;">${progressHTML()}${transportHTML()}</div></div>`; break;
-            case 'MINIMAL_MONOLITH': html = `<div class="glass-surface" style="width:330px;max-width:96%;height:96%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:38px;">${artHTML('', 'width:100%;aspect-ratio:1/1;border-radius:20px;')}</div><div><div style="font-size:19px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div>`; break;
-            case 'FLOATING_GLASS': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;">${hdr}<div class="glass-surface" style="padding:12px;margin-top:32px;">${artHTML('', 'width:158px;height:158px;')}</div><div class="glass-surface" style="width:94%;padding:14px 20px;text-align:center;"><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin:4px 0 10px;">${aHtml}</div>${progressHTML()}</div><div class="glass-surface" style="padding:10px 18px;border-radius:999px;">${transportHTML()}</div></div>`; break;
-            case 'CINEMA_STAGE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:grid;grid-template-columns:156px 1fr;gap:22px;align-items:center;flex:1;padding-top:32px;">${artHTML('', 'width:156px;height:156px;border-radius:22px;')}<div style="display:flex;flex-direction:column;gap:10px;min-width:0;"><div style="display:flex;align-items:center;gap:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.22em;color:var(--accent-ice);">CINEMA STAGE</span></div><div style="font-size:23px;">${tHtml}</div><div style="font-size:14px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:12px;padding-top:8px;border-top:1px solid rgba(199,167,255,0.22);">${progressHTML()}${transportHTML()}</div></div>`; break;
-            case 'LIVING_ARTWORK': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;">${hdr}${artHTML('breathing-art', 'width:190px;height:190px;border-radius:28px;margin-top:30px;')}<div style="text-align:center;width:92%;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div><div style="width:92%;">${progressHTML()}</div>${transportHTML()}</div>`; break;
-            case 'LIQUID_ATMOSPHERE': html = `<div class="glass-surface" style="width:100%;height:100%;border-radius:46px 20px 46px 20px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;justify-content:space-between;align-items:center;padding-top:34px;"><div style="max-width:60%;"><div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;margin-top:5px;">${aHtml}</div>${alHtml}</div>${artHTML('', 'width:134px;height:134px;border-radius:38% 62% 55% 45%;')}</div>${progressHTML()}${transportHTML()}</div>`; break;
-            case 'SPATIAL_FLOATING': html = `<div style="width:100%;height:100%;display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:center;position:relative;">${hdr}<div class="glass-surface" style="height:92%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;">${artHTML('', 'width:150px;height:150px;')}<div style="margin-top:10px;">${eqHTML()}</div></div><div class="glass-surface" style="height:92%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;padding-top:48px;"><div><div style="font-size:10px;letter-spacing:0.18em;color:var(--accent-primary);">${SB.escapeHtml(p.deviceName)}</div><div style="font-size:21px;margin-top:6px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
-            case 'VINYL_EXPERIENCE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:center;">${hdr}<div style="position:relative;width:184px;height:184px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:180px;height:180px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c10 0,#0c0c10 4px,#1f1f2b 5px,#0c0c10 6px);box-shadow:0 18px 40px #000,0 0 28px var(--art-glow);display:flex;align-items:center;justify-content:center;border:2px solid #353544;">${artHTML('', 'width:78px;height:78px;border-radius:50%;')}</div><div style="position:absolute;top:10px;right:4px;width:5px;height:82px;background:linear-gradient(#f0f2f7,#666);transform-origin:top center;transform:rotate(${p.isPlaying ? '22deg' : '4deg'});transition:transform 0.5s ease;border-radius:4px;"></div></div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:30px;"><div style="font-size:10px;letter-spacing:0.2em;color:#E8D3A6;">TURNTABLE</div><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
-            case 'JAPANESE_EDITORIAL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:36px 1fr 150px;gap:16px;align-items:stretch;">${hdr}<div style="border-right:1px solid rgba(255,255,255,0.16);writing-mode:vertical-rl;font-size:11px;letter-spacing:0.26em;color:var(--accent-primary);display:flex;align-items:center;justify-content:space-between;padding-right:6px;padding-top:34px;"><span>音楽・スタンバイ</span><span>ED-09</span></div><div style="display:flex;flex-direction:column;justify-content:space-between;padding-top:34px;"><div><div style="font-size:22px;font-weight:700;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div>${alHtml}</div>${progressHTML()}${transportHTML(true)}</div><div style="display:flex;align-items:center;justify-content:center;padding-top:26px;">${artHTML('', 'width:142px;height:180px;border-radius:14px;')}</div></div>`; break;
-            case 'PRECISION_HARDWARE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:16px;align-items:center;padding-top:38px;">${artHTML('', 'width:108px;height:108px;border-radius:12px;')}<div style="flex:1;min-width:0;"><div style="font-size:17px;">${tHtml}</div><div style="font-size:12px;margin-top:4px;">${aHtml}</div><div style="margin-top:10px;display:flex;gap:3px;height:9px;">${Array.from({ length: 16 }).map((_, i) => `<div style="flex:1;background:${p.isPlaying && i < 12 ? (i > 12 ? '#FF9D91' : i > 9 ? '#E8D3A6' : '#A8E6CF') : 'rgba(255,255,255,0.08)'};border-radius:2px;"></div>`).join('')}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
-            case 'PRISM_VEIL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;box-shadow:-8px 0 32px rgba(242,181,208,0.22),8px 0 32px rgba(117,230,247,0.22);display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:18px;padding-top:34px;">${artHTML('', 'width:142px;height:142px;box-shadow:-4px -4px 0 rgba(199,167,255,0.45),4px 4px 0 rgba(117,230,247,0.45);')}<div style="flex:1;min-width:0;"><span style="font-size:10px;letter-spacing:0.2em;color:#75E6F7;">PRISM VEIL</span><div style="font-size:21px;margin-top:4px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'CINEMATIC_IMMERSION': html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:20px;flex:1;padding-top:30px;">${artHTML('', 'width:170px;height:170px;flex-shrink:0;border-radius:24px;')}<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">${p.offlineMode ? 'OFFLINE' : 'STANDBY'}</span></div>${ctxHtml}<div style="font-size:24px;margin-bottom:5px;">${tHtml}</div><div style="font-size:15px;margin-bottom:4px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:13px;">${progressHTML()}${transportHTML()}</div></div>`; break;
+            case 'MINIMAL_MONOLITH': html = `<div class="glass-surface" style="width:330px;max-width:96%;height:96%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="padding-top:38px;">${artHTML('', 'width:100%;aspect-ratio:1/1;border-radius:20px;')}</div><div>${ctxHtml}<div style="font-size:19px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div>`; break;
+            case 'FLOATING_GLASS': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;">${hdr}<div class="glass-surface" style="padding:12px;margin-top:32px;">${artHTML('', 'width:158px;height:158px;')}</div><div class="glass-surface" style="width:94%;padding:14px 20px;text-align:center;">${ctxHtml}<div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin:4px 0 10px;">${aHtml}</div>${progressHTML()}</div><div class="glass-surface" style="padding:10px 18px;border-radius:999px;">${transportHTML()}</div></div>`; break;
+            case 'CINEMA_STAGE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:grid;grid-template-columns:156px 1fr;gap:22px;align-items:center;flex:1;padding-top:32px;">${artHTML('', 'width:156px;height:156px;border-radius:22px;')}<div style="display:flex;flex-direction:column;gap:8px;min-width:0;"><div style="display:flex;align-items:center;gap:8px;">${eqHTML()}<span style="font-size:10px;letter-spacing:0.22em;color:var(--accent-ice);">CINEMA STAGE</span></div>${ctxHtml}<div style="font-size:23px;">${tHtml}</div><div style="font-size:14px;">${aHtml}</div>${alHtml}</div></div><div style="display:flex;flex-direction:column;gap:12px;padding-top:8px;border-top:1px solid rgba(199,167,255,0.22);">${progressHTML()}${transportHTML()}</div></div>`; break;
+            case 'LIVING_ARTWORK': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;">${hdr}${artHTML('breathing-art', 'width:190px;height:190px;border-radius:28px;margin-top:30px;')}<div style="text-align:center;width:92%;">${ctxHtml}<div style="font-size:21px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div><div style="width:92%;">${progressHTML()}</div>${transportHTML()}</div>`; break;
+            case 'LIQUID_ATMOSPHERE': html = `<div class="glass-surface" style="width:100%;height:100%;border-radius:46px 20px 46px 20px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;justify-content:space-between;align-items:center;padding-top:34px;"><div style="max-width:60%;">${ctxHtml}<div style="font-size:22px;">${tHtml}</div><div style="font-size:14px;margin-top:5px;">${aHtml}</div>${alHtml}</div>${artHTML('', 'width:134px;height:134px;border-radius:38% 62% 55% 45%;')}</div>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'SPATIAL_FLOATING': html = `<div style="width:100%;height:100%;display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:center;position:relative;">${hdr}<div class="glass-surface" style="height:92%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;">${artHTML('', 'width:150px;height:150px;')}<div style="margin-top:10px;">${eqHTML()}</div></div><div class="glass-surface" style="height:92%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;padding-top:48px;"><div><div style="font-size:10px;letter-spacing:0.18em;color:var(--accent-primary);">${SB.escapeHtml(p.deviceName)}</div>${ctxHtml}<div style="font-size:21px;margin-top:6px;">${tHtml}</div><div style="font-size:14px;margin-top:4px;">${aHtml}</div></div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
+            case 'VINYL_EXPERIENCE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:192px 1fr;gap:18px;align-items:center;">${hdr}<div style="position:relative;width:184px;height:184px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><div class="${p.isPlaying ? 'spinning' : 'spinning paused-spin'}" style="width:180px;height:180px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c10 0,#0c0c10 4px,#1f1f2b 5px,#0c0c10 6px);box-shadow:0 18px 40px #000,0 0 28px var(--art-glow);display:flex;align-items:center;justify-content:center;border:2px solid #353544;">${artHTML('', 'width:78px;height:78px;border-radius:50%;')}</div><div style="position:absolute;top:10px;right:4px;width:5px;height:82px;background:linear-gradient(#f0f2f7,#666);transform-origin:top center;transform:rotate(${p.isPlaying ? '22deg' : '4deg'});transition:transform 0.5s ease;border-radius:4px;"></div></div><div style="display:flex;flex-direction:column;gap:8px;min-width:0;padding-top:30px;">${ctxHtml}<div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break;
+            case 'JAPANESE_EDITORIAL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:grid;grid-template-columns:36px 1fr 150px;gap:16px;align-items:stretch;">${hdr}<div style="border-right:1px solid rgba(255,255,255,0.16);writing-mode:vertical-rl;font-size:11px;letter-spacing:0.26em;color:var(--accent-primary);display:flex;align-items:center;justify-content:space-between;padding-right:6px;padding-top:34px;"><span>音楽・スタンバイ</span><span>ED-09</span></div><div style="display:flex;flex-direction:column;justify-content:space-between;padding-top:34px;"><div>${ctxHtml}<div style="font-size:22px;font-weight:700;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div>${alHtml}</div>${progressHTML()}${transportHTML(true)}</div><div style="display:flex;align-items:center;justify-content:center;padding-top:26px;">${artHTML('', 'width:142px;height:180px;border-radius:14px;')}</div></div>`; break;
+            case 'PRECISION_HARDWARE': html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:16px;align-items:center;padding-top:38px;">${artHTML('', 'width:108px;height:108px;border-radius:12px;')}<div style="flex:1;min-width:0;">${ctxHtml}<div style="font-size:17px;">${tHtml}</div><div style="font-size:12px;margin-top:4px;">${aHtml}</div><div style="margin-top:10px;display:flex;gap:3px;height:9px;">${Array.from({ length: 16 }).map((_, i) => `<div style="flex:1;background:${p.isPlaying && i < 12 ? (i > 12 ? '#FF9D91' : i > 9 ? '#E8D3A6' : '#A8E6CF') : 'rgba(255,255,255,0.08)'};border-radius:2px;"></div>`).join('')}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'PRISM_VEIL': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;box-shadow:-8px 0 32px rgba(242,181,208,0.22),8px 0 32px rgba(117,230,247,0.22);display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;align-items:center;gap:18px;padding-top:34px;">${artHTML('', 'width:142px;height:142px;box-shadow:-4px -4px 0 rgba(199,167,255,0.45),4px 4px 0 rgba(117,230,247,0.45);')}<div style="flex:1;min-width:0;">${ctxHtml}<div style="font-size:21px;margin-top:4px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div></div></div>${progressHTML()}${transportHTML()}</div>`; break;
             case 'KINETIC_TAPE': {
                 const lSpool = (68 - ratio * 22).toFixed(1), rSpool = (46 + ratio * 22).toFixed(1), spinCls = p.isPlaying ? 'spinning' : 'spinning paused-spin';
-                html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">${hdr}<div class="cassette-shell"><span class="cassette-screw tl"></span><span class="cassette-screw tr"></span><span class="cassette-screw bl"></span><span class="cassette-screw br"></span><div class="cassette-label"><div class="cassette-label-top"><span>SIDE A · TYPE II CHROME</span><span>${SB.formatTimeMs(p.durationMs)}</span></div><div class="cassette-window"><div id="tape-reel-l" class="tape-reel" style="--spool-size:${lSpool}%;"><div class="tape-wound"></div><div class="tape-hub ${spinCls}"><span></span><span></span><span></span></div></div><div class="cassette-center-art">${artHTML('', 'width:58px;height:58px;border-radius:8px;')}</div><div id="tape-reel-r" class="tape-reel" style="--spool-size:${rSpool}%;"><div class="tape-wound"></div><div class="tape-hub ${spinCls}"><span></span><span></span><span></span></div></div></div><div class="cassette-label-meta"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tHtml}</div><div style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aHtml}</div></div></div><div class="cassette-bridge"><span class="tape-pin"></span><span class="tape-ribbon ${p.isPlaying ? 'moving' : ''}"></span><span class="tape-head"></span><span class="tape-pin"></span></div></div>${progressHTML()}${transportHTML()}</div>`; break;
+                html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">${hdr}<div class="cassette-shell"><span class="cassette-screw tl"></span><span class="cassette-screw tr"></span><span class="cassette-screw bl"></span><span class="cassette-screw br"></span><div class="cassette-label"><div class="cassette-label-top"><span>${SB.escapeHtml(p.contextName || 'SIDE A · TYPE II CHROME')}</span><span>${p.isSmartRec ? '✦ SMART SHUFFLE' : SB.formatTimeMs(p.durationMs)}</span></div><div class="cassette-window"><div id="tape-reel-l" class="tape-reel" style="--spool-size:${lSpool}%;"><div class="tape-wound"></div><div class="tape-hub ${spinCls}"><span></span><span></span><span></span></div></div><div class="cassette-center-art">${artHTML('', 'width:58px;height:58px;border-radius:8px;')}</div><div id="tape-reel-r" class="tape-reel" style="--spool-size:${rSpool}%;"><div class="tape-wound"></div><div class="tape-hub ${spinCls}"><span></span><span></span><span></span></div></div></div><div class="cassette-label-meta"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tHtml}</div><div style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${aHtml}</div></div></div><div class="cassette-bridge"><span class="tape-pin"></span><span class="tape-ribbon ${p.isPlaying ? 'moving' : ''}"></span><span class="tape-head"></span><span class="tape-pin"></span></div></div>${progressHTML()}${transportHTML()}</div>`; break;
             }
-            case 'AMBIENT_ZEN': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;">${hdr}<div style="padding:12px;border-radius:50%;border:1px solid rgba(199,167,255,0.42);box-shadow:0 0 36px var(--art-glow);margin-top:26px;">${artHTML('breathing-art', 'width:138px;height:138px;border-radius:50%;')}</div><div style="text-align:center;"><div style="font-size:20px;font-weight:300;">${tHtml}</div><div style="font-size:12.5px;opacity:0.78;margin-top:4px;">${aHtml}</div></div><div style="width:74%;">${progressHTML()}</div>${transportHTML(true)}</div>`; break;
-            case 'NEURAL_GLASS': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:14px;align-items:center;padding-top:34px;">${artHTML('', 'width:108px;height:108px;border-radius:18px;')}<div><div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div><div style="margin-top:6px;">${eqHTML()}</div></div></div><svg viewBox="0 0 300 45" style="width:100%;height:40px;stroke:var(--accent-primary);fill:none;stroke-width:1.8;"><path d="M 0 22 Q 35 4, 70 22 T 140 22 T 210 22 T 280 22 L 300 22"/><circle cx="70" cy="22" r="3.5" fill="#75E6F7"/><circle cx="140" cy="22" r="3.5" fill="#C7A7FF"/><circle cx="210" cy="22" r="3.5" fill="#F2B5D0"/></svg>${progressHTML()}${transportHTML()}</div>`; break;
-            case 'QUANTUM_DISC': { const dash = (ratio * 534).toFixed(1); html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:grid;grid-template-columns:188px 1fr;gap:16px;align-items:center;">${hdr}<div style="position:relative;width:182px;height:182px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><svg viewBox="0 0 200 200" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="100" cy="100" r="85" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle cx="100" cy="100" r="85" stroke="var(--accent-primary)" stroke-width="6" fill="none" stroke-dasharray="${dash} 534" stroke-linecap="round"/></svg>${artHTML('', 'width:126px;height:126px;border-radius:50%;')}</div><div style="display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:32px;"><span style="font-size:10px;letter-spacing:0.2em;color:var(--accent-primary);">QUANTUM DISC</span><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break; }
-            case 'ECLIPSE_HORIZON': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 34%, var(--art-glow), #030306 70%);">${hdr}<div style="display:flex;justify-content:center;padding-top:28px;"><div style="width:142px;height:142px;border-radius:50%;box-shadow:0 0 46px 10px var(--art-glow);display:flex;align-items:center;justify-content:center;">${artHTML('', 'width:136px;height:136px;border-radius:50%;')}</div></div><div style="text-align:center;"><div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'AMBIENT_ZEN': html = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:relative;">${hdr}<div style="padding:12px;border-radius:50%;border:1px solid rgba(199,167,255,0.42);box-shadow:0 0 36px var(--art-glow);margin-top:26px;">${artHTML('breathing-art', 'width:138px;height:138px;border-radius:50%;')}</div><div style="text-align:center;">${ctxHtml}<div style="font-size:20px;font-weight:300;">${tHtml}</div><div style="font-size:12.5px;opacity:0.78;margin-top:4px;">${aHtml}</div></div><div style="width:74%;">${progressHTML()}</div>${transportHTML(true)}</div>`; break;
+            case 'NEURAL_GLASS': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;">${hdr}<div style="display:flex;gap:14px;align-items:center;padding-top:34px;">${artHTML('', 'width:108px;height:108px;border-radius:18px;')}<div>${ctxHtml}<div style="font-size:20px;">${tHtml}</div><div style="font-size:13px;margin-top:4px;">${aHtml}</div><div style="margin-top:6px;">${eqHTML()}</div></div></div><svg viewBox="0 0 300 45" style="width:100%;height:40px;stroke:var(--accent-primary);fill:none;stroke-width:1.8;"><path d="M 0 22 Q 35 4, 70 22 T 140 22 T 210 22 T 280 22 L 300 22"/><circle cx="70" cy="22" r="3.5" fill="#75E6F7"/><circle cx="140" cy="22" r="3.5" fill="#C7A7FF"/><circle cx="210" cy="22" r="3.5" fill="#F2B5D0"/></svg>${progressHTML()}${transportHTML()}</div>`; break;
+            case 'QUANTUM_DISC': { const dash = (ratio * 534).toFixed(1); html = `<div class="glass-surface" style="width:100%;height:100%;padding:20px;display:grid;grid-template-columns:188px 1fr;gap:16px;align-items:center;">${hdr}<div style="position:relative;width:182px;height:182px;display:flex;align-items:center;justify-content:center;margin-top:20px;"><svg viewBox="0 0 200 200" style="position:absolute;inset:0;transform:rotate(-90deg);"><circle cx="100" cy="100" r="85" stroke="rgba(255,255,255,0.12)" stroke-width="6" fill="none"/><circle cx="100" cy="100" r="85" stroke="var(--accent-primary)" stroke-width="6" fill="none" stroke-dasharray="${dash} 534" stroke-linecap="round"/></svg>${artHTML('', 'width:126px;height:126px;border-radius:50%;')}</div><div style="display:flex;flex-direction:column;gap:8px;min-width:0;padding-top:32px;">${ctxHtml}<div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;">${aHtml}</div>${progressHTML()}${transportHTML(true)}</div></div>`; break; }
+            case 'ECLIPSE_HORIZON': html = `<div class="glass-surface" style="width:100%;height:100%;padding:22px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 34%, var(--art-glow), #030306 70%);">${hdr}<div style="display:flex;justify-content:center;padding-top:28px;"><div style="width:142px;height:142px;border-radius:50%;box-shadow:0 0 46px 10px var(--art-glow);display:flex;align-items:center;justify-content:center;">${artHTML('', 'width:136px;height:136px;border-radius:50%;')}</div></div><div style="text-align:center;">${ctxHtml}<div style="font-size:21px;">${tHtml}</div><div style="font-size:13px;margin-top:3px;">${aHtml}</div></div>${progressHTML()}${transportHTML()}</div>`; break;
         }
         stage.innerHTML = html;
         const ab = stage.querySelector('[data-action="toggle-art"]'); if (ab) ab.addEventListener('click', (e) => { e.stopPropagation(); SB.State.music.artworkExpanded = !SB.State.music.artworkExpanded; ab.classList.toggle('expanded', SB.State.music.artworkExpanded); SB.haptic(); });
         stage.querySelectorAll('[data-action="track-info"]').forEach(el => el.addEventListener('click', () => SB.openTrackModal('info')));
+        const ctxBtn = stage.querySelector('[data-action="open-ctx"]');
+        if (ctxBtn) ctxBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (p.contextUri && p.contextUri.includes(':playlist:')) {
+                const pid = p.contextUri.split(':')[2];
+                if (pid && SB.openPlaylistById) SB.openPlaylistById(pid);
+            } else if (p.contextUri && p.contextUri.includes(':collection') && SB.openLikedSongs) {
+                SB.openLikedSongs();
+            } else {
+                SB.switchNavigation('left', 2);
+            }
+        });
+        const addSmartBtn = document.getElementById('mp-add-smart-pl');
+        if (addSmartBtn) addSmartBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (!p.contextUri || !p.contextUri.includes(':playlist:') || !p.trackUri) return;
+            const pid = p.contextUri.split(':')[2];
+            if (SB.addTrackToPlaylistDirect) {
+                const ok = await SB.addTrackToPlaylistDirect(pid, { id: p.trackId, uri: p.trackUri, name: p.title, artist: p.artist, album: { name: p.album, images: [{ url: p.artworkUrl }] }, duration_ms: p.durationMs, artists: [{ name: p.artist }] });
+                if (ok) {
+                    p.isSmartRec = false;
+                    if (p.smartAddedUris) p.smartAddedUris.delete(p.trackUri);
+                    SB.showToast(`Added to ${p.contextName || 'playlist'} ✓`);
+                    SB.renderMusicPlayer();
+                }
+            }
+        });
+
         const rail = stage.querySelector('[data-action="seek"]'); if (rail) rail.addEventListener('click', (e) => { const rect = rail.getBoundingClientRect(); const pos = Math.floor(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * SB.Playback.durationMs); SB.Playback.progressMs = pos; SB.spotifySeek(pos); SB.renderMusicPlayer(); SB.haptic(); });
         const lb = stage.querySelector('[data-lbg]'); if (lb) lb.addEventListener('click', toggleLeftPanelBg);
         stage.querySelectorAll('[data-mctrl]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); SB.haptic(); SB.handleMusicCommand(btn.dataset.mctrl); }));
@@ -637,7 +736,7 @@
             }));
         } else {
             title.textContent = 'About Track & Artist';
-            body.innerHTML = `<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;"><img src="${p.artworkUrl || 'standby_logo.png'}" style="width:82px;height:82px;border-radius:14px;object-fit:cover;"/><div><div style="font-size:17px;font-weight:600;">${SB.escapeHtml(p.title)}</div><div style="font-size:13px;color:var(--color-artist);margin-top:4px;">${SB.escapeHtml(p.artist)}</div><div style="font-size:11px;color:var(--color-secondary);margin-top:4px;">${SB.escapeHtml(p.album)}</div></div></div><div class="control-group"><div class="control-row"><span>Sync Engine</span><strong>${p.offlineMode ? 'Offline MediaSession' : 'Hybrid Instant + Spotify API'}</strong></div><div class="control-row"><span>Device</span><strong>${SB.escapeHtml(p.deviceName)}</strong></div></div><div id="ar-bio-slot" style="font-size:12px;color:var(--color-secondary);"></div>`;
+            body.innerHTML = `<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;"><img src="${p.artworkUrl || 'standby_logo.png'}" style="width:82px;height:82px;border-radius:14px;object-fit:cover;"/><div><div style="font-size:17px;font-weight:600;">${SB.escapeHtml(p.title)}</div><div style="font-size:13px;color:var(--color-artist);margin-top:4px;">${SB.escapeHtml(p.artist)}</div><div style="font-size:11px;color:var(--color-secondary);margin-top:4px;">${SB.escapeHtml(p.album)}</div></div></div><div class="control-group"><div class="control-row"><span>Playing From</span><strong>${SB.escapeHtml(p.contextName || 'Single Track')}</strong></div><div class="control-row"><span>Sync Engine</span><strong>${p.offlineMode ? 'Offline MediaSession' : 'Hybrid Instant + Spotify API'}</strong></div><div class="control-row"><span>Device</span><strong>${SB.escapeHtml(p.deviceName)}</strong></div></div><div id="ar-bio-slot" style="font-size:12px;color:var(--color-secondary);"></div>`;
             if (navigator.onLine && SB.State.spotify.accessToken && p.artistId) {
                 const ar = await SB.spotifyFetch(`/artists/${p.artistId}`);
                 const slot = document.getElementById('ar-bio-slot');
@@ -672,6 +771,43 @@
         } catch (e) { return null; }
     };
 
+    async function syncContextMetadata(ctx) {
+        if (!ctx || !ctx.uri || ctx.uri === loadedContextUri) return;
+        loadedContextUri = ctx.uri;
+        SB.Playback.contextUri = ctx.uri;
+        const parts = ctx.uri.split(':');
+        if (parts[1] === 'playlist' && parts[2]) {
+            const [pl, rawItems] = await Promise.all([
+                SB.spotifyFetch(`/playlists/${parts[2]}?fields=name`),
+                SB.fetchPlaylistItemsApi ? SB.fetchPlaylistItemsApi(parts[2]) : []
+            ]);
+            if (pl && pl.name) SB.Playback.contextName = pl.name;
+            const tracks = (rawItems || []).map(r => (r && (r.item || r.track || r))).filter(t => t && t.uri && t.name);
+            if (tracks.length) {
+                SB.Playback.contextTracks = tracks;
+                SB.Playback.contextTrackUris = new Set(tracks.map(t => t.uri));
+            }
+        } else if (parts[1] === 'album' && parts[2]) {
+            const al = await SB.spotifyFetch(`/albums/${parts[2]}`);
+            if (al && al.name) {
+                SB.Playback.contextName = al.name;
+                const tracks = ((al.tracks && al.tracks.items) || []).map(t => ({ ...t, album: { id: al.id, name: al.name, images: al.images } }));
+                SB.Playback.contextTracks = tracks;
+                SB.Playback.contextTrackUris = new Set(tracks.map(t => t.uri));
+            }
+        } else if (parts[1] === 'collection') {
+            SB.Playback.contextName = 'Liked Songs';
+            const lk = await SB.spotifyFetch('/me/tracks?limit=50');
+            const tracks = ((lk && lk.items) || []).map(x => x.track || x.item).filter(Boolean);
+            SB.Playback.contextTracks = tracks;
+            SB.Playback.contextTrackUris = new Set(tracks.map(t => t.uri));
+        } else if (parts[1] === 'artist' && parts[2]) {
+            const ar = await SB.spotifyFetch(`/artists/${parts[2]}`);
+            if (ar && ar.name) SB.Playback.contextName = ar.name;
+        }
+        SB.renderMusicPlayer();
+    }
+
     window.onNativeMediaUpdate = function (jsonStr) {
         try {
             const loc = JSON.parse(jsonStr || '{}');
@@ -692,6 +828,9 @@
                     SB.extractColors(SB.Playback.artworkUrl);
                 }
                 SB.renderMusicPlayer();
+                if (SB.State.island && SB.State.island.visibility === 'always' && SB.Playback.isPlaying && SB.wakeDynamicIsland) {
+                    SB.wakeDynamicIsland(0);
+                }
                 if (isOnlineSpotify && changedTitle) setTimeout(SB.pollSpotify, 220);
             } else {
                 SB.renderMusicPlayer();
@@ -705,7 +844,10 @@
             const loc = JSON.parse(window.AndroidBridge.getOfflineMediaStateJson()); if (!loc || !loc.available) return false;
             SB.Playback.offlineMode = true; SB.Playback.isPlaying = !!loc.isPlaying; SB.Playback.progressMs = loc.progressMs || 0; SB.Playback.durationMs = loc.durationMs || 200000; SB.Playback.deviceName = loc.packageName === 'com.spotify.music' ? 'Spotify (Offline)' : 'This Device';
             const key = `LOCAL::${loc.title}::${loc.artist}`;
-            if (key !== SB.Playback.trackId) { SB.Playback.trackId = key; SB.Playback.trackUri = ''; SB.Playback.title = loc.title || 'Playing Offline'; SB.Playback.artist = loc.artist || ''; SB.Playback.album = loc.album || ''; SB.Playback.artworkUrl = loc.artworkDataUrl || ''; SB.extractColors(SB.Playback.artworkUrl); SB.renderMusicPlayer(); if (SB.wakeDynamicIsland) SB.wakeDynamicIsland(4000); } else SB.updateLiveProgressDOM();
+            if (key !== SB.Playback.trackId) {
+                SB.Playback.trackId = key; SB.Playback.trackUri = ''; SB.Playback.title = loc.title || 'Playing Offline'; SB.Playback.artist = loc.artist || ''; SB.Playback.album = loc.album || ''; SB.Playback.artworkUrl = loc.artworkDataUrl || ''; SB.extractColors(SB.Playback.artworkUrl); SB.renderMusicPlayer();
+                if (SB.wakeDynamicIsland && (loc.isPlaying || (SB.State.island && SB.State.island.visibility === 'always'))) SB.wakeDynamicIsland(4000);
+            } else SB.updateLiveProgressDOM();
             return true;
         } catch (e) { return false; }
     };
@@ -718,20 +860,31 @@
                 SB.Playback.isPlaying = !!d.is_playing;
                 SB.Playback.progressMs = d.progress_ms || 0;
                 SB.Playback.durationMs = d.item.duration_ms || 200000;
-                SB.Playback.shuffle = !!d.shuffle_state;
+
                 const realSmart = !!d.smart_shuffle;
+                const appSmart = !!(SB.isSmartShuffleActive && SB.isSmartShuffleActive());
                 if (realSmart && SB.setSmartShuffleActive) SB.setSmartShuffleActive(true);
-                SB.Playback.smartShuffle = realSmart || (SB.isSmartShuffleActive ? SB.isSmartShuffleActive() : false);
+                SB.Playback.smartShuffle = realSmart || appSmart;
+                SB.Playback.shuffle = !!d.shuffle_state || SB.Playback.smartShuffle;
                 SB.Playback.repeatMode = d.repeat_state || 'off';
                 SB.Playback.deviceName = (d.device && d.device.name) || 'Spotify Connect';
                 SB.Playback.isEpisode = d.currently_playing_type === 'episode';
 
+                if (d.context && d.context.uri) {
+                    syncContextMetadata(d.context);
+                }
+
                 const tid = d.item.id || '';
+                const tUri = d.item.uri || '';
                 const art = ((d.item.album && d.item.album.images && d.item.album.images[0]) || (d.item.images && d.item.images[0]) || {}).url || '';
                 const newArtist = d.item.artists ? d.item.artists.map(a => a.name).join(', ') : ((d.item.show && d.item.show.name) || '');
-                SB.Playback.trackUri = d.item.uri || '';
+                SB.Playback.trackUri = tUri;
                 SB.Playback.artistId = (d.item.artists && d.item.artists[0] && d.item.artists[0].id) || '';
                 SB.Playback.albumId = (d.item.album && d.item.album.id) || '';
+
+                const inCtx = !!(SB.Playback.contextTrackUris && SB.Playback.contextTrackUris.has(tUri));
+                const inSmart = !!(SB.Playback.smartAddedUris && SB.Playback.smartAddedUris.has(tUri));
+                SB.Playback.isSmartRec = inSmart || (SB.Playback.smartShuffle && SB.Playback.contextTrackUris && SB.Playback.contextTrackUris.size > 0 && !inCtx);
 
                 if (tid !== SB.Playback.trackId) {
                     SB.Playback.trackId = tid;
@@ -743,11 +896,11 @@
                     if (SB.State.music.showLyrics) SB.fetchSyncedLyrics(SB.Playback.title, SB.Playback.artist);
                     if (tid && !SB.Playback.isEpisode) {
                         let lk = await SB.spotifyFetch(`/me/tracks/contains?ids=${tid}`);
-                        if (!Array.isArray(lk) && SB.Playback.trackUri) lk = await SB.spotifyFetch(`/me/library/contains?uris=${encodeURIComponent(SB.Playback.trackUri)}`);
+                        if (!Array.isArray(lk) && tUri) lk = await SB.spotifyFetch(`/me/library/contains?uris=${encodeURIComponent(tUri)}`);
                         if (Array.isArray(lk)) SB.Playback.liked = !!lk[0];
                     }
                     SB.renderMusicPlayer();
-                    if (SB.wakeDynamicIsland) SB.wakeDynamicIsland(4000);
+                    if (SB.wakeDynamicIsland && d.is_playing) SB.wakeDynamicIsland(4000);
                 } else {
                     SB.renderMusicPlayer();
                     SB.updateLiveProgressDOM();
@@ -755,7 +908,10 @@
                 return;
             }
         }
-        SB.pollOfflineMedia();
+        const offOk = SB.pollOfflineMedia();
+        if (!offOk && !SB.Playback.isPlaying && SB.Playback.title === 'StandBy Spatial Audio' && SB.hideDynamicIsland) {
+            SB.hideDynamicIsland(true);
+        }
     };
 
     SB.spotifySeek = async (ms) => {
@@ -789,19 +945,30 @@
         } else if (cmd === 'shuffle') {
             const curSmart = !!(p.smartShuffle || (SB.isSmartShuffleActive && SB.isSmartShuffleActive()));
             if (!p.shuffle && !curSmart) {
-                p.shuffle = true; p.smartShuffle = false;
+                p.shuffle = true; p.smartShuffle = false; p.isSmartRec = false;
                 if (SB.setSmartShuffleActive) SB.setSmartShuffleActive(false);
                 SB.renderMusicPlayer();
                 await SB.spotifyFetch('/me/player/shuffle?state=true', { method: 'PUT' });
                 SB.showToast('Shuffle On');
             } else if (p.shuffle && !curSmart) {
-                p.smartShuffle = true;
-                if (SB.runSmartShuffle) await SB.runSmartShuffle();
+                if (SB.runSmartShuffle) {
+                    const ok = await SB.runSmartShuffle(null, true);
+                    if (!ok) {
+                        p.shuffle = false; p.smartShuffle = false;
+                        await SB.spotifyFetch('/me/player/shuffle?state=false', { method: 'PUT' });
+                        SB.renderMusicPlayer();
+                    }
+                }
             } else {
-                p.shuffle = false; p.smartShuffle = false;
+                p.shuffle = false; p.smartShuffle = false; p.isSmartRec = false;
+                if (p.smartAddedUris) p.smartAddedUris.clear();
                 if (SB.setSmartShuffleActive) SB.setSmartShuffleActive(false);
                 SB.renderMusicPlayer();
                 await SB.spotifyFetch('/me/player/shuffle?state=false', { method: 'PUT' });
+                // Restore original playlist context if we switched to Smart Shuffle URIs earlier
+                if (p.contextUri && p.contextTrackUris && p.contextTrackUris.has(p.trackUri)) {
+                    await SB.spotifyFetch('/me/player/play', { method: 'PUT', body: JSON.stringify({ context_uri: p.contextUri, offset: { uri: p.trackUri }, position_ms: p.progressMs || 0 }) });
+                }
                 SB.showToast('Shuffle Off');
             }
         } else if (cmd === 'repeat') {
@@ -1037,7 +1204,7 @@
                         </button>
                         <button class="s-folder-card" data-open-sub="buttons">
                             <div class="s-folder-ico">${SB.SVG.materials}</div>
-                            <div><strong>Button Packs</strong><div class="s-hint">6 complete UI button systems</div></div>
+                            <div><strong>Button Packs</strong><div class="s-hint">6 distinct button shapes &amp; custom icon packs</div></div>
                         </button>
                         <button class="s-folder-card" data-open-sub="fonts">
                             <div class="s-folder-ico">${SB.SVG.clock}</div>
@@ -1105,7 +1272,15 @@
                     <button class="s-back-btn" id="s-sub-back">${SB.SVG.back}<span>Back to Design</span></button>
                     <div class="studio-grid">${(SB.BUTTON_PACKS || []).map(bp => `<div class="studio-card pv-card ${curBp === bp.id ? 'selected' : ''}" data-bp="${bp.id}">${pvWrap(lPv, 'btnpack', bp.id)}<div class="pv-title">${bp.name}</div><div class="pv-sub">${bp.desc}</div></div>`).join('')}</div>`;
                 document.getElementById('s-sub-back').onclick = () => { activeSubFolder = null; renderSettingsUI(); };
-                body.querySelectorAll('[data-bp]').forEach(c => c.onclick = () => { st.material.buttonPack = c.dataset.bp; SB.applyVisualStyles(); SB.saveState(); renderSettingsUI(); });
+                body.querySelectorAll('[data-bp]').forEach(c => c.onclick = () => {
+                    st.material.buttonPack = c.dataset.bp;
+                    SB.applyVisualStyles();
+                    SB.renderMusicPlayer();
+                    renderClockStage();
+                    renderStopwatchStage(true);
+                    SB.saveState();
+                    renderSettingsUI();
+                });
             } else if (activeSubFolder === 'fonts') {
                 const masterFont = st.fonts.appFont || 'Space Grotesk';
                 body.innerHTML = `
@@ -1167,7 +1342,7 @@
                     <div class="control-row"><div><strong>Charging Morph Inside Island</strong><div class="s-hint">Stretches with live wattage &amp; ETA when plugged in.</div></div>${luxToggle('i-chg', isl.chargingMorph !== false)}</div>
                     <div class="control-row"><div><strong>Focus Shield (Hold Alerts)</strong><div class="s-hint">Silently stores incoming alerts in the Island Vault.</div></div>${luxToggle('i-shd', !!isl.focusShield)}</div>
                     <div class="control-row"><div><strong>Position</strong></div>${renderPillPicker('i-al', [{id:'center',name:'Center'},{id:'left',name:'Left'},{id:'right',name:'Right'}], isl.align || 'center')}</div>
-                    <div class="control-row"><div><strong>Visibility</strong></div>${renderPillPicker('i-vis', [{id:'camera',name:'Auto-Hide'},{id:'always',name:'Always Visible'}], isl.visibility || 'camera')}</div>
+                    <div class="control-row"><div><strong>Visibility</strong></div>${renderPillPicker('i-vis', [{id:'camera',name:'Auto-Hide'},{id:'always',name:'Show While Active'}], isl.visibility || 'camera')}</div>
                 </div>
                 <div class="control-group">
                     <div class="s-card-title">STARTUP LOGO ANIMATION (CLICK TO TEST)</div>
@@ -1288,7 +1463,7 @@
                 </div>`;
             document.getElementById('wr-en').onchange = e => { st.webRemote.enabled = e.target.checked; if (window.AndroidBridge) { e.target.checked ? window.AndroidBridge.startWebRemote() : window.AndroidBridge.stopWebRemote(); } SB.saveState(); renderSettingsUI(); };
             const cpBtn = document.getElementById('wr-copy'); if (cpBtn && diag.url) cpBtn.onclick = async () => { try { await navigator.clipboard.writeText(diag.url); SB.showToast('Copied ' + diag.url); } catch (e) {} };
-            document.getElementById('dk-st-s').onclick = () => { st.desk.stickyNote = document.getElementById('dk-st').value.trim(); SB.saveState(); SB.wakeDynamicIsland(6000); SB.showToast('Sticky note saved'); };
+            document.getElementById('dk-st-s').onclick = () => { st.desk.stickyNote = document.getElementById('dk-st').value.trim(); SB.saveState(); SB.wakeDynamicIsland(6000, true); SB.showToast('Sticky note saved'); };
             document.getElementById('al-en').onchange = e => { st.alarm.enabled = e.target.checked; SB.saveState(); };
             document.getElementById('al-tm').onchange = e => { st.alarm.time = e.target.value; SB.saveState(); };
             body.querySelectorAll('[data-slp]').forEach(b => b.onclick = () => SB.setSleepTimer(parseInt(b.dataset.slp, 10)));
